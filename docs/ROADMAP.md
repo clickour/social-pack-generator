@@ -2,7 +2,7 @@
 
 ## Step 1 — Open Campaign Schema v0.1
 
-Status: in progress.
+Status: completed.
 
 Deliverables:
 
@@ -24,20 +24,31 @@ Status: completed for the first starter family.
 
 ## Step 3 — Local CLI Skeleton
 
+Status: completed for local pack scaffolding.
+
 - Implement `social-pack generate`.
 - Validate campaign brief against schema.
 - Generate deterministic output directory structure.
 - Write manifest and SHA256 files.
+- Add `validate`, `list-templates`, and `generate` commands.
+- Guard publishing-like delivery modes behind `--allow-publish` acknowledgement.
 
 ## Step 4 — Render Pipeline
 
+Status: partially completed for deterministic HTML previews.
+
 - HTML/CSS source of truth.
+- Local `--render-html` preview generation.
 - Playwright screenshots for images.
 - FFmpeg for short videos.
 - Optional generator adapters for image/video models.
 
 ## Step 5 — QA and Delivery
 
+Status: partially completed for local QA artifacts.
+
+- QA checklist artifact.
+- Manifest and SHA256 artifact.
 - Dimension checks.
 - Safe-area checks.
 - Contact sheet.

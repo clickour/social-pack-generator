@@ -35,15 +35,32 @@ The system turns a structured campaign brief into platform-ready social packs: i
 - Template registry and first reusable editorial HTML/CSS template family
 - Example campaign briefs
 
-## Planned CLI
+## Local CLI
+
+Run from the repository root:
 
 ```bash
-social-pack generate campaign.yaml \
-  --platforms instagram-carousel,instagram-story,x-thread \
-  --quality premium \
-  --deliver discord \
-  --copy-to-archive
+python3 social_pack/cli.py validate examples/campaign.example.json
+python3 social_pack/cli.py list-templates --json
+python3 social_pack/cli.py generate examples/campaign.example.json \
+  --output-root outputs \
+  --dry-run \
+  --render-html
 ```
+
+Generated local packs include:
+
+```text
+outputs/<campaign-id>/
+├── QA/qa-checklist.md
+├── copy/brief-summary.md
+├── previews/*.html
+├── campaign.normalized.json
+├── manifest.json
+└── sha256.txt
+```
+
+Current CLI intentionally creates a local scaffold and HTML previews only. PNG/MP4 rendering and platform publishing remain later gated steps.
 
 ## v0.1 Non-goals
 
