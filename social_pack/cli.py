@@ -40,6 +40,37 @@ ADAPTER_NON_ACTIONS = [
 ]
 ADAPTER_INTERFACE_METHODS = {"validate_pack", "prepare_payload", "dry_run", "publish"}
 READ_ONLY_ADAPTER_METHODS = ["validate_pack", "prepare_payload", "dry_run"]
+PLATFORM_ALIASES = {
+    "ig-carousel": "instagram_carousel",
+    "instagram-carousel": "instagram_carousel",
+    "instagram_carousel": "instagram_carousel",
+    "ig-story": "instagram_story",
+    "instagram-story": "instagram_story",
+    "instagram_story": "instagram_story",
+    "x-thread": "x_thread",
+    "twitter-thread": "x_thread",
+    "x_thread": "x_thread",
+}
+CAMPAIGN_PRESETS = {
+    "custom": {
+        "industry": "custom",
+        "content_category": "brand_story",
+        "visual_style": "clean_modern_minimalist",
+        "tone": "clear, useful, human, not too salesy",
+    },
+    "food_beverage": {
+        "industry": "food_beverage",
+        "content_category": "product_launch",
+        "visual_style": "premium_editorial_photography",
+        "tone": "warm, sensory, refined, not too salesy",
+    },
+    "travel_tourism": {
+        "industry": "travel_tourism",
+        "content_category": "route_or_itinerary",
+        "visual_style": "hand_painted_travel_editorial",
+        "tone": "warm, practical, route-aware, saveable",
+    },
+}
 
 
 class CliError(Exception):
@@ -98,14 +129,37 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def resolve_campaign_platforms(platforms_text: str | None) -> list[dict[str, Any]]:
+    tokens = [item.strip() for item in (platforms_text or "ig-carousel,ig-story,x-thread").split(",") if item.strip()]
+    adapters: list[str] = []
+    unknown: list[str] = []
+    for token in tokens:
+        adapter = PLATFORM_ALIASES.get(token)
+        if adapter is None:
+            unknown.append(token)
+            continue
+        if adapter not in adapters:
+            adapters.append(adapter)
+    if unknown:
+        raise CliError(f"unknown platform alias(es): {', '.join(unknown)}")
+    if not adapters:
+        raise CliError("at least one platform must be selected")
+    return [{"adapter": adapter, "delivery_mode": "asset_pack", "enabled": True} for adapter in adapters]
+
+
 def starter_campaign(args: argparse.Namespace) -> dict[str, Any]:
+    preset = CAMPAIGN_PRESETS[args.preset]
+    industry = args.industry or preset["industry"]
+    content_category = args.content_category or preset["content_category"]
+    visual_style = args.visual_style or preset["visual_style"]
+    tone = args.tone or preset["tone"]
     return {
         "schema_version": "0.1.0",
         "campaign_id": args.campaign_id,
         "workspace": {
             "name": args.workspace_name,
             "brand_name": args.brand_name,
-            "industry": args.industry,
+            "industry": industry,
             "locale": args.locale,
             "timezone": args.timezone,
         },
@@ -120,15 +174,11 @@ def starter_campaign(args: argparse.Namespace) -> dict[str, Any]:
             },
             "keywords": [item.strip() for item in args.keywords.split(",") if item.strip()],
         },
-        "platforms": [
-            {"adapter": "instagram_carousel", "delivery_mode": "asset_pack", "enabled": True},
-            {"adapter": "instagram_story", "delivery_mode": "asset_pack", "enabled": True},
-            {"adapter": "x_thread", "delivery_mode": "asset_pack", "enabled": True},
-        ],
+        "platforms": resolve_campaign_platforms(args.platforms),
         "prompt_profile": {
-            "content_category": args.content_category,
-            "visual_style": args.visual_style,
-            "tone": args.tone,
+            "content_category": content_category,
+            "visual_style": visual_style,
+            "tone": tone,
             "quality_tier": args.quality_tier,
             "language_policy": {
                 "primary_language": args.locale,
@@ -772,7 +822,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_new.add_argument("--topic", required=True, help="Campaign topic or launch theme.")
     p_new.add_argument("--output", required=True, help="Path for the new campaign JSON file.")
     p_new.add_argument("--workspace-name", default="Starter Workspace")
-    p_new.add_argument("--industry", default="custom")
+    p_new.add_argument("--preset", default="custom", choices=sorted(CAMPAIGN_PRESETS), help="Starter defaults for industry, content category, visual style, and tone.")
+    p_new.add_argument("--platforms", help="Comma-separated platform aliases, e.g. ig-carousel,ig-story,x-thread.")
+    p_new.add_argument("--industry")
     p_new.add_argument("--locale", default="zh-TW")
     p_new.add_argument("--timezone", default="Asia/Taipei")
     p_new.add_argument("--objective", default="Generate a reviewed local social asset pack for this campaign")
@@ -781,9 +833,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_new.add_argument("--primary-cta", default="Save this post")
     p_new.add_argument("--secondary-cta", default="Share with someone who needs this")
     p_new.add_argument("--keywords", default="campaign, social pack, local handoff")
-    p_new.add_argument("--content-category", default="brand_story")
-    p_new.add_argument("--visual-style", default="clean_modern_minimalist")
-    p_new.add_argument("--tone", default="clear, useful, human, not too salesy")
+    p_new.add_argument("--content-category")
+    p_new.add_argument("--visual-style")
+    p_new.add_argument("--tone")
     p_new.add_argument("--quality-tier", default="premium", choices=["draft", "standard", "premium", "hero"])
     p_new.add_argument("--force", action="store_true")
     p_new.set_defaults(func=cmd_new_campaign)

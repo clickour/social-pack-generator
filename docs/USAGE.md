@@ -50,11 +50,31 @@ social-pack new-campaign \
   --campaign-id my-campaign-001 \
   --brand-name "My Brand" \
   --topic "My campaign topic" \
+  --preset travel_tourism \
+  --platforms ig-carousel,ig-story,x-thread \
   --output /tmp/my-campaign.json
 social-pack validate /tmp/my-campaign.json
 ```
 
-`new-campaign` writes a schema-valid local starter with the three v0.1 starter platforms enabled: Instagram carousel, Instagram story, and X thread. It refuses to overwrite existing files unless `--force` is supplied.
+`new-campaign` writes a schema-valid local starter with local `asset_pack` delivery modes. It refuses to overwrite existing files unless `--force` is supplied.
+
+Useful starter presets:
+
+```text
+custom
+food_beverage
+travel_tourism
+```
+
+Supported v0.1 platform aliases:
+
+```text
+ig-carousel / instagram-carousel / instagram_carousel
+ig-story / instagram-story / instagram_story
+x-thread / twitter-thread / x_thread
+```
+
+If `--platforms` is omitted, all three v0.1 starter platforms are enabled.
 
 ## 3. Generate a local pack
 
@@ -96,6 +116,16 @@ social-pack render-png outputs/local-cafe-spring-launch-001 \
 ```
 
 Requirements: run `generate --render-html` first and install the optional `[render]` dependencies plus Chromium. This renderer still runs locally and does not call social platforms or paid image providers.
+
+Real-environment smoke shape:
+
+```bash
+python3 -m venv /tmp/social-pack-render-smoke
+/tmp/social-pack-render-smoke/bin/python -m pip install -e '.[render]'
+/tmp/social-pack-render-smoke/bin/python -m playwright install chromium
+/tmp/social-pack-render-smoke/bin/social-pack generate examples/campaign.example.json --output-root /tmp/spg-outputs --dry-run --render-html
+/tmp/social-pack-render-smoke/bin/social-pack render-png /tmp/spg-outputs/local-cafe-spring-launch-001 --renderer playwright
+```
 
 ## 5. Generate contact sheet QA
 

@@ -218,6 +218,58 @@ def test_new_campaign_writes_schema_valid_starter_file(tmp_path: Path) -> None:
     assert validate.returncode == 0, validate.stderr
 
 
+def test_new_campaign_applies_preset_and_platform_aliases(tmp_path: Path) -> None:
+    campaign_path = tmp_path / "travel.json"
+    result = run_cli(
+        "new-campaign",
+        "--campaign-id",
+        "kyoto-weekend-route-001",
+        "--brand-name",
+        "Route Studio",
+        "--topic",
+        "Kyoto weekend route",
+        "--preset",
+        "travel_tourism",
+        "--platforms",
+        "ig-carousel,x-thread",
+        "--output",
+        str(campaign_path),
+    )
+    assert result.returncode == 0, result.stderr
+    campaign = json.loads(campaign_path.read_text(encoding="utf-8"))
+    assert campaign["workspace"]["industry"] == "travel_tourism"
+    assert campaign["prompt_profile"]["content_category"] == "route_or_itinerary"
+    assert campaign["prompt_profile"]["visual_style"] == "hand_painted_travel_editorial"
+    assert campaign["platforms"] == [
+        {"adapter": "instagram_carousel", "delivery_mode": "asset_pack", "enabled": True},
+        {"adapter": "x_thread", "delivery_mode": "asset_pack", "enabled": True},
+    ]
+    validate = run_cli("validate", str(campaign_path))
+    assert validate.returncode == 0, validate.stderr
+
+
+def test_new_campaign_rejects_unknown_platform_alias(tmp_path: Path) -> None:
+    campaign_path = tmp_path / "bad-platform.json"
+    result = run_cli(
+        "new-campaign",
+        "--campaign-id",
+        "bad-platform-001",
+        "--brand-name",
+        "Bad Platform Brand",
+        "--topic",
+        "Bad platform topic",
+        "--platforms",
+        "ig-carousel,unknown-platform",
+        "--output",
+        str(campaign_path),
+    )
+    assert result.returncode == 2
+    payload = json.loads(result.stderr)
+    assert payload["ok"] is False
+    assert "unknown-platform" in payload["error"]
+    assert not campaign_path.exists()
+
+
 def test_new_campaign_refuses_to_overwrite_without_force(tmp_path: Path) -> None:
     campaign_path = tmp_path / "campaign.json"
     campaign_path.write_text("{}", encoding="utf-8")

@@ -35,7 +35,7 @@ python3 -m pytest tests/ -q
 python3 social_pack/cli.py validate examples/campaign.example.json
 python3 social_pack/cli.py validate-adapters contracts/platform-adapters.json
 python3 social_pack/cli.py list-templates --json
-python3 social_pack/cli.py new-campaign --campaign-id my-campaign-001 --brand-name "My Brand" --topic "My topic" --output /tmp/my-campaign.json
+python3 social_pack/cli.py new-campaign --campaign-id my-campaign-001 --brand-name "My Brand" --topic "My topic" --preset travel_tourism --platforms ig-carousel,x-thread --output /tmp/my-campaign.json
 python3 social_pack/cli.py generate examples/campaign.example.json --output-root outputs --dry-run --render-html --force
 python3 social_pack/cli.py render-png outputs/local-cafe-spring-launch-001 --renderer pillow-placeholder
 # Optional after installing `.[render]` and Chromium:

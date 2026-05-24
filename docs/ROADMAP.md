@@ -33,7 +33,7 @@ Status: completed for installable local pack scaffolding.
 - Generate deterministic output directory structure.
 - Write manifest and SHA256 files.
 - Add `validate`, `validate-adapters`, `list-templates`, and `generate` commands.
-- Add `new-campaign` to create schema-valid starter campaign JSON without overwriting unless `--force` is supplied.
+- Add `new-campaign` to create schema-valid starter campaign JSON without overwriting unless `--force` is supplied; includes starter presets and platform alias selection.
 - Add `pyproject.toml` packaging and `social-pack` console script.
 - Verify installed `social-pack` can run the full local MVP pipeline through ZIP export.
 - Add `social-pack inspect` to report handoff readiness from manifest, previews, PNGs, contact sheet, ZIP hash, non-actions, and local-only safety checks.
@@ -47,6 +47,7 @@ Status: partially completed for deterministic HTML previews, dimensioned PNG pla
 - Local `--render-html` preview generation.
 - Local `render-png --renderer pillow-placeholder` output for dimension/hash pipeline validation.
 - Optional `render-png --renderer playwright` screenshots from generated HTML previews.
+- Real-environment Playwright smoke verified with optional `[render]` install and Chromium.
 - FFmpeg for short videos.
 - Optional generator adapters for image/video models.
 

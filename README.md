@@ -59,6 +59,8 @@ social-pack new-campaign \
   --campaign-id my-campaign-001 \
   --brand-name "My Brand" \
   --topic "My campaign topic" \
+  --preset travel_tourism \
+  --platforms ig-carousel,x-thread \
   --output /tmp/my-campaign.json
 social-pack generate examples/campaign.example.json \
   --output-root outputs \
