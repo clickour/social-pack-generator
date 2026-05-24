@@ -4,11 +4,12 @@ This guide explains how to safely extend Social Pack Generator registries withou
 
 ## Registry files
 
-The local MVP uses three data-backed registries:
+The local MVP uses four data-backed registries:
 
 ```text
 presets/campaign-presets.json
 presets/platform-aliases.json
+prompts/prompt-presets.json
 templates/template-registry.json
 ```
 
@@ -17,6 +18,7 @@ Their schemas live next to them:
 ```text
 presets/campaign-presets.schema.json
 presets/platform-aliases.schema.json
+prompts/prompt-presets.schema.json
 templates/template-registry.schema.json
 ```
 
@@ -78,6 +80,34 @@ Rules:
 3. Alias adapters must have a corresponding renderable template in `templates/template-registry.json` for v0.1 local rendering.
 4. Aliases do not define API credentials or publishing behavior.
 
+## Add or update a prompt preset
+
+Edit:
+
+```text
+prompts/prompt-presets.json
+```
+
+Each prompt preset should define:
+
+- `id`
+- `label`
+- `industry`
+- `content_category`
+- `visual_style`
+- `prompt_template`
+- `must_show`
+- `must_avoid`
+- `source_standard`
+
+Rules:
+
+1. Keep prompt preset ids sorted alphabetically.
+2. Keep prompt preset ids unique.
+3. Use placeholders such as `[BRAND]`, `[INDUSTRY]`, `[SUBJECT]`, `[OFFER]`, and `[CTA]` instead of hard-coded client or campaign names.
+4. Prompt presets are evidence inputs only; they must not call image/video providers, store credentials, or imply platform publishing.
+5. `social-pack generate` uses the matching prompt preset to write `QA/prompt-evidence.json` before any paid generation step.
+
 ## Add or update a template entry
 
 Edit:
@@ -123,9 +153,11 @@ Recommended full local gate:
 ```bash
 python -m json.tool presets/campaign-presets.json >/tmp/campaign-presets.validated.json
 python -m json.tool presets/platform-aliases.json >/tmp/platform-aliases.validated.json
+python -m json.tool prompts/prompt-presets.json >/tmp/prompt-presets.validated.json
 python -m json.tool templates/template-registry.json >/tmp/template-registry.validated.json
 python social_pack/cli.py validate-registries --json
 python social_pack/cli.py list-platforms --json
+python social_pack/cli.py list-prompts --json
 python scripts/validate_templates.py
 python -m pytest tests/ -q
 ```

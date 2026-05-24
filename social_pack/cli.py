@@ -108,6 +108,37 @@ def load_platform_aliases() -> dict[str, str]:
     return {item["alias"]: item["adapter"] for item in aliases}
 
 
+def load_prompt_presets() -> dict[str, dict[str, Any]]:
+    registry = load_json(ROOT / "prompts" / "prompt-presets.json")
+    schema = load_json(ROOT / "prompts" / "prompt-presets.schema.json")
+    validate_jsonschema(registry, schema, "prompt presets")
+    prompts = registry.get("prompts", [])
+    prompt_ids = [item["id"] for item in prompts]
+    if prompt_ids != sorted(prompt_ids):
+        raise CliError("prompt preset ids must be sorted by id")
+    if len(prompt_ids) != len(set(prompt_ids)):
+        raise CliError("prompt preset ids must be unique")
+    return {item["id"]: item for item in prompts}
+
+
+def prompt_preset_for_campaign(campaign: dict[str, Any]) -> dict[str, Any] | None:
+    presets = load_prompt_presets()
+    workspace = campaign["workspace"]
+    profile = campaign["prompt_profile"]
+    candidates = [
+        workspace.get("industry"),
+        profile.get("content_category"),
+        profile.get("visual_style"),
+    ]
+    for candidate in candidates:
+        if candidate in presets:
+            return presets[candidate]
+    for preset in presets.values():
+        if preset["industry"] == workspace.get("industry"):
+            return preset
+    return None
+
+
 def pass_check(check_id: str, details: str) -> dict[str, str]:
     return {"id": check_id, "status": "pass", "details": details}
 
@@ -339,7 +370,22 @@ def preview_payload(campaign: dict[str, Any], adapter: str) -> dict[str, Any]:
     }
 
 
-def prompt_evidence_packet(campaign: dict[str, Any], platform: dict[str, Any], template: dict[str, Any] | None) -> dict[str, Any]:
+def fill_prompt_template(template: str, campaign: dict[str, Any]) -> str:
+    workspace = campaign["workspace"]
+    brief = campaign["brief"]
+    replacements = {
+        "[BRAND]": workspace["brand_name"],
+        "[INDUSTRY]": workspace["industry"],
+        "[SUBJECT]": brief["topic"],
+        "[OFFER]": brief.get("offer", brief["objective"]),
+        "[CTA]": brief["cta"]["primary"],
+    }
+    for key, value in replacements.items():
+        template = template.replace(key, str(value))
+    return template
+
+
+def prompt_evidence_packet(campaign: dict[str, Any], platform: dict[str, Any], template: dict[str, Any] | None, prompt_preset: dict[str, Any] | None) -> dict[str, Any]:
     workspace = campaign["workspace"]
     brief = campaign["brief"]
     profile = campaign["prompt_profile"]
@@ -353,9 +399,11 @@ def prompt_evidence_packet(campaign: dict[str, Any], platform: dict[str, Any], t
         "no low-resolution artifacts",
         "no unsafe claims",
     ]
+    preset_must_show = list(prompt_preset.get("must_show", [])) if prompt_preset else []
+    preset_must_avoid = list(prompt_preset.get("must_avoid", [])) if prompt_preset else []
     canvas = template.get("canvas", {}) if template else {}
     canvas_text = f"{canvas.get('width')}×{canvas.get('height')}" if canvas else "platform-native canvas"
-    must_show = [
+    must_show = preset_must_show + [
         f"brand context: {workspace['brand_name']}",
         f"industry context: {workspace['industry']}",
         f"subject/topic: {brief['topic']}",
@@ -365,23 +413,27 @@ def prompt_evidence_packet(campaign: dict[str, Any], platform: dict[str, Any], t
     if brief.get("offer"):
         must_show.append(f"offer/value: {brief['offer']}")
     industry_label = workspace["industry"].replace("_", " ")
+    base_prompt = fill_prompt_template(prompt_preset["prompt_template"], campaign) if prompt_preset else ""
+    fallback_prompt = (
+        f"Create a premium, brand-safe editorial visual for {workspace['brand_name']} "
+        f"in the {workspace['industry']} industry, designed for {adapter} on {canvas_text}. "
+        f"Subject: {brief['topic']}. Audience: {brief['audience']}. "
+        f"Offer/value: {brief.get('offer', brief['objective'])}. CTA: {brief['cta']['primary']}. "
+        f"Visual style: {profile['visual_style']}. Tone: {profile['tone']}. "
+        f"Include subject-specific anchors such as {keyword_text}. Leave natural negative space for deterministic template text."
+    )
     return {
         "platform": adapter,
         "canvas": canvas,
-        "image_generation_prompt": (
-            f"Create a premium, brand-safe editorial visual for {workspace['brand_name']} "
-            f"in the {workspace['industry']} industry, designed for {adapter} on {canvas_text}. "
-            f"Subject: {brief['topic']}. Audience: {brief['audience']}. "
-            f"Offer/value: {brief.get('offer', brief['objective'])}. CTA: {brief['cta']['primary']}. "
-            f"Visual style: {profile['visual_style']}. Tone: {profile['tone']}. "
-            f"Include subject-specific anchors such as {keyword_text}. Leave natural negative space for deterministic template text."
-        ),
-        "negative_prompt": ", ".join(negative_constraints),
+        "image_generation_prompt": f"{base_prompt or fallback_prompt} Platform: {adapter}. Canvas: {canvas_text}. Campaign anchors: {keyword_text}.",
+        "negative_prompt": ", ".join(negative_constraints + preset_must_avoid),
         "alt_text": f"{workspace['brand_name']} {industry_label} campaign visual about {brief['topic']} for {adapter}.",
         "must_show": must_show,
-        "must_avoid": list(negative_constraints),
+        "must_avoid": list(dict.fromkeys(negative_constraints + preset_must_avoid)),
         "source_metadata": {
             "standard_doc": "docs/SOCIAL_PROMPT_STANDARDS.md",
+            "prompt_registry": "prompts/prompt-presets.json",
+            "prompt_preset_id": prompt_preset.get("id") if prompt_preset else None,
             "template_id": template.get("id") if template else None,
             "content_category": profile["content_category"],
             "visual_style": profile["visual_style"],
@@ -392,8 +444,9 @@ def prompt_evidence_packet(campaign: dict[str, Any], platform: dict[str, Any], t
 
 
 def render_prompt_evidence(campaign: dict[str, Any], enabled_platforms: list[dict[str, Any]], template_by_adapter: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    prompt_preset = prompt_preset_for_campaign(campaign)
     packets = [
-        prompt_evidence_packet(campaign, platform, template_by_adapter.get(platform["adapter"]))
+        prompt_evidence_packet(campaign, platform, template_by_adapter.get(platform["adapter"]), prompt_preset)
         for platform in enabled_platforms
     ]
     return {
@@ -764,6 +817,31 @@ def cmd_list_presets(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_list_prompts(args: argparse.Namespace) -> int:
+    prompt_registry = load_prompt_presets()
+    prompts = [
+        {
+            "id": prompt_id,
+            "label": prompt["label"],
+            "industry": prompt["industry"],
+            "content_category": prompt["content_category"],
+            "visual_style": prompt["visual_style"],
+            "prompt_template": prompt["prompt_template"],
+            "must_show": prompt["must_show"],
+            "must_avoid": prompt["must_avoid"],
+            "source_standard": prompt["source_standard"],
+        }
+        for prompt_id, prompt in prompt_registry.items()
+    ]
+    if args.json:
+        emit({"ok": True, "schema_version": "0.1.0", "prompts": prompts})
+    else:
+        print("prompt_id\tindustry\tcontent_category\tvisual_style")
+        for prompt in prompts:
+            print(f"{prompt['id']}\t{prompt['industry']}\t{prompt['content_category']}\t{prompt['visual_style']}")
+    return 0
+
+
 def platform_rows() -> list[dict[str, Any]]:
     registry = load_registry()
     aliases = load_platform_aliases()
@@ -1036,6 +1114,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_presets = sub.add_parser("list-presets", help="List campaign starter presets.")
     p_presets.add_argument("--json", action="store_true")
     p_presets.set_defaults(func=cmd_list_presets)
+
+    p_prompts = sub.add_parser("list-prompts", help="List industry prompt presets used by prompt evidence packets.")
+    p_prompts.add_argument("--json", action="store_true")
+    p_prompts.set_defaults(func=cmd_list_prompts)
 
     p_new = sub.add_parser("new-campaign", help="Create a schema-valid starter campaign JSON file.")
     p_new.add_argument("--campaign-id", required=True, help="Stable slug, e.g. local-cafe-spring-launch-001.")

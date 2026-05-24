@@ -40,11 +40,14 @@ def main() -> None:
     presets = load_json(ROOT / "presets" / "campaign-presets.json")
     alias_schema = load_json(ROOT / "presets" / "platform-aliases.schema.json")
     platform_aliases = load_json(ROOT / "presets" / "platform-aliases.json")
+    prompt_schema = load_json(ROOT / "prompts" / "prompt-presets.schema.json")
+    prompt_presets = load_json(ROOT / "prompts" / "prompt-presets.json")
 
     validate_with_jsonschema(campaign_example, campaign_schema, "campaign example")
     validate_with_jsonschema(registry, registry_schema, "template registry")
     validate_with_jsonschema(presets, preset_schema, "campaign presets")
     validate_with_jsonschema(platform_aliases, alias_schema, "platform aliases")
+    validate_with_jsonschema(prompt_presets, prompt_schema, "prompt presets")
 
     preset_ids = [preset["id"] for preset in presets["presets"]]
     if preset_ids != sorted(preset_ids):
@@ -57,6 +60,17 @@ def main() -> None:
         raise AssertionError("platform aliases must be sorted")
     if len(alias_ids) != len(set(alias_ids)):
         raise AssertionError("platform aliases must be unique")
+
+    prompt_ids = [prompt["id"] for prompt in prompt_presets["prompts"]]
+    if prompt_ids != sorted(prompt_ids):
+        raise AssertionError("prompt preset ids must be sorted")
+    if len(prompt_ids) != len(set(prompt_ids)):
+        raise AssertionError("prompt preset ids must be unique")
+    prompt_text = json.dumps(prompt_presets, ensure_ascii=False)
+    for placeholder in ["[BRAND]", "[INDUSTRY]", "[SUBJECT]", "[OFFER]", "[CTA]"]:
+        if placeholder not in prompt_text:
+            raise AssertionError(f"prompt presets missing placeholder: {placeholder}")
+    assert_no_brand_lock(prompt_text, ROOT / "prompts" / "prompt-presets.json")
 
     alias_map = {alias["alias"]: alias["adapter"] for alias in platform_aliases["aliases"]}
     alias_adapters = set(alias_map.values())

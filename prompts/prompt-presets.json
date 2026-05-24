@@ -1,0 +1,127 @@
+{
+  "schema_version": "0.1.0",
+  "preset_kind": "prompt_presets",
+  "prompts": [
+    {
+      "id": "b2b_saas",
+      "label": "B2B SaaS prompt preset",
+      "industry": "b2b_saas",
+      "content_category": "feature_launch",
+      "visual_style": "clean_b2b_product_marketing",
+      "prompt_template": "Create a premium editorial B2B visual for [BRAND] in [INDUSTRY]. Show [SUBJECT] as a clear workflow outcome, with [OFFER] framed as practical decision support and [CTA] kept for deterministic template text. Use credible team/product metaphors, calm interface-adjacent shapes, and human collaboration without fake UI claims.",
+      "must_show": ["clear workflow outcome", "team collaboration", "product benefit metaphor", "decision-support artifact"],
+      "must_avoid": ["fake dashboard metric", "fake customer logo", "hype AI robot", "unverified ROI claim"],
+      "source_standard": "docs/SOCIAL_PROMPT_STANDARDS.md"
+    },
+    {
+      "id": "creator_personal_brand",
+      "label": "Creator / personal brand prompt preset",
+      "industry": "creator_personal_brand",
+      "content_category": "brand_story",
+      "visual_style": "warm_creator_editorial",
+      "prompt_template": "Create a warm creator-led editorial visual for [BRAND] in [INDUSTRY]. Make [SUBJECT] feel personal, credible, and audience-aware, with [OFFER] as a useful resource and [CTA] reserved for template text. Use desk, notes, recording, or community-response anchors without faking endorsements.",
+      "must_show": ["creator workspace", "personality-specific objects", "audience proof cue", "useful resource anchor"],
+      "must_avoid": ["fake testimonial", "fake follower count", "celebrity likeness", "clickbait expression"],
+      "source_standard": "docs/SOCIAL_PROMPT_STANDARDS.md"
+    },
+    {
+      "id": "education_courses",
+      "label": "Education / courses prompt preset",
+      "industry": "education_courses",
+      "content_category": "course_enrollment",
+      "visual_style": "friendly_instructional_editorial",
+      "prompt_template": "Create a friendly instructional editorial visual for [BRAND] in [INDUSTRY]. Present [SUBJECT] as a learning path, with [OFFER] shown as practical course material and [CTA] left for deterministic overlay. Use learner notes, instructor cues, progress artifacts, and approachable study context.",
+      "must_show": ["learner notes", "instructor cue", "progress path", "course material"],
+      "must_avoid": ["fake certificate", "guaranteed income claim", "unreadable textbook text", "stressful exam panic"],
+      "source_standard": "docs/SOCIAL_PROMPT_STANDARDS.md"
+    },
+    {
+      "id": "events_community",
+      "label": "Events / community prompt preset",
+      "industry": "events_community",
+      "content_category": "event_promotion",
+      "visual_style": "energetic_community_editorial",
+      "prompt_template": "Create an energetic but organized community editorial visual for [BRAND] in [INDUSTRY]. Make [SUBJECT] feel worth attending, with [OFFER] represented through atmosphere, schedule objects, and community value while [CTA] remains template-controlled.",
+      "must_show": ["venue atmosphere", "people gathering", "schedule object", "community value cue"],
+      "must_avoid": ["unsafe crowding", "fake sponsor logo", "unverified performer likeness", "messy illegible poster text"],
+      "source_standard": "docs/SOCIAL_PROMPT_STANDARDS.md"
+    },
+    {
+      "id": "food_beverage",
+      "label": "Food / beverage prompt preset",
+      "industry": "food_beverage",
+      "content_category": "product_launch",
+      "visual_style": "premium_editorial_photography",
+      "prompt_template": "Create a premium sensory editorial visual for [BRAND] in [INDUSTRY]. Make [SUBJECT] feel appetizing and specific, with [OFFER] shown through plated craft, ingredients, and table context. Leave [CTA] for deterministic template text and preserve clean negative space.",
+      "must_show": ["plated hero product", "ingredient detail", "warm table scene", "craft preparation cue"],
+      "must_avoid": ["fake discount badge", "unapproved logo", "messy food styling", "medical nutrition claim"],
+      "source_standard": "docs/SOCIAL_PROMPT_STANDARDS.md"
+    },
+    {
+      "id": "health_wellness",
+      "label": "Health / wellness prompt preset",
+      "industry": "health_wellness",
+      "content_category": "trust_building",
+      "visual_style": "calm_clean_wellness_editorial",
+      "prompt_template": "Create a calm trust-building wellness editorial visual for [BRAND] in [INDUSTRY]. Present [SUBJECT] with dignity, clarity, and non-diagnostic care; show [OFFER] as a supportive service or resource and keep [CTA] in deterministic template text.",
+      "must_show": ["calm service environment", "practitioner trust cue", "supportive resource", "accessible human context"],
+      "must_avoid": ["fake health claim", "before-after body claim", "medical device exaggeration", "fear-based imagery"],
+      "source_standard": "docs/SOCIAL_PROMPT_STANDARDS.md"
+    },
+    {
+      "id": "local_services",
+      "label": "Local services prompt preset",
+      "industry": "local_services",
+      "content_category": "service_explainer",
+      "visual_style": "approachable_local_editorial",
+      "prompt_template": "Create an approachable local-service editorial visual for [BRAND] in [INDUSTRY]. Show [SUBJECT] through trustworthy craft, local context, and before/after clarity, with [OFFER] represented as helpful service value and [CTA] reserved for template text.",
+      "must_show": ["local context", "service craft detail", "before-after cue", "trustworthy worker or tool"],
+      "must_avoid": ["fake license badge", "unsafe tool handling", "misleading guarantee", "generic stock-service pose"],
+      "source_standard": "docs/SOCIAL_PROMPT_STANDARDS.md"
+    },
+    {
+      "id": "nonprofit_public_sector",
+      "label": "Nonprofit / public sector prompt preset",
+      "industry": "nonprofit_public_sector",
+      "content_category": "community_announcement",
+      "visual_style": "dignity_first_public_editorial",
+      "prompt_template": "Create a dignity-first public-interest editorial visual for [BRAND] in [INDUSTRY]. Make [SUBJECT] accessible and trustworthy, with [OFFER] shown as a public resource, service, or action pathway. Keep [CTA] as deterministic template text and avoid sensationalism.",
+      "must_show": ["community impact", "accessible information cue", "dignity-first scene", "public resource anchor"],
+      "must_avoid": ["poverty porn", "political endorsement", "fake government seal", "fear-based shock image"],
+      "source_standard": "docs/SOCIAL_PROMPT_STANDARDS.md"
+    },
+    {
+      "id": "real_estate",
+      "label": "Real estate prompt preset",
+      "industry": "real_estate",
+      "content_category": "property_showcase",
+      "visual_style": "bright_spacious_property_editorial",
+      "prompt_template": "Create a bright spacious property editorial visual for [BRAND] in [INDUSTRY]. Present [SUBJECT] through natural light, layout clarity, and neighborhood lifestyle, with [OFFER] represented as viewing or buyer support and [CTA] left to template text.",
+      "must_show": ["natural light", "spacious layout cue", "neighborhood lifestyle", "viewing support artifact"],
+      "must_avoid": ["fake sold sign", "misleading luxury finish", "unsafe building claim", "distorted room geometry"],
+      "source_standard": "docs/SOCIAL_PROMPT_STANDARDS.md"
+    },
+    {
+      "id": "retail_ecommerce",
+      "label": "Retail / ecommerce prompt preset",
+      "industry": "retail_ecommerce",
+      "content_category": "product_launch",
+      "visual_style": "premium_product_catalog_editorial",
+      "prompt_template": "Create a premium product-catalog editorial visual for [BRAND] in [INDUSTRY]. Make [SUBJECT] tactile and desirable, with [OFFER] shown through bundle, collection, or usage context. Keep [CTA] for deterministic template text and preserve product accuracy.",
+      "must_show": ["product texture", "packaging detail", "usage context", "collection or bundle cue"],
+      "must_avoid": ["fake discount badge", "wrong product variant", "unapproved logo", "misleading size or material"],
+      "source_standard": "docs/SOCIAL_PROMPT_STANDARDS.md"
+    },
+    {
+      "id": "travel_tourism",
+      "label": "Travel / tourism prompt preset",
+      "industry": "travel_tourism",
+      "content_category": "route_or_itinerary",
+      "visual_style": "hand_painted_travel_editorial",
+      "prompt_template": "Create a warm route-first editorial travel visual for [BRAND] in [INDUSTRY]. Present [SUBJECT] as a coherent experience rather than a checklist, with [OFFER] shown through planning objects, local anchors, and pacing cues. Keep [CTA] in deterministic template text.",
+      "must_show": ["local anchor detail", "planning object", "foreground-midground-background depth", "traveler pacing cue"],
+      "must_avoid": ["fake landmark", "generic postcard", "unreadable sign text", "route-line-only diagram"],
+      "source_standard": "docs/SOCIAL_PROMPT_STANDARDS.md"
+    }
+  ]
+}

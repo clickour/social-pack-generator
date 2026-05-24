@@ -303,6 +303,72 @@ def test_generate_writes_prompt_evidence_packet_for_each_selected_platform(tmp_p
     assert "QA/prompt-evidence.json" in (pack_dir / "sha256.txt").read_text(encoding="utf-8")
 
 
+def test_prompt_presets_registry_exists_and_is_brand_neutral() -> None:
+    registry_path = ROOT / "prompts" / "prompt-presets.json"
+    schema_path = ROOT / "prompts" / "prompt-presets.schema.json"
+    assert registry_path.exists()
+    assert schema_path.exists()
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    assert registry["schema_version"] == "0.1.0"
+    assert registry["preset_kind"] == "prompt_presets"
+    preset_ids = [item["id"] for item in registry["prompts"]]
+    assert preset_ids == sorted(preset_ids)
+    assert len(preset_ids) == len(set(preset_ids))
+    expected = {
+        "b2b_saas",
+        "creator_personal_brand",
+        "education_courses",
+        "events_community",
+        "food_beverage",
+        "health_wellness",
+        "local_services",
+        "nonprofit_public_sector",
+        "real_estate",
+        "retail_ecommerce",
+        "travel_tourism",
+    }
+    assert expected.issubset(set(preset_ids))
+    text = registry_path.read_text(encoding="utf-8")
+    for placeholder in ["[BRAND]", "[INDUSTRY]", "[SUBJECT]", "[OFFER]", "[CTA]"]:
+        assert placeholder in text
+    for forbidden in ["EZ2Fun", "Taichung", "Western Platform Pack v1"]:
+        assert forbidden not in text
+
+
+def test_list_prompts_returns_prompt_presets_json_and_human_output() -> None:
+    result = run_cli("list-prompts", "--json")
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["schema_version"] == "0.1.0"
+    by_id = {item["id"]: item for item in payload["prompts"]}
+    assert by_id["food_beverage"]["industry"] == "food_beverage"
+    assert by_id["food_beverage"]["prompt_template"].startswith("Create")
+    assert "plated hero product" in by_id["food_beverage"]["must_show"]
+    assert "fake health claim" in by_id["health_wellness"]["must_avoid"]
+
+    human = run_cli("list-prompts")
+    assert human.returncode == 0, human.stderr
+    assert "prompt_id" in human.stdout
+    assert "food_beverage" in human.stdout
+    assert "premium_editorial_photography" in human.stdout
+
+
+def test_generate_prompt_evidence_uses_matching_prompt_preset(tmp_path: Path) -> None:
+    output_root = tmp_path / "outputs"
+    result = run_cli("generate", str(EXAMPLE), "--output-root", str(output_root), "--dry-run")
+    assert result.returncode == 0, result.stderr
+    pack_dir = Path(json.loads(result.stdout)["output_dir"])
+    evidence = json.loads((pack_dir / "QA" / "prompt-evidence.json").read_text(encoding="utf-8"))
+    for packet in evidence["prompt_evidence_packets"]:
+        metadata = packet["source_metadata"]
+        assert metadata["prompt_preset_id"] == "food_beverage"
+        assert metadata["prompt_registry"] == "prompts/prompt-presets.json"
+        assert "plated hero product" in packet["must_show"]
+        assert "fake discount badge" in packet["must_avoid"]
+        assert "Seasonal strawberry mille-feuille set" in packet["image_generation_prompt"]
+
+
 def test_ez2fun_taichung_review_campaign_exists_and_uses_travel_platforms() -> None:
     campaign_path = ROOT / "examples" / "ez2fun-taichung-weekend.json"
     assert campaign_path.exists()

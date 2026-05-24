@@ -61,6 +61,7 @@ social-pack validate-registries --json
 social-pack list-templates --json
 social-pack list-platforms --json
 social-pack list-presets --json
+social-pack list-prompts --json
 social-pack new-campaign \
   --campaign-id my-campaign-001 \
   --brand-name "My Brand" \
@@ -88,6 +89,7 @@ outputs/
 ├── <campaign-id>.zip
 └── <campaign-id>/
 ├── QA/qa-checklist.md
+├── QA/prompt-evidence.json
 ├── QA/contact-sheet.html
 ├── copy/brief-summary.md
 ├── previews/*.html
@@ -97,7 +99,7 @@ outputs/
 └── sha256.txt
 ```
 
-Current CLI intentionally creates a local scaffold, HTML previews, dimensioned placeholder PNGs or opt-in Playwright screenshots, an HTML contact sheet with dimension QA and a safe-area overlay, a local ZIP handoff archive with a final SHA256 hash, and an `inspect` readiness report that verifies the pack is safe to hand off. Render metadata is registry-driven from `templates/template-registry.json`; `list-platforms` shows aliases, template ids, canvas sizes, and render support; `validate-registries` checks cross-registry consistency before generation. MP4 composition, remote archive copy, and platform publishing remain later gated steps.
+Current CLI intentionally creates a local scaffold, HTML previews, prompt evidence packets, dimensioned placeholder PNGs or opt-in Playwright screenshots, an HTML contact sheet with dimension QA and a safe-area overlay, a local ZIP handoff archive with a final SHA256 hash, and an `inspect` readiness report that verifies the pack is safe to hand off. Render metadata is registry-driven from `templates/template-registry.json`; `list-platforms` shows aliases, template ids, canvas sizes, and render support; `list-prompts` shows industry prompt presets used by `QA/prompt-evidence.json`; `validate-registries` checks cross-registry consistency before generation. MP4 composition, remote archive copy, and platform publishing remain later gated steps.
 
 ## v0.1 Non-goals
 
