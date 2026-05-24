@@ -1,61 +1,351 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/clickour/ez2fun-social-pack-generator/campaign.schema.json",
-  "title": "EZ2Fun Social Pack Campaign",
+  "$id": "https://github.com/clickour/social-pack-generator/campaign.schema.json",
+  "title": "Social Pack Generator Campaign",
+  "description": "Open, industry-agnostic campaign brief schema for generating high-quality social media image/video/copy packs.",
   "type": "object",
-  "required": ["campaign_id", "brand", "locale", "topic", "destination", "audience", "platforms", "style", "keywords", "cta"],
+  "required": ["schema_version", "campaign_id", "workspace", "brief", "platforms", "prompt_profile", "media_quality"],
   "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "0.1.0"
+    },
     "campaign_id": {
       "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9-]{2,80}$"
+      "pattern": "^[a-z0-9][a-z0-9-]{2,100}$",
+      "description": "Stable slug used for output folders, manifests, checksums, and archive copies."
     },
-    "brand": {
-      "type": "string",
-      "default": "EZ2Fun"
+    "workspace": {
+      "type": "object",
+      "required": ["name", "brand_name", "industry", "locale"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Workspace, agency, tenant, or operator name."
+        },
+        "brand_name": {
+          "type": "string",
+          "description": "Client or campaign brand name. This is data, not the product identity."
+        },
+        "industry": {
+          "type": "string",
+          "description": "Built-in vertical preset or custom industry slug.",
+          "anyOf": [
+            {
+              "enum": [
+                "travel_tourism",
+                "food_beverage",
+                "retail_ecommerce",
+                "education_courses",
+                "real_estate",
+                "local_services",
+                "health_wellness",
+                "events_community",
+                "b2b_saas",
+                "creator_personal_brand",
+                "nonprofit_public_sector",
+                "custom"
+              ]
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]{2,60}$"
+            }
+          ]
+        },
+        "locale": {
+          "type": "string",
+          "examples": ["zh-TW", "en-US", "ja-JP"]
+        },
+        "timezone": {
+          "type": "string",
+          "examples": ["Asia/Taipei", "UTC"]
+        },
+        "brand_voice": {
+          "type": "string"
+        },
+        "brand_guidelines": {
+          "type": "object",
+          "properties": {
+            "palette": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "typography": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "logo_usage": { "type": "string" },
+            "must_include": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "must_avoid": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
     },
-    "locale": {
-      "type": "string",
-      "examples": ["en-US", "zh-TW"]
-    },
-    "topic": {
-      "type": "string"
-    },
-    "destination": {
-      "type": "string"
-    },
-    "audience": {
-      "type": "string"
+    "brief": {
+      "type": "object",
+      "required": ["topic", "objective", "audience", "cta", "keywords"],
+      "properties": {
+        "topic": { "type": "string" },
+        "objective": { "type": "string" },
+        "audience": { "type": "string" },
+        "offer": { "type": "string" },
+        "story_angle": { "type": "string" },
+        "cta": {
+          "type": "object",
+          "required": ["primary"],
+          "properties": {
+            "primary": { "type": "string" },
+            "secondary": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "keywords": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "claims_to_verify": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Facts, prices, dates, medical/legal/financial claims, or platform-sensitive statements requiring human verification."
+        }
+      },
+      "additionalProperties": false
     },
     "platforms": {
       "type": "array",
-      "items": {
-        "type": "string",
-        "enum": ["instagram_carousel", "instagram_story", "x_thread"]
-      },
       "minItems": 1,
-      "uniqueItems": true
+      "items": {
+        "type": "object",
+        "required": ["adapter", "delivery_mode", "enabled"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "description": "Reasonable platform adapter target. Publishing is optional and disabled unless configured separately.",
+            "enum": [
+              "instagram_carousel",
+              "instagram_story",
+              "instagram_reels",
+              "x_thread",
+              "facebook_post",
+              "facebook_story",
+              "linkedin_document_carousel",
+              "linkedin_post",
+              "tiktok_video",
+              "youtube_shorts",
+              "pinterest_pin",
+              "line_rich_message",
+              "discord_pack",
+              "telegram_pack",
+              "custom_adapter"
+            ]
+          },
+          "delivery_mode": {
+            "type": "string",
+            "enum": ["asset_pack", "draft_post", "scheduled_post", "publish_requires_approval"],
+            "default": "asset_pack"
+          },
+          "enabled": { "type": "boolean" },
+          "account_ref": {
+            "type": "string",
+            "description": "Optional non-secret account identifier. Credentials must not be stored in campaign files."
+          },
+          "platform_overrides": {
+            "type": "object",
+            "description": "Adapter-specific non-secret settings such as slide count, duration, hashtags, or upload order.",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      }
     },
-    "style": {
+    "prompt_profile": {
       "type": "object",
-      "required": ["visual", "tone"],
+      "required": ["content_category", "visual_style", "tone", "quality_tier", "language_policy"],
       "properties": {
-        "visual": { "type": "string" },
+        "content_category": {
+          "type": "string",
+          "description": "Prompt category preset. At least 5 are built in; custom slugs are allowed.",
+          "anyOf": [
+            {
+              "enum": [
+                "brand_story",
+                "product_launch",
+                "how_to_tutorial",
+                "route_or_itinerary",
+                "event_promotion",
+                "testimonial_case_study",
+                "educational_infographic",
+                "seasonal_campaign",
+                "recruiting_employer_brand",
+                "community_announcement",
+                "custom"
+              ]
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]{2,60}$"
+            }
+          ]
+        },
+        "visual_style": {
+          "type": "string",
+          "description": "Visual direction preset. At least 5 are built in; custom slugs are allowed.",
+          "anyOf": [
+            {
+              "enum": [
+                "premium_editorial_photography",
+                "hand_painted_travel_editorial",
+                "cinematic_lifestyle_video",
+                "clean_modern_minimalist",
+                "bold_commercial_advertising",
+                "watercolor_illustration",
+                "luxury_magazine_layout",
+                "friendly_flat_illustration",
+                "data_rich_infographic",
+                "documentary_realism",
+                "custom"
+              ]
+            },
+            {
+              "pattern": "^[a-z][a-z0-9_]{2,60}$"
+            }
+          ]
+        },
         "tone": { "type": "string" },
-        "layout": { "type": "string" }
+        "quality_tier": {
+          "type": "string",
+          "enum": ["draft", "standard", "premium", "hero"],
+          "description": "Final image/video packs should use premium or hero unless explicitly generating drafts."
+        },
+        "language_policy": {
+          "type": "object",
+          "required": ["primary_language", "text_density", "exact_text_required"],
+          "properties": {
+            "primary_language": { "type": "string" },
+            "secondary_language": { "type": "string" },
+            "text_density": {
+              "type": "string",
+              "enum": ["none", "low", "medium", "high"]
+            },
+            "exact_text_required": {
+              "type": "boolean",
+              "description": "If true, rendered text should come from deterministic templates rather than unverified image-model text whenever possible."
+            }
+          },
+          "additionalProperties": false
+        },
+        "negative_constraints": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [
+            "no distorted typography",
+            "no illegible small text",
+            "no warped logos",
+            "no low-resolution artifacts",
+            "no unsafe claims"
+          ]
+        },
+        "reference_assets": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
-    "keywords": {
-      "type": "array",
-      "items": { "type": "string" },
-      "minItems": 1
-    },
-    "cta": {
+    "media_quality": {
       "type": "object",
-      "required": ["primary"],
+      "required": ["image", "video"],
       "properties": {
-        "primary": { "type": "string" },
-        "secondary": { "type": "string" }
+        "image": {
+          "type": "object",
+          "required": ["resolution_class", "composition", "lighting", "rendering", "upscale_required"],
+          "properties": {
+            "resolution_class": {
+              "type": "string",
+              "enum": ["platform_native", "platform_native_or_higher", "retina_2x", "print_ready"]
+            },
+            "composition": { "type": "string" },
+            "lighting": { "type": "string" },
+            "rendering": { "type": "string" },
+            "typography": { "type": "string" },
+            "safe_area": { "type": "string" },
+            "upscale_required": { "type": "boolean" },
+            "qa_gates": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "dimension_check",
+                  "safe_area_check",
+                  "legibility_check",
+                  "brand_consistency_check",
+                  "no_tofu_or_garbled_text",
+                  "contact_sheet_review",
+                  "hash_manifest",
+                  "vision_qa"
+                ]
+              },
+              "default": ["dimension_check", "safe_area_check", "legibility_check", "contact_sheet_review", "hash_manifest"]
+            }
+          },
+          "additionalProperties": false
+        },
+        "video": {
+          "type": "object",
+          "required": ["resolution_class", "duration_seconds", "codec", "motion", "audio"],
+          "properties": {
+            "resolution_class": {
+              "type": "string",
+              "enum": ["platform_native", "platform_native_or_higher", "retina_2x"]
+            },
+            "duration_seconds": {
+              "type": "object",
+              "required": ["min", "max"],
+              "properties": {
+                "min": { "type": "number", "minimum": 1 },
+                "max": { "type": "number", "minimum": 1 }
+              },
+              "additionalProperties": false
+            },
+            "codec": {
+              "type": "string",
+              "enum": ["h264", "h265", "prores_intermediate"]
+            },
+            "fps": {
+              "type": "number",
+              "enum": [24, 25, 30, 60]
+            },
+            "motion": { "type": "string" },
+            "audio": { "type": "string" },
+            "qa_gates": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "dimension_check",
+                  "duration_check",
+                  "codec_check",
+                  "safe_area_check",
+                  "caption_legibility_check",
+                  "no_jitter_or_warping",
+                  "thumbnail_review",
+                  "hash_manifest",
+                  "vision_qa"
+                ]
+              },
+              "default": ["dimension_check", "duration_check", "codec_check", "safe_area_check", "thumbnail_review", "hash_manifest"]
+            }
+          },
+          "additionalProperties": false
+        }
       },
       "additionalProperties": false
     },
@@ -66,7 +356,14 @@
         "required": ["path", "role"],
         "properties": {
           "path": { "type": "string" },
-          "role": { "type": "string" },
+          "role": {
+            "type": "string",
+            "enum": ["logo", "reference", "product", "location", "person", "background", "cover", "source_media", "custom"]
+          },
+          "rights": {
+            "type": "string",
+            "enum": ["owned", "licensed", "user_supplied", "generated", "unknown"]
+          },
           "notes": { "type": "string" }
         },
         "additionalProperties": false

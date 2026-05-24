@@ -1,49 +1,56 @@
-# EZ2Fun Social Pack Generator
+# Social Pack Generator
 
-Campaign Pack Generator for EZ2Fun social assets.
+Open, industry-agnostic campaign pack generator for high-quality social media assets.
 
-## Goal
+## Product Direction
 
-Turn a structured campaign brief into platform-ready social media packs:
+This project is **not tied to a single brand**. It is designed as an open architecture that can support many industries, teams, and campaign types:
 
-- Instagram Carousel: 1080×1350 PNG slides, captions, upload order, contact sheet
-- Instagram Story / Reels teaser: 1080×1920 MP4, cover, overlay text
-- X / Twitter Thread: 1600×900 PNG cards, thread copy, posting order
+- Travel and tourism
+- Food and beverage
+- Retail and ecommerce
+- Education and courses
+- Real estate and local services
+- Healthcare and wellness
+- Events and communities
+- B2B / SaaS / professional services
 
-Initial delivery is intentionally human-in-the-loop:
+The system turns a structured campaign brief into platform-ready social packs: images, short videos, copy, posting order, QA artifacts, manifest, and checksums.
 
-```text
-Generate → QA → Discord attachment delivery → local4090 backup → manual publish
-```
+## Architecture Principles
+
+1. **Open vertical architecture** — industry/category presets are data, not hard-coded product logic.
+2. **Platform adapters** — Instagram, X, TikTok, YouTube Shorts, Facebook, LinkedIn, Pinterest, LINE, Discord, Telegram, and future channels can be added via adapters.
+3. **Template engine first** — HTML/CSS remains the source of truth for deterministic layouts; image/video models are used as asset sources, not unreviewed final truth.
+4. **Highest quality media standard** — prompt presets must include explicit art direction, composition, lighting, typography, rendering, upscaling, safe-area, and QA requirements.
+5. **Human-in-the-loop delivery** — v0.1 generates and verifies asset packs; publishing integrations remain optional and gated.
 
 ## v0.1 Scope
 
-- Campaign schema (`campaign.schema.json`)
-- Reusable HTML/CSS templates
-- Playwright PNG rendering
-- FFmpeg MP4 rendering
-- QA checks: dimensions, safe areas, contact sheets, manifest, SHA256
-- Discord `MEDIA:/absolute/path` delivery
-- Copy output to `F:\AI\social-assets\<campaign-id>\`
-
-## Out of Scope for v0.1
-
-- Auto-posting to Instagram / X
-- IG Graph API
-- X API
-- Multi-user permissions
-- Full CMS
-- Production service changes
+- `campaign.schema.json` for open campaign briefs
+- Industry/category choices and extensible custom categories
+- Prompt system with at least five built-in content categories and at least five visual style choices
+- Media quality standards for image, video, typography, captions, and delivery artifacts
+- Platform adapter contracts for reasonable social-platform integration
+- Example campaign briefs
 
 ## Planned CLI
 
 ```bash
-ez2fun-social-pack generate campaign.yaml \
-  --platforms ig-carousel,ig-story,x-thread \
+social-pack generate campaign.yaml \
+  --platforms instagram-carousel,instagram-story,x-thread \
+  --quality premium \
   --deliver discord \
-  --copy-to-local4090
+  --copy-to-archive
 ```
+
+## v0.1 Non-goals
+
+- No automatic public posting by default
+- No production account actions without explicit adapter credentials and approval
+- No paid image/video generation unless explicitly configured and approved
+- No brand-specific hard-coding
 
 ## Repository Status
 
-Bootstrap repository for version management. Implementation will proceed in small reviewed increments.
+Initial version-management repository. Current work: schema-first open architecture.

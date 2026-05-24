@@ -1,26 +1,67 @@
 {
-  "campaign_id": "ez2fun-taichung-weekend-001",
-  "brand": "EZ2Fun",
-  "locale": "en-US",
-  "topic": "Taichung weekend route",
-  "destination": "Taichung, Taiwan",
-  "audience": "Western travelers visiting Taiwan",
-  "platforms": ["instagram_carousel", "instagram_story", "x_thread"],
-  "style": {
-    "visual": "hand-painted travel editorial",
-    "tone": "warm, useful, not too salesy",
-    "layout": "no-frame"
+  "schema_version": "0.1.0",
+  "campaign_id": "local-cafe-spring-launch-001",
+  "workspace": {
+    "name": "Sample Studio",
+    "brand_name": "North Star Cafe",
+    "industry": "food_beverage",
+    "locale": "zh-TW",
+    "timezone": "Asia/Taipei"
   },
-  "keywords": [
-    "slow travel",
-    "less detour",
-    "weekend route",
-    "Gaomei Wetlands",
-    "old-town snacks"
+  "brief": {
+    "topic": "Spring dessert launch",
+    "objective": "Drive weekend reservations and dessert preorders",
+    "audience": "Urban young professionals and couples looking for a relaxed weekend cafe experience",
+    "offer": "Seasonal strawberry mille-feuille set",
+    "cta": {
+      "primary": "留言『草莓』領取預訂連結",
+      "secondary": "收藏這篇週末再看"
+    },
+    "keywords": ["春季甜點", "草莓千層", "週末咖啡館", "約會提案", "限量預訂"]
+  },
+  "platforms": [
+    {
+      "adapter": "instagram_carousel",
+      "delivery_mode": "asset_pack",
+      "enabled": true
+    },
+    {
+      "adapter": "instagram_story",
+      "delivery_mode": "asset_pack",
+      "enabled": true
+    },
+    {
+      "adapter": "x_thread",
+      "delivery_mode": "asset_pack",
+      "enabled": true
+    }
   ],
-  "cta": {
-    "primary": "Comment Taichung",
-    "secondary": "DM your travel style"
+  "prompt_profile": {
+    "content_category": "product_launch",
+    "visual_style": "premium_editorial_photography",
+    "tone": "warm, useful, refined, not too salesy",
+    "quality_tier": "premium",
+    "language_policy": {
+      "primary_language": "zh-TW",
+      "text_density": "low",
+      "exact_text_required": true
+    }
+  },
+  "media_quality": {
+    "image": {
+      "resolution_class": "platform_native_or_higher",
+      "composition": "clear focal subject, premium negative space, safe area preserved",
+      "lighting": "soft natural window light with controlled highlights",
+      "rendering": "high-detail, no compression artifacts, no distorted hands/text/logos",
+      "upscale_required": true
+    },
+    "video": {
+      "resolution_class": "platform_native_or_higher",
+      "duration_seconds": { "min": 8, "max": 12 },
+      "codec": "h264",
+      "motion": "smooth camera movement, no jitter, no warped typography",
+      "audio": "optional licensed or generated ambient audio only"
+    }
   },
   "assets": []
 }

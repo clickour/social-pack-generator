@@ -1,35 +1,53 @@
 # Roadmap
 
-## v0.1 — Local CLI Pack Generator
+## Step 1 — Open Campaign Schema v0.1
 
-1. Define campaign schema and examples.
-2. Extract reusable platform templates from existing Western Platform Pack PoC.
-3. Implement CLI command:
-   - `generate campaign.yaml`
-   - platform selection
-   - output directory creation
-4. Render assets:
-   - HTML/CSS as source of truth
-   - Playwright screenshots for PNG
-   - FFmpeg for MP4
-5. QA and delivery:
-   - dimensions and safe-area checks
-   - contact sheet
-   - manifest + SHA256
-   - Discord attachment delivery
-   - local4090 backup copy
+Status: in progress.
 
-## v0.2 — Template Library
+Deliverables:
 
-- Add template registry.
-- Support more layouts and destinations.
-- Add brand/style presets.
+- Rename from brand-specific framing to generic Social Pack Generator.
+- Define campaign schema for many industries.
+- Define prompt taxonomy with 5+ content categories and 5+ visual styles.
+- Define highest-quality media standards for image/video generation.
+- Define platform adapter contract in a reasonable, future-proof scope.
 
-## v0.3 — Review UI
+## Step 2 — Template Extraction
 
-- Lightweight local review interface.
-- Approve/reject/regenerate per slide.
+- Extract reusable platform templates from prior proof-of-concept work.
+- Keep templates brand-neutral and configurable via campaign data.
+- Establish layout token system: canvas, safe area, typography, palette, CTA zones.
 
-## Later
+## Step 3 — Local CLI Skeleton
 
-- Optional publishing integrations only after stable local QA and human approval.
+- Implement `social-pack generate`.
+- Validate campaign brief against schema.
+- Generate deterministic output directory structure.
+- Write manifest and SHA256 files.
+
+## Step 4 — Render Pipeline
+
+- HTML/CSS source of truth.
+- Playwright screenshots for images.
+- FFmpeg for short videos.
+- Optional generator adapters for image/video models.
+
+## Step 5 — QA and Delivery
+
+- Dimension checks.
+- Safe-area checks.
+- Contact sheet.
+- Video codec and duration checks.
+- Vision QA notes.
+- Discord/Telegram file delivery.
+- Archive copy.
+
+## Later — Optional Publishing Adapters
+
+- Instagram Graph API.
+- X API.
+- LinkedIn API.
+- YouTube/TikTok upload workflows.
+- Facebook Pages.
+
+Publishing remains disabled by default and must be explicitly configured per account/platform.
