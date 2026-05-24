@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/clickour/social-pack-generator/templates/template-registry.schema.json",
+  "title": "Social Pack Template Registry",
+  "type": "object",
+  "required": ["schema_version", "templates"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "0.1.0" },
+    "templates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "adapter", "canvas", "source", "slots", "quality_gates"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,80}$" },
+          "name": { "type": "string" },
+          "adapter": {
+            "type": "string",
+            "enum": [
+              "instagram_carousel",
+              "instagram_story",
+              "instagram_reels",
+              "x_thread",
+              "facebook_post",
+              "facebook_story",
+              "linkedin_document_carousel",
+              "linkedin_post",
+              "tiktok_video",
+              "youtube_shorts",
+              "pinterest_pin",
+              "line_rich_message",
+              "discord_pack",
+              "telegram_pack",
+              "custom_adapter"
+            ]
+          },
+          "canvas": {
+            "type": "object",
+            "required": ["width", "height", "format"],
+            "properties": {
+              "width": { "type": "integer", "minimum": 1 },
+              "height": { "type": "integer", "minimum": 1 },
+              "format": { "type": "string", "enum": ["png", "jpg", "webp", "mp4"] },
+              "safe_area": {
+                "type": "object",
+                "properties": {
+                  "top": { "type": "integer", "minimum": 0 },
+                  "right": { "type": "integer", "minimum": 0 },
+                  "bottom": { "type": "integer", "minimum": 0 },
+                  "left": { "type": "integer", "minimum": 0 }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "source": {
+            "type": "object",
+            "required": ["html", "css"],
+            "properties": {
+              "html": { "type": "string" },
+              "css": { "type": "array", "items": { "type": "string" } },
+              "renderer": { "type": "string", "enum": ["html-css-playwright", "ffmpeg-composition"] }
+            },
+            "additionalProperties": false
+          },
+          "slots": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["name", "type", "required"],
+              "properties": {
+                "name": { "type": "string" },
+                "type": { "type": "string", "enum": ["text", "image", "logo", "color", "array", "number", "boolean"] },
+                "required": { "type": "boolean" },
+                "max_length": { "type": "integer", "minimum": 1 },
+                "description": { "type": "string" }
+              },
+              "additionalProperties": false
+            }
+          },
+          "quality_gates": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "notes": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

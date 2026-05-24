@@ -32,6 +32,7 @@ The system turns a structured campaign brief into platform-ready social packs: i
 - Prompt system with at least five built-in content categories and at least five visual style choices
 - Media quality standards for image, video, typography, captions, and delivery artifacts
 - Platform adapter contracts for reasonable social-platform integration
+- Template registry and first reusable editorial HTML/CSS template family
 - Example campaign briefs
 
 ## Planned CLI

@@ -14,9 +14,13 @@ Deliverables:
 
 ## Step 2 — Template Extraction
 
+Status: completed for the first starter family.
+
 - Extract reusable platform templates from prior proof-of-concept work.
 - Keep templates brand-neutral and configurable via campaign data.
 - Establish layout token system: canvas, safe area, typography, palette, CTA zones.
+- Add `templates/template-registry.json` and `templates/template-registry.schema.json`.
+- Add first reusable HTML/CSS family: X thread card, Instagram carousel card, Instagram story frame.
 
 ## Step 3 — Local CLI Skeleton
 

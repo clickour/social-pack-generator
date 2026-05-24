@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Social Pack Editorial Card</title>
+  <link rel="stylesheet" href="../shared/base.css" />
+</head>
+<body>
+  <main id="root" aria-label="social pack render target"></main>
+  <script type="application/json" id="sample-data">
+    {
+      "mode": "instagram_carousel",
+      "brand_name": "North Star Cafe",
+      "brand_context": "Seasonal desserts",
+      "kicker": "SPRING LAUNCH",
+      "headline": "A softer weekend cafe ritual.",
+      "body": "Strawberry mille-feuille, window light, and a limited seasonal set made for slow afternoons.",
+      "tag": "Reserve this weekend",
+      "image": "../samples/placeholder-gradient.svg"
+    }
+  </script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const encoded = params.get('item');
+    const item = encoded
+      ? JSON.parse(decodeURIComponent(encoded))
+      : JSON.parse(document.getElementById('sample-data').textContent);
+
+    const mode = item.mode || params.get('mode') || 'instagram_carousel';
+    const safeText = (value, fallback = '') => String(value ?? fallback)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
+
+    const image = safeText(item.image || '../samples/placeholder-gradient.svg');
+    const body = item.body ? `<p class="spg-body">${safeText(item.body)}</p>` : '';
+    const brandContext = item.brand_context ? ` · ${safeText(item.brand_context)}` : '';
+    const tag = item.tag || item.cta || 'Save this';
+
+    document.getElementById('root').innerHTML = `
+      <section class="spg-card" data-mode="${safeText(mode)}" style="--spg-image:url('${image}')">
+        <div class="spg-bg" aria-hidden="true"></div>
+        <div class="spg-grain" aria-hidden="true"></div>
+        <div class="spg-route-line" aria-hidden="true"></div>
+        <div class="spg-brand">${safeText(item.brand_name, 'Brand')}${brandContext}</div>
+        <div class="spg-copy">
+          <div class="spg-kicker">${safeText(item.kicker, 'CAMPAIGN')}</div>
+          <div class="spg-headline">${safeText(item.headline, 'Campaign headline')}</div>
+          ${body}
+        </div>
+        <div class="spg-tag">${safeText(tag)}</div>
+      </section>`;
+  </script>
+</body>
+</html>
