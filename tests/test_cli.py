@@ -292,8 +292,18 @@ def test_watercolor_mode_uses_raster_art_not_svg_line_layers() -> None:
     html_text = (ROOT / "templates" / "platform" / "editorial-card.html").read_text(encoding="utf-8")
     css_text = (ROOT / "templates" / "shared" / "base.css").read_text(encoding="utf-8")
     asset_path = ROOT / "templates" / "assets" / "watercolor" / "taichung-watercolor-scene.png"
+    prompt_path = ROOT / "templates" / "assets" / "watercolor" / "taichung-watercolor-scene.prompt.json"
     assert asset_path.exists()
     assert asset_path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    assert prompt_path.exists()
+    prompt_payload = json.loads(prompt_path.read_text(encoding="utf-8"))
+    assert "image_generation_prompt" in prompt_payload
+    assert "negative_prompt" in prompt_payload
+    assert "alt_text" in prompt_payload
+    assert "must_show" in prompt_payload
+    assert "Vertical 9:16 warm realistic hand-drawn" in prompt_payload["image_generation_prompt"]
+    assert "SVG line art" in prompt_payload["negative_prompt"]
+    assert "高美濕地" in prompt_payload["alt_text"]
     assert "templates/assets/watercolor/taichung-watercolor-scene.png" in (ROOT / "social_pack" / "cli.py").read_text(encoding="utf-8")
     assert "spg-watercolor-scene" in html_text
     assert "watercolorDecorativeLayers" in html_text

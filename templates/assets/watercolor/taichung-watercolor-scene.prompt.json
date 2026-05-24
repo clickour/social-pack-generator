@@ -1,0 +1,56 @@
+{
+  "asset": "templates/assets/watercolor/taichung-watercolor-scene.png",
+  "source": "Hermes image_generate / openai-codex gpt-image-2-medium",
+  "generated_at": "2026-05-24T15:54:34+08:00",
+  "aspect_ratio": "portrait",
+  "size": "1024x1536",
+  "image_generation_prompt": "Vertical 9:16 warm realistic hand-drawn watercolor travel picture-book scene of a Taichung weekend slow-travel route in Taiwan. Foreground: two bicycles resting beside a green riverside bike path, traveler backpack, plain paper bag of Taichung pastries without logos, a small hand-drawn route card with no readable text. Midground: old railway bridge, shaded trees, gentle river, Taiwan shophouse arcade with small local snack stalls, warm red-brick pastry shop atmosphere inspired by Taichung old town without logos. Background: Gaomei Wetlands golden sunset, wooden boardwalk, shallow water reflections, wind turbines, tiny fiddler crabs or waterbirds, distant sea-line horizon. Watercolor and pencil texture, visible paper grain, warm afternoon light, authentic Taiwanese local travel details, editorial composition, no typography, no logos.",
+  "negative_prompt": "European canal bike path, generic hills, Tour de France racing scene, corporate vector, SVG line art, geometric icon card, 3D bike render, brand logos, fake unreadable shop signs, tropical beach, abstract icon, blank background, crowded tourists stepping into wetland, beach resort, coconut trees, foreign wind farm, hard black outlines, sterile map grid, infographic arrows.",
+  "alt_text": "台中週末慢旅的手繪水彩場景：河岸自行車道、舊鐵橋、台灣老街騎樓與高美濕地夕陽，前景有腳踏車、旅人背包與台中點心紙袋。",
+  "slide_copy_context": "台中週末慢旅：把河岸自行車道、老街甜點、草悟道散步與高美濕地夕陽排成少繞路的一條線。",
+  "scene_description": "以台中低繞路週末路線為核心，將河岸自行車道、舊鐵橋、老街騎樓小吃、紅磚甜點店氣氛、草悟道綠意與高美濕地夕陽整合成一張水彩旅遊畫本主視覺。",
+  "foreground": [
+    "兩台停在河岸自行車道旁的腳踏車",
+    "旅人背包",
+    "無品牌台中點心紙袋",
+    "無可讀文字的手繪路線卡"
+  ],
+  "midground": [
+    "舊鐵橋",
+    "綠蔭河岸步道",
+    "台灣老街騎樓與小吃攤",
+    "台中紅磚甜點店氛圍但無品牌標誌"
+  ],
+  "background": [
+    "高美濕地金橘夕陽",
+    "木棧道與濕地水面倒影",
+    "風車",
+    "遠方海線地平線"
+  ],
+  "must_show": [
+    "水彩與鉛筆質感",
+    "紙張顆粒",
+    "台中河岸自行車道或舊鐵橋線索",
+    "台灣老街騎樓小吃",
+    "高美濕地木棧道、風車與夕陽倒影",
+    "無品牌標誌、無可讀店招"
+  ],
+  "must_avoid": [
+    "SVG line art",
+    "幾何圖卡",
+    "硬線條路線圖",
+    "sterile map grid",
+    "國外運河自行車道",
+    "國外風車農場",
+    "熱帶海灘或椰子樹",
+    "可讀假招牌或品牌 logo",
+    "大量遊客踩進濕地"
+  ],
+  "vision_qa": "符合。手繪水彩風格自然，無 SVG 線條；場景合理（風車+鐵道+老街+自行車+點心），無亂字或假品牌；符合台中慢旅氛圍。",
+  "non_actions": [
+    "no social platform publishing",
+    "no platform credential storage",
+    "no production service changes",
+    "no archive copy"
+  ]
+}
