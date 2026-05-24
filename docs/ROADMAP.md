@@ -33,6 +33,7 @@ Status: completed for installable local pack scaffolding.
 - Add `validate`, `list-templates`, and `generate` commands.
 - Add `pyproject.toml` packaging and `social-pack` console script.
 - Verify installed `social-pack` can run the full local MVP pipeline through ZIP export.
+- Add `social-pack inspect` to report handoff readiness from manifest, previews, PNGs, contact sheet, ZIP hash, non-actions, and local-only safety checks.
 - Guard publishing-like delivery modes behind `--allow-publish` acknowledgement.
 
 ## Step 4 — Render Pipeline
@@ -48,13 +49,14 @@ Status: partially completed for deterministic HTML previews and dimensioned PNG 
 
 ## Step 5 — QA and Delivery
 
-Status: partially completed for local QA and handoff artifacts; contact sheet, PNG dimension QA, and local ZIP export are implemented.
+Status: partially completed for local QA and handoff artifacts; contact sheet, PNG dimension QA, local ZIP export, and handoff readiness inspection are implemented.
 
 - QA checklist artifact.
 - Manifest and SHA256 artifact.
 - Dimension checks for rendered PNGs.
 - HTML contact sheet with safe-area overlay and SHA256 snippets.
 - Local handoff ZIP archive with final SHA256 recorded in manifest.
+- Handoff readiness inspection for manifest, previews, PNGs, contact sheet, ZIP hash, non-actions, and absence of publish/credential side-effect artifacts.
 - Video codec and duration checks.
 - Vision QA notes.
 - Discord/Telegram file delivery.

@@ -58,6 +58,7 @@ social-pack render-png outputs/local-cafe-spring-launch-001 \
   --renderer pillow-placeholder
 social-pack gen-contact-sheet outputs/local-cafe-spring-launch-001
 social-pack export-zip outputs/local-cafe-spring-launch-001
+social-pack inspect outputs/local-cafe-spring-launch-001
 ```
 
 Direct script execution also remains available for development, e.g. `python3 social_pack/cli.py validate examples/campaign.example.json`.
@@ -78,7 +79,7 @@ outputs/
 └── sha256.txt
 ```
 
-Current CLI intentionally creates a local scaffold, HTML previews, dimensioned placeholder PNGs, an HTML contact sheet with dimension QA and a safe-area overlay, and a local ZIP handoff archive with a final SHA256 hash. True browser-accurate Playwright PNG rendering, MP4 composition, remote archive copy, and platform publishing remain later gated steps.
+Current CLI intentionally creates a local scaffold, HTML previews, dimensioned placeholder PNGs, an HTML contact sheet with dimension QA and a safe-area overlay, a local ZIP handoff archive with a final SHA256 hash, and an `inspect` readiness report that verifies the pack is safe to hand off. True browser-accurate Playwright PNG rendering, MP4 composition, remote archive copy, and platform publishing remain later gated steps.
 
 ## v0.1 Non-goals
 

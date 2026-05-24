@@ -292,6 +292,84 @@ def render_contact_sheet_html(campaign_id: str, checked_pngs: list[dict[str, Any
 """
 
 
+def manifest_has_any_key(data: Any, forbidden: set[str]) -> bool:
+    if isinstance(data, dict):
+        for key, value in data.items():
+            if str(key) in forbidden or manifest_has_any_key(value, forbidden):
+                return True
+    elif isinstance(data, list):
+        return any(manifest_has_any_key(item, forbidden) for item in data)
+    return False
+
+
+def resolve_manifest_path(pack_dir: Path, manifest_path: str) -> Path:
+    path = Path(manifest_path)
+    if path.is_absolute():
+        return path
+    return pack_dir / path
+
+
+def check_result(check_id: str, passed: bool, detail: str) -> dict[str, str]:
+    return {"id": check_id, "status": "pass" if passed else "fail", "detail": detail}
+
+
+def inspect_pack(pack_dir: Path) -> dict[str, Any]:
+    manifest_path = pack_dir / "manifest.json"
+    checks: list[dict[str, str]] = []
+    checks.append(check_result("manifest_exists", manifest_path.exists(), str(manifest_path)))
+    manifest = load_manifest(pack_dir)
+
+    rendered_previews = [str(path) for path in manifest.get("rendered_previews", [])]
+    previews_ok = bool(rendered_previews) and all((pack_dir / path).exists() for path in rendered_previews)
+    checks.append(check_result("html_previews_exist", previews_ok, f"{len(rendered_previews)} manifest preview(s)"))
+
+    rendered_pngs = manifest.get("rendered_pngs", [])
+    pngs_ok = bool(rendered_pngs) and all((pack_dir / item.get("path", "")).exists() for item in rendered_pngs)
+    checks.append(check_result("png_renders_exist", pngs_ok, f"{len(rendered_pngs)} rendered PNG(s)"))
+
+    contact_sheet = manifest.get("contact_sheet") or {}
+    contact_path = pack_dir / contact_sheet.get("path", "") if contact_sheet else pack_dir / ""
+    contact_ok = bool(contact_sheet) and contact_path.exists() and contact_sheet.get("dimension_qa") == "pass"
+    checks.append(check_result("contact_sheet_ready", contact_ok, contact_sheet.get("path", "missing")))
+
+    final = manifest.get("final_artifact") or {}
+    final_path_text = final.get("path", "")
+    zip_path = resolve_manifest_path(pack_dir, final_path_text) if final_path_text else pack_dir / ""
+    expected_hash = final.get("sha256")
+    actual_hash = sha256_file(zip_path) if zip_path.exists() and zip_path.is_file() else None
+    zip_ok = bool(expected_hash) and expected_hash != "pending" and actual_hash == expected_hash
+    checks.append(check_result("zip_hash_matches_manifest", zip_ok, final_path_text or "missing"))
+
+    non_actions_ok = manifest.get("non_actions") == NON_ACTIONS
+    checks.append(check_result("non_actions_preserved", non_actions_ok, f"{len(manifest.get('non_actions', []))} non-action(s)"))
+
+    forbidden_publish_keys = {"published_at", "publish_result", "platform_post_id", "platform_url"}
+    publish_ok = not manifest_has_any_key(manifest, forbidden_publish_keys)
+    checks.append(check_result("no_publish_side_effects", publish_ok, "no publish result keys in manifest"))
+
+    credential_markers = (".env", "credential", "credentials", "secret", "token")
+    credential_hits = [path.relative_to(pack_dir).as_posix() for path in pack_dir.rglob("*") if path.is_file() and any(marker in path.name.lower() for marker in credential_markers)]
+    credential_ok = not credential_hits
+    checks.append(check_result("no_credential_artifacts", credential_ok, ", ".join(credential_hits) if credential_hits else "none"))
+
+    handoff_ready = all(item["status"] == "pass" for item in checks)
+    return {
+        "ok": True,
+        "summary": "pass" if handoff_ready else "fail",
+        "handoff_ready": handoff_ready,
+        "campaign_id": manifest.get("campaign_id"),
+        "pack_dir": str(pack_dir),
+        "checks": checks,
+        "non_actions": manifest.get("non_actions", []),
+        "final_artifact": {
+            "path": str(zip_path),
+            "manifest_path": final_path_text,
+            "sha256": expected_hash,
+            "sha256_match": zip_ok,
+        },
+    }
+
+
 def cmd_validate(args: argparse.Namespace) -> int:
     path = Path(args.campaign)
     campaign = validate_campaign(path)
@@ -489,6 +567,12 @@ def cmd_export_zip(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_inspect(args: argparse.Namespace) -> int:
+    payload = inspect_pack(Path(args.pack_dir))
+    emit(payload)
+    return 0 if payload["handoff_ready"] else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="social-pack", description="Generate local social media asset packs from campaign briefs.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -524,6 +608,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_export_zip.add_argument("--output", help="Optional ZIP path. Defaults to <pack-dir>.zip next to the pack directory.")
     p_export_zip.add_argument("--force", action="store_true")
     p_export_zip.set_defaults(func=cmd_export_zip)
+
+    p_inspect = sub.add_parser("inspect", help="Inspect a generated pack and report local handoff readiness.")
+    p_inspect.add_argument("pack_dir")
+    p_inspect.set_defaults(func=cmd_inspect)
     return parser
 
 

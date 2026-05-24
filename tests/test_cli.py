@@ -294,3 +294,36 @@ def test_export_zip_creates_handoff_archive_and_final_hash(tmp_path: Path) -> No
     sha_text = (pack_dir / "sha256.txt").read_text(encoding="utf-8")
     assert "manifest.json" in sha_text
     assert "QA/contact-sheet.html" in sha_text
+
+
+def test_inspect_reports_handoff_ready_after_full_local_pipeline(tmp_path: Path) -> None:
+    pack_dir = generate_pack_with_contact_sheet(tmp_path)
+    export = run_cli("export-zip", str(pack_dir))
+    assert export.returncode == 0, export.stderr
+
+    result = run_cli("inspect", str(pack_dir))
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["handoff_ready"] is True
+    assert payload["summary"] == "pass"
+    assert payload["campaign_id"] == "local-cafe-spring-launch-001"
+    assert payload["final_artifact"]["path"].endswith("local-cafe-spring-launch-001.zip")
+    assert payload["final_artifact"]["sha256_match"] is True
+
+    checks = {item["id"]: item for item in payload["checks"]}
+    assert checks["manifest_exists"]["status"] == "pass"
+    assert checks["html_previews_exist"]["status"] == "pass"
+    assert checks["png_renders_exist"]["status"] == "pass"
+    assert checks["contact_sheet_ready"]["status"] == "pass"
+    assert checks["zip_hash_matches_manifest"]["status"] == "pass"
+    assert checks["non_actions_preserved"]["status"] == "pass"
+    assert checks["no_publish_side_effects"]["status"] == "pass"
+    assert checks["no_credential_artifacts"]["status"] == "pass"
+    assert payload["non_actions"] == [
+        "no paid image/video generation",
+        "no social platform publishing",
+        "no platform credential storage",
+        "no production service changes",
+        "no archive copy",
+    ]
