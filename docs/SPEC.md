@@ -32,6 +32,7 @@ python3 -m pip install -e '.[dev,validate]'
 python3 scripts/validate_templates.py
 python3 -m pytest tests/ -q
 python3 social_pack/cli.py validate examples/campaign.example.json
+python3 social_pack/cli.py validate-adapters contracts/platform-adapters.json
 python3 social_pack/cli.py list-templates --json
 python3 social_pack/cli.py generate examples/campaign.example.json --output-root outputs --dry-run --render-html --force
 python3 social_pack/cli.py render-png outputs/local-cafe-spring-launch-001 --renderer pillow-placeholder
@@ -59,7 +60,7 @@ social-pack deliver outputs/<campaign-id> --target discord --requires-approval
 campaign.schema.json           JSON schema for campaign briefs
 contracts/platform-adapters.json Reserved v0.2 platform adapter metadata contracts
 pyproject.toml                 Python package metadata and `social-pack` console script
-social_pack/cli.py             Local CLI for validate/list-templates/generate/render-png/gen-contact-sheet/export-zip/inspect
+social_pack/cli.py             Local CLI for validate/validate-adapters/list-templates/generate/render-png/gen-contact-sheet/export-zip/inspect
 scripts/validate_templates.py  Static schema/template invariant checks
 templates/                     Template registry, HTML/CSS sources, sample placeholder assets
 examples/                      Example campaign briefs and template payloads

@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "social_pack" / "cli.py"
 EXAMPLE = ROOT / "examples" / "campaign.example.json"
+ADAPTER_CONTRACT = ROOT / "contracts" / "platform-adapters.json"
 
 
 def run_cli(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
@@ -31,6 +32,40 @@ def test_validate_accepts_example_campaign() -> None:
     payload = json.loads(result.stdout)
     assert payload["ok"] is True
     assert payload["campaign_id"] == "local-cafe-spring-launch-001"
+
+
+def test_validate_adapters_accepts_reserved_contract() -> None:
+    result = run_cli("validate-adapters", str(ADAPTER_CONTRACT))
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["schema_version"] == "0.2.0"
+    assert payload["contract_kind"] == "platform_adapter_registry"
+    assert payload["adapter_count"] == 4
+    assert payload["reserved_adapters"] == ["instagram", "x", "linkedin", "tiktok"]
+    checks = {item["id"]: item for item in payload["checks"]}
+    assert checks["required_adapters_present"]["status"] == "pass"
+    assert checks["publishing_disabled"]["status"] == "pass"
+    assert checks["no_endpoints"]["status"] == "pass"
+    assert checks["no_credential_fields"]["status"] == "pass"
+    assert checks["read_only_methods_have_no_side_effects"]["status"] == "pass"
+    assert checks["publish_reserved_only"]["status"] == "pass"
+    assert checks["non_actions_preserved"]["status"] == "pass"
+
+
+def test_validate_adapters_rejects_enabled_publish_flag(tmp_path: Path) -> None:
+    contract = json.loads(ADAPTER_CONTRACT.read_text(encoding="utf-8"))
+    contract["adapters"][0]["publish_enabled"] = True
+    bad_path = tmp_path / "platform-adapters.bad.json"
+    bad_path.write_text(json.dumps(contract), encoding="utf-8")
+
+    result = run_cli("validate-adapters", str(bad_path))
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is False
+    checks = {item["id"]: item for item in payload["checks"]}
+    assert checks["publishing_disabled"]["status"] == "fail"
+    assert "publish_enabled" in checks["publishing_disabled"]["detail"]
 
 
 def test_pyproject_defines_social_pack_console_script() -> None:

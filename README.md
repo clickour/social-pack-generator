@@ -50,6 +50,7 @@ Then run:
 
 ```bash
 social-pack validate examples/campaign.example.json
+social-pack validate-adapters contracts/platform-adapters.json
 social-pack list-templates --json
 social-pack generate examples/campaign.example.json \
   --output-root outputs \

@@ -31,6 +31,15 @@ TEMPLATE_CANVAS = {
     "instagram_carousel": (1080, 1350),
     "instagram_story": (1080, 1920),
 }
+REQUIRED_PLATFORM_ADAPTERS = ["instagram", "x", "linkedin", "tiktok"]
+ADAPTER_NON_ACTIONS = [
+    "no social platform publishing",
+    "no platform credential storage",
+    "no outbound platform API calls",
+    "no production service changes",
+]
+ADAPTER_INTERFACE_METHODS = {"validate_pack", "prepare_payload", "dry_run", "publish"}
+READ_ONLY_ADAPTER_METHODS = ["validate_pack", "prepare_payload", "dry_run"]
 
 
 class CliError(Exception):
@@ -313,6 +322,67 @@ def check_result(check_id: str, passed: bool, detail: str) -> dict[str, str]:
     return {"id": check_id, "status": "pass" if passed else "fail", "detail": detail}
 
 
+def validate_adapter_contract(path: Path) -> dict[str, Any]:
+    contract = load_json(path)
+    adapters = contract.get("adapters", [])
+    adapter_ids = [adapter.get("id") for adapter in adapters]
+    checks: list[dict[str, str]] = []
+
+    required_present = all(adapter_id in adapter_ids for adapter_id in REQUIRED_PLATFORM_ADAPTERS)
+    missing = [adapter_id for adapter_id in REQUIRED_PLATFORM_ADAPTERS if adapter_id not in adapter_ids]
+    checks.append(check_result("required_adapters_present", required_present, "missing: " + ", ".join(missing) if missing else "all required adapters present"))
+
+    publishing_violations = [str(adapter.get("id")) for adapter in adapters if adapter.get("publish_enabled") is not False or adapter.get("implementation") != "not_implemented"]
+    checks.append(check_result("publishing_disabled", not publishing_violations, "publish_enabled/implementation violations: " + ", ".join(publishing_violations) if publishing_violations else "all adapters disabled and not implemented"))
+
+    endpoint_violations = [str(adapter.get("id")) for adapter in adapters if adapter.get("endpoints") != []]
+    checks.append(check_result("no_endpoints", not endpoint_violations, "endpoint violations: " + ", ".join(endpoint_violations) if endpoint_violations else "no endpoints declared"))
+
+    credential_violations = [str(adapter.get("id")) for adapter in adapters if adapter.get("credential_fields") != [] or adapter.get("credential_policy") != "do_not_store_in_repo_or_campaign"]
+    checks.append(check_result("no_credential_fields", not credential_violations, "credential violations: " + ", ".join(credential_violations) if credential_violations else "no credential fields declared"))
+
+    interface_violations: list[str] = []
+    readonly_violations: list[str] = []
+    publish_violations: list[str] = []
+    for adapter in adapters:
+        adapter_id = str(adapter.get("id"))
+        interface = adapter.get("interface", {})
+        if set(interface.keys()) != ADAPTER_INTERFACE_METHODS:
+            interface_violations.append(adapter_id)
+            continue
+        for method in READ_ONLY_ADAPTER_METHODS:
+            if interface[method].get("side_effects") != []:
+                readonly_violations.append(f"{adapter_id}.{method}")
+        publish = interface["publish"]
+        if publish.get("status") != "reserved_requires_future_approval" or publish.get("side_effects") != ["platform_publish"]:
+            publish_violations.append(adapter_id)
+    checks.append(check_result("stable_interface_shape", not interface_violations, "interface violations: " + ", ".join(interface_violations) if interface_violations else "all adapters share required interface"))
+    checks.append(check_result("read_only_methods_have_no_side_effects", not readonly_violations, "read-only side effects: " + ", ".join(readonly_violations) if readonly_violations else "read-only methods have no side effects"))
+    checks.append(check_result("publish_reserved_only", not publish_violations, "publish violations: " + ", ".join(publish_violations) if publish_violations else "publish is reserved only"))
+
+    non_actions_ok = contract.get("non_actions") == ADAPTER_NON_ACTIONS
+    checks.append(check_result("non_actions_preserved", non_actions_ok, f"{len(contract.get('non_actions', []))} non-action(s)"))
+
+    ok = (
+        contract.get("schema_version") == "0.2.0"
+        and contract.get("contract_kind") == "platform_adapter_registry"
+        and contract.get("scope") == "metadata_contract_only"
+        and contract.get("default_publish_enabled") is False
+        and contract.get("credential_storage") == "external_only"
+        and all(item["status"] == "pass" for item in checks)
+    )
+    return {
+        "ok": ok,
+        "summary": "pass" if ok else "fail",
+        "path": str(path),
+        "schema_version": contract.get("schema_version"),
+        "contract_kind": contract.get("contract_kind"),
+        "adapter_count": len(adapters),
+        "reserved_adapters": [adapter_id for adapter_id in REQUIRED_PLATFORM_ADAPTERS if adapter_id in adapter_ids],
+        "checks": checks,
+    }
+
+
 def inspect_pack(pack_dir: Path) -> dict[str, Any]:
     manifest_path = pack_dir / "manifest.json"
     checks: list[dict[str, str]] = []
@@ -375,6 +445,12 @@ def cmd_validate(args: argparse.Namespace) -> int:
     campaign = validate_campaign(path)
     emit({"ok": True, "campaign_id": campaign["campaign_id"], "path": str(path)})
     return 0
+
+
+def cmd_validate_adapters(args: argparse.Namespace) -> int:
+    payload = validate_adapter_contract(Path(args.contract))
+    emit(payload)
+    return 0 if payload["ok"] else 1
 
 
 def cmd_list_templates(args: argparse.Namespace) -> int:
@@ -580,6 +656,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_validate = sub.add_parser("validate", help="Validate a campaign JSON file.")
     p_validate.add_argument("campaign")
     p_validate.set_defaults(func=cmd_validate)
+
+    p_validate_adapters = sub.add_parser("validate-adapters", help="Validate reserved platform adapter contracts.")
+    p_validate_adapters.add_argument("contract")
+    p_validate_adapters.set_defaults(func=cmd_validate_adapters)
 
     p_templates = sub.add_parser("list-templates", help="List reusable templates.")
     p_templates.add_argument("--json", action="store_true")

@@ -43,6 +43,16 @@ Every adapter reserves the same methods:
 
 Adapter contracts do not list endpoint URLs or credential fields. Future implementations must keep runtime credentials outside repo files and campaign briefs.
 
+## Validation command
+
+Run the contract gate with:
+
+```bash
+social-pack validate-adapters contracts/platform-adapters.json
+```
+
+The command returns JSON with per-check `pass` / `fail` status and exits nonzero when publishing is enabled, endpoints or credential fields appear, read-only methods declare side effects, required adapters are missing, or non-actions drift.
+
 ## Implementation gate
 
 A future adapter implementation must add tests before code proving:

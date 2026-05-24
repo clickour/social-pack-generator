@@ -31,7 +31,7 @@ Status: completed for installable local pack scaffolding.
 - Validate campaign brief against schema.
 - Generate deterministic output directory structure.
 - Write manifest and SHA256 files.
-- Add `validate`, `list-templates`, and `generate` commands.
+- Add `validate`, `validate-adapters`, `list-templates`, and `generate` commands.
 - Add `pyproject.toml` packaging and `social-pack` console script.
 - Verify installed `social-pack` can run the full local MVP pipeline through ZIP export.
 - Add `social-pack inspect` to report handoff readiness from manifest, previews, PNGs, contact sheet, ZIP hash, non-actions, and local-only safety checks.
