@@ -43,6 +43,12 @@ List registered templates:
 social-pack list-templates --json
 ```
 
+List supported platform aliases, template ids, canvas sizes, and local render support:
+
+```bash
+social-pack list-platforms --json
+```
+
 List data-backed starter campaign presets:
 
 ```bash
@@ -98,7 +104,7 @@ pinterest-pin / pin / pinterest_pin
 x-thread / twitter-thread / x_thread
 ```
 
-Currently rendered template/canvas adapters:
+Currently rendered template/canvas adapters are registry-driven from `templates/template-registry.json` (not Python constants):
 
 ```text
 instagram_carousel: 1080×1350
@@ -139,7 +145,7 @@ social-pack render-png outputs/local-cafe-spring-launch-001 \
   --renderer pillow-placeholder
 ```
 
-The default renderer is deterministic and local. It verifies dimensions and hashes without calling image providers.
+The default renderer is deterministic and local. It reads template ids and canvas dimensions from `templates/template-registry.json`, then verifies dimensions and hashes without calling image providers.
 
 Optional browser-accurate rendering uses the generated HTML previews as source of truth:
 

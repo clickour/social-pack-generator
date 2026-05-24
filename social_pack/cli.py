@@ -21,22 +21,6 @@ NON_ACTIONS = [
     "no archive copy",
 ]
 PUBLISH_MODES = {"scheduled_post", "publish_requires_approval"}
-ADAPTER_TEMPLATE = {
-    "x_thread": "editorial-x-thread-card",
-    "instagram_carousel": "editorial-instagram-carousel-card",
-    "instagram_story": "editorial-instagram-story-frame",
-    "linkedin_document_carousel": "editorial-linkedin-document-card",
-    "facebook_post": "editorial-facebook-post-card",
-    "pinterest_pin": "editorial-pinterest-pin-card",
-}
-TEMPLATE_CANVAS = {
-    "x_thread": (1600, 900),
-    "instagram_carousel": (1080, 1350),
-    "instagram_story": (1080, 1920),
-    "linkedin_document_carousel": (1080, 1350),
-    "facebook_post": (1200, 630),
-    "pinterest_pin": (1000, 1500),
-}
 REQUIRED_PLATFORM_ADAPTERS = ["instagram", "x", "linkedin", "tiktok"]
 ADAPTER_NON_ACTIONS = [
     "no social platform publishing",
@@ -83,6 +67,19 @@ def load_registry() -> dict[str, Any]:
     schema = load_json(ROOT / "templates" / "template-registry.schema.json")
     validate_jsonschema(registry, schema, "template registry")
     return registry
+
+
+def templates_by_adapter(registry: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {template["adapter"]: template for template in registry.get("templates", [])}
+
+
+def png_canvas_by_adapter(registry: dict[str, Any]) -> dict[str, tuple[int, int]]:
+    canvases: dict[str, tuple[int, int]] = {}
+    for template in registry.get("templates", []):
+        canvas = template["canvas"]
+        if canvas.get("format") == "png":
+            canvases[template["adapter"]] = (canvas["width"], canvas["height"])
+    return canvases
 
 
 def load_campaign_presets() -> dict[str, dict[str, Any]]:
@@ -626,6 +623,41 @@ def cmd_list_presets(args: argparse.Namespace) -> int:
     return 0
 
 
+def platform_rows() -> list[dict[str, Any]]:
+    registry = load_registry()
+    aliases = load_platform_aliases()
+    templates = templates_by_adapter(registry)
+    aliases_by_adapter: dict[str, list[str]] = {}
+    for alias, adapter in aliases.items():
+        aliases_by_adapter.setdefault(adapter, []).append(alias)
+    adapters = sorted(set(aliases_by_adapter) | set(templates))
+    rows = []
+    for adapter in adapters:
+        template = templates.get(adapter)
+        canvas = template["canvas"] if template else None
+        rows.append({
+            "adapter": adapter,
+            "aliases": sorted(aliases_by_adapter.get(adapter, [])),
+            "template_id": template["id"] if template else None,
+            "canvas": canvas,
+            "render_supported": bool(template and canvas and canvas.get("format") == "png"),
+        })
+    return rows
+
+
+def cmd_list_platforms(args: argparse.Namespace) -> int:
+    rows = platform_rows()
+    if args.json:
+        emit({"ok": True, "platforms": rows})
+    else:
+        print("adapter\taliases\ttemplate_id\tcanvas\trender_supported")
+        for row in rows:
+            canvas = row["canvas"]
+            canvas_text = f"{canvas['width']}x{canvas['height']}" if canvas else "-"
+            print(f"{row['adapter']}\t{','.join(row['aliases'])}\t{row['template_id'] or '-'}\t{canvas_text}\t{str(row['render_supported']).lower()}")
+    return 0
+
+
 def cmd_new_campaign(args: argparse.Namespace) -> int:
     output = Path(args.output)
     if output.exists() and not args.force:
@@ -661,19 +693,21 @@ def cmd_generate(args: argparse.Namespace) -> int:
     write_text(pack_dir / "campaign.normalized.json", json.dumps(campaign, ensure_ascii=False, indent=2) + "\n")
 
     rendered_previews: list[str] = []
+    template_by_adapter = templates_by_adapter(registry)
     if args.render_html:
-        template_html = (ROOT / "templates" / "platform" / "editorial-card.html").read_text(encoding="utf-8")
         for platform in enabled_platforms:
             adapter = platform["adapter"]
-            if adapter not in ADAPTER_TEMPLATE:
+            template = template_by_adapter.get(adapter)
+            if not template:
                 continue
+            template_html = (ROOT / template["source"]["html"]).read_text(encoding="utf-8")
             item = preview_payload(campaign, adapter)
             html_text = render_preview_html(template_html, item)
             out = pack_dir / "previews" / f"{adapter}.html"
             write_text(out, html_text)
             rendered_previews.append(out.relative_to(pack_dir).as_posix())
 
-    selected_templates = [ADAPTER_TEMPLATE[p["adapter"]] for p in enabled_platforms if p["adapter"] in ADAPTER_TEMPLATE]
+    selected_templates = [template_by_adapter[p["adapter"]]["id"] for p in enabled_platforms if p["adapter"] in template_by_adapter]
     manifest = {
         "schema_version": "0.1.0",
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -698,12 +732,13 @@ def cmd_render_png(args: argparse.Namespace) -> int:
     selected_platforms = manifest.get("selected_platforms", [])
     if not selected_platforms:
         raise CliError("manifest has no selected_platforms to render")
+    canvas_by_adapter = png_canvas_by_adapter(load_registry())
     preview_paths = {Path(path).stem: pack_dir / path for path in manifest.get("rendered_previews", [])}
     rendered_pngs: list[dict[str, Any]] = []
     for adapter in selected_platforms:
-        if adapter not in TEMPLATE_CANVAS:
+        if adapter not in canvas_by_adapter:
             continue
-        width, height = TEMPLATE_CANVAS[adapter]
+        width, height = canvas_by_adapter[adapter]
         out = pack_dir / "renders" / f"{adapter}.png"
         if args.renderer == "pillow-placeholder":
             render_placeholder_png(out, adapter, width, height, manifest.get("client_brand", "Client brand"))
@@ -743,6 +778,7 @@ def cmd_gen_contact_sheet(args: argparse.Namespace) -> int:
         raise CliError("manifest has no rendered_pngs; run render-png first")
 
     checked_pngs: list[dict[str, Any]] = []
+    canvas_by_adapter = png_canvas_by_adapter(load_registry())
     for item in rendered_pngs:
         rel_path = item["path"]
         path = pack_dir / rel_path
@@ -750,8 +786,7 @@ def cmd_gen_contact_sheet(args: argparse.Namespace) -> int:
             raise CliError(f"rendered PNG listed in manifest is missing: {rel_path}")
         adapter = Path(rel_path).stem
         actual_width, actual_height = png_dimensions(path)
-        expected_width = int(item.get("width") or TEMPLATE_CANVAS.get(adapter, (0, 0))[0])
-        expected_height = int(item.get("height") or TEMPLATE_CANVAS.get(adapter, (0, 0))[1])
+        expected_width, expected_height = canvas_by_adapter.get(adapter, (item["width"], item["height"]))
         status = "pass" if (actual_width, actual_height) == (expected_width, expected_height) else "fail"
         checked_pngs.append({
             "path": rel_path,
@@ -840,6 +875,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_templates = sub.add_parser("list-templates", help="List reusable templates.")
     p_templates.add_argument("--json", action="store_true")
     p_templates.set_defaults(func=cmd_list_templates)
+
+    p_platforms = sub.add_parser("list-platforms", help="List platform aliases, templates, canvas sizes, and render support.")
+    p_platforms.add_argument("--json", action="store_true")
+    p_platforms.set_defaults(func=cmd_list_platforms)
 
     p_presets = sub.add_parser("list-presets", help="List campaign starter presets.")
     p_presets.add_argument("--json", action="store_true")

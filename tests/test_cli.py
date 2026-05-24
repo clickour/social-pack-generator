@@ -387,6 +387,85 @@ def test_second_wave_platforms_render_png_dimensions(tmp_path: Path) -> None:
     assert len(manifest["rendered_previews"]) == 3
 
 
+def test_render_png_uses_template_registry_canvas_at_runtime(tmp_path: Path) -> None:
+    registry_path = ROOT / "templates" / "template-registry.json"
+    original = registry_path.read_text(encoding="utf-8")
+    registry = json.loads(original)
+    for template in registry["templates"]:
+        if template["adapter"] == "facebook_post":
+            template["canvas"]["width"] = 1234
+            template["canvas"]["height"] = 777
+            break
+    else:
+        raise AssertionError("facebook_post template missing from registry")
+
+    try:
+        registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        campaign_path = tmp_path / "facebook.json"
+        create = run_cli(
+            "new-campaign",
+            "--campaign-id",
+            "registry-canvas-facebook-001",
+            "--brand-name",
+            "Registry Canvas Brand",
+            "--topic",
+            "Registry canvas smoke",
+            "--platforms",
+            "facebook-post",
+            "--output",
+            str(campaign_path),
+        )
+        assert create.returncode == 0, create.stderr
+        output_root = tmp_path / "outputs"
+        generate = run_cli("generate", str(campaign_path), "--output-root", str(output_root), "--dry-run", "--render-html")
+        assert generate.returncode == 0, generate.stderr
+        pack_dir = output_root / "registry-canvas-facebook-001"
+        render = run_cli("render-png", str(pack_dir), "--renderer", "pillow-placeholder")
+        assert render.returncode == 0, render.stderr
+    finally:
+        registry_path.write_text(original, encoding="utf-8")
+
+    assert png_size(pack_dir / "renders" / "facebook_post.png") == (1234, 777)
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["selected_templates"] == ["editorial-facebook-post-card"]
+    assert manifest["rendered_pngs"][0]["width"] == 1234
+    assert manifest["rendered_pngs"][0]["height"] == 777
+
+
+def test_cli_has_no_hardcoded_adapter_template_or_canvas_tables() -> None:
+    source = CLI.read_text(encoding="utf-8")
+    assert "ADAPTER_TEMPLATE =" not in source
+    assert "TEMPLATE_CANVAS =" not in source
+
+
+def test_list_platforms_returns_alias_template_and_render_status() -> None:
+    result = run_cli("list-platforms", "--json")
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    by_adapter = {item["adapter"]: item for item in payload["platforms"]}
+    linkedin = by_adapter["linkedin_document_carousel"]
+    assert "linkedin-document" in linkedin["aliases"]
+    assert linkedin["template_id"] == "editorial-linkedin-document-card"
+    assert linkedin["canvas"] == {
+        "width": 1080,
+        "height": 1350,
+        "format": "png",
+        "safe_area": {"top": 72, "right": 58, "bottom": 58, "left": 58},
+    }
+    assert linkedin["render_supported"] is True
+    assert by_adapter["instagram_carousel"]["render_supported"] is True
+
+
+def test_list_platforms_human_output_includes_aliases_and_canvas() -> None:
+    result = run_cli("list-platforms")
+    assert result.returncode == 0, result.stderr
+    assert "adapter" in result.stdout
+    assert "linkedin_document_carousel" in result.stdout
+    assert "linkedin-document" in result.stdout
+    assert "1080x1350" in result.stdout
+
+
 def test_list_presets_returns_registry_entries() -> None:
     result = run_cli("list-presets", "--json")
     assert result.returncode == 0, result.stderr
