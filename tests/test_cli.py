@@ -194,10 +194,106 @@ def test_campaign_presets_registry_exists_and_validates() -> None:
     assert presets["schema_version"] == "0.1.0"
     preset_ids = [item["id"] for item in presets["presets"]]
     assert preset_ids == sorted(preset_ids)
-    assert {"custom", "food_beverage", "travel_tourism"}.issubset(set(preset_ids))
+    expected_presets = {
+        "b2b_saas",
+        "custom",
+        "education_courses",
+        "events_community",
+        "food_beverage",
+        "health_wellness",
+        "local_services",
+        "real_estate",
+        "retail_ecommerce",
+        "travel_tourism",
+    }
+    assert expected_presets.issubset(set(preset_ids))
     travel = next(item for item in presets["presets"] if item["id"] == "travel_tourism")
     assert travel["defaults"]["content_category"] == "route_or_itinerary"
     assert travel["defaults"]["visual_style"] == "hand_painted_travel_editorial"
+
+
+def test_new_industry_presets_are_available_to_new_campaign(tmp_path: Path) -> None:
+    examples = {
+        "b2b_saas": ("software", "feature_launch", "clean_b2b_product_marketing"),
+        "education_courses": ("education", "course_enrollment", "friendly_instructional_editorial"),
+        "events_community": ("events", "event_promotion", "energetic_community_editorial"),
+        "health_wellness": ("health_wellness", "trust_building", "calm_clean_wellness_editorial"),
+        "local_services": ("local_services", "service_explainer", "approachable_local_editorial"),
+        "real_estate": ("real_estate", "property_showcase", "bright_spacious_property_editorial"),
+        "retail_ecommerce": ("retail_ecommerce", "product_launch", "premium_product_catalog_editorial"),
+    }
+    for preset_id, (industry, content_category, visual_style) in examples.items():
+        campaign_path = tmp_path / f"{preset_id}.json"
+        result = run_cli(
+            "new-campaign",
+            "--campaign-id",
+            f"{preset_id.replace('_', '-')}-001",
+            "--brand-name",
+            "Preset Smoke Brand",
+            "--topic",
+            f"{preset_id} launch",
+            "--preset",
+            preset_id,
+            "--platforms",
+            "ig-carousel",
+            "--output",
+            str(campaign_path),
+        )
+        assert result.returncode == 0, result.stderr
+        campaign = json.loads(campaign_path.read_text(encoding="utf-8"))
+        assert campaign["workspace"]["industry"] == industry
+        assert campaign["prompt_profile"]["content_category"] == content_category
+        assert campaign["prompt_profile"]["visual_style"] == visual_style
+
+
+def test_platform_aliases_registry_exists_and_validates() -> None:
+    alias_path = ROOT / "presets" / "platform-aliases.json"
+    schema_path = ROOT / "presets" / "platform-aliases.schema.json"
+    assert alias_path.exists()
+    assert schema_path.exists()
+
+    registry = json.loads(alias_path.read_text(encoding="utf-8"))
+    assert registry["schema_version"] == "0.1.0"
+    assert registry["preset_kind"] == "platform_aliases"
+    aliases = [item["alias"] for item in registry["aliases"]]
+    assert aliases == sorted(aliases)
+    assert len(aliases) == len(set(aliases))
+    alias_map = {item["alias"]: item["adapter"] for item in registry["aliases"]}
+    assert alias_map["ig-carousel"] == "instagram_carousel"
+    assert alias_map["ig-story"] == "instagram_story"
+    assert alias_map["x-thread"] == "x_thread"
+
+
+def test_new_campaign_platform_aliases_are_data_backed(tmp_path: Path) -> None:
+    alias_path = ROOT / "presets" / "platform-aliases.json"
+    original = alias_path.read_text(encoding="utf-8")
+    registry = json.loads(original)
+    registry["aliases"].append({"alias": "ig-feed", "adapter": "instagram_carousel"})
+    registry["aliases"] = sorted(registry["aliases"], key=lambda item: item["alias"])
+    try:
+        alias_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        campaign_path = tmp_path / "ig-feed.json"
+        result = run_cli(
+            "new-campaign",
+            "--campaign-id",
+            "ig-feed-data-backed-001",
+            "--brand-name",
+            "Alias Brand",
+            "--topic",
+            "Alias smoke",
+            "--platforms",
+            "ig-feed",
+            "--output",
+            str(campaign_path),
+        )
+    finally:
+        alias_path.write_text(original, encoding="utf-8")
+
+    assert result.returncode == 0, result.stderr
+    campaign = json.loads(campaign_path.read_text(encoding="utf-8"))
+    assert campaign["platforms"] == [
+        {"adapter": "instagram_carousel", "delivery_mode": "asset_pack", "enabled": True}
+    ]
 
 
 def test_list_presets_returns_registry_entries() -> None:

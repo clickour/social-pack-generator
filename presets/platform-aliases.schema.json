@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/clickour/social-pack-generator/presets/platform-aliases.schema.json",
+  "title": "Social Pack Generator Platform Aliases",
+  "type": "object",
+  "required": ["schema_version", "preset_kind", "aliases"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "0.1.0" },
+    "preset_kind": { "type": "string", "const": "platform_aliases" },
+    "aliases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["alias", "adapter"],
+        "properties": {
+          "alias": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{1,60}$"
+          },
+          "adapter": {
+            "type": "string",
+            "enum": [
+              "instagram_carousel",
+              "instagram_story",
+              "instagram_reels",
+              "x_thread",
+              "facebook_post",
+              "facebook_story",
+              "linkedin_document_carousel",
+              "linkedin_post",
+              "tiktok_video",
+              "youtube_shorts",
+              "pinterest_pin",
+              "line_rich_message",
+              "discord_pack",
+              "telegram_pack",
+              "custom_adapter"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

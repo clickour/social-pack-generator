@@ -49,11 +49,13 @@ List data-backed starter campaign presets:
 social-pack list-presets --json
 ```
 
-Preset data lives in:
+Preset and platform-alias data lives in:
 
 ```text
 presets/campaign-presets.json
 presets/campaign-presets.schema.json
+presets/platform-aliases.json
+presets/platform-aliases.schema.json
 ```
 
 Create a starter campaign file:
@@ -74,12 +76,19 @@ social-pack validate /tmp/my-campaign.json
 Useful starter presets:
 
 ```text
+b2b_saas
 custom
+education_courses
+events_community
 food_beverage
+health_wellness
+local_services
+real_estate
+retail_ecommerce
 travel_tourism
 ```
 
-Supported v0.1 platform aliases:
+Supported v0.1 platform aliases are data-backed in `presets/platform-aliases.json`:
 
 ```text
 ig-carousel / instagram-carousel / instagram_carousel

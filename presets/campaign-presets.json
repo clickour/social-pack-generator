@@ -3,6 +3,17 @@
   "preset_kind": "campaign_presets",
   "presets": [
     {
+      "id": "b2b_saas",
+      "label": "B2B SaaS",
+      "description": "Starter defaults for software launches, product-led education, and B2B feature campaigns.",
+      "defaults": {
+        "industry": "software",
+        "content_category": "feature_launch",
+        "visual_style": "clean_b2b_product_marketing",
+        "tone": "clear, credible, outcome-focused, low-hype"
+      }
+    },
+    {
       "id": "custom",
       "label": "Custom",
       "description": "Neutral starter defaults for a brand story campaign.",
@@ -14,6 +25,28 @@
       }
     },
     {
+      "id": "education_courses",
+      "label": "Education & Courses",
+      "description": "Starter defaults for course launches, workshops, cohorts, and learning products.",
+      "defaults": {
+        "industry": "education",
+        "content_category": "course_enrollment",
+        "visual_style": "friendly_instructional_editorial",
+        "tone": "encouraging, practical, learner-centered, specific"
+      }
+    },
+    {
+      "id": "events_community",
+      "label": "Events & Community",
+      "description": "Starter defaults for event announcements, community meetups, and attendee-focused campaigns.",
+      "defaults": {
+        "industry": "events",
+        "content_category": "event_promotion",
+        "visual_style": "energetic_community_editorial",
+        "tone": "inviting, energetic, clear, time-aware"
+      }
+    },
+    {
       "id": "food_beverage",
       "label": "Food & Beverage",
       "description": "Starter defaults for cafes, restaurants, food launches, and seasonal offers.",
@@ -22,6 +55,50 @@
         "content_category": "product_launch",
         "visual_style": "premium_editorial_photography",
         "tone": "warm, sensory, refined, not too salesy"
+      }
+    },
+    {
+      "id": "health_wellness",
+      "label": "Health & Wellness",
+      "description": "Starter defaults for wellness clinics, fitness studios, coaching, and trust-building campaigns.",
+      "defaults": {
+        "industry": "health_wellness",
+        "content_category": "trust_building",
+        "visual_style": "calm_clean_wellness_editorial",
+        "tone": "calm, evidence-aware, supportive, non-alarmist"
+      }
+    },
+    {
+      "id": "local_services",
+      "label": "Local Services",
+      "description": "Starter defaults for neighborhood services, service explainers, and local lead-generation packs.",
+      "defaults": {
+        "industry": "local_services",
+        "content_category": "service_explainer",
+        "visual_style": "approachable_local_editorial",
+        "tone": "helpful, trustworthy, direct, locally grounded"
+      }
+    },
+    {
+      "id": "real_estate",
+      "label": "Real Estate",
+      "description": "Starter defaults for property showcases, neighborhood guides, and realtor lead-generation campaigns.",
+      "defaults": {
+        "industry": "real_estate",
+        "content_category": "property_showcase",
+        "visual_style": "bright_spacious_property_editorial",
+        "tone": "polished, informative, spacious, buyer-aware"
+      }
+    },
+    {
+      "id": "retail_ecommerce",
+      "label": "Retail & Ecommerce",
+      "description": "Starter defaults for product drops, merchandising stories, and conversion-focused shopping campaigns.",
+      "defaults": {
+        "industry": "retail_ecommerce",
+        "content_category": "product_launch",
+        "visual_style": "premium_product_catalog_editorial",
+        "tone": "crisp, benefit-led, stylish, conversion-aware"
       }
     },
     {

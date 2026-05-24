@@ -1,0 +1,42 @@
+{
+  "schema_version": "0.1.0",
+  "preset_kind": "platform_aliases",
+  "aliases": [
+    {
+      "alias": "ig-carousel",
+      "adapter": "instagram_carousel"
+    },
+    {
+      "alias": "ig-story",
+      "adapter": "instagram_story"
+    },
+    {
+      "alias": "instagram-carousel",
+      "adapter": "instagram_carousel"
+    },
+    {
+      "alias": "instagram-story",
+      "adapter": "instagram_story"
+    },
+    {
+      "alias": "instagram_carousel",
+      "adapter": "instagram_carousel"
+    },
+    {
+      "alias": "instagram_story",
+      "adapter": "instagram_story"
+    },
+    {
+      "alias": "twitter-thread",
+      "adapter": "x_thread"
+    },
+    {
+      "alias": "x-thread",
+      "adapter": "x_thread"
+    },
+    {
+      "alias": "x_thread",
+      "adapter": "x_thread"
+    }
+  ]
+}

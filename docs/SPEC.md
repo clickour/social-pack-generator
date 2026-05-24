@@ -15,7 +15,7 @@ Build an open, industry-agnostic generator that converts a campaign brief into h
 - `contracts/platform-adapters.schema.json` plus `social-pack validate-adapters` provide schema and semantic safety gates for reserved adapters.
 - Template registry defines reusable platform templates with canvas, safe area, slots, sources, and QA gates.
 - `pyproject.toml` package metadata exposes the installable `social-pack` console script with Pillow as a runtime dependency for the default placeholder PNG renderer.
-- Local CLI validates campaign files, lists templates, lists data-backed campaign presets, creates schema-valid starter campaigns, generates deterministic output folders, writes manifest/checksums, can render HTML previews, can render dimensioned placeholder PNGs for pipeline validation, can optionally render browser-accurate PNG screenshots with Playwright, can generate a contact sheet with PNG dimension QA, can export a local ZIP handoff archive with final SHA256, and can inspect a pack for handoff readiness.
+- Local CLI validates campaign files, lists templates, lists data-backed campaign presets, creates schema-valid starter campaigns from data-backed presets and platform aliases, generates deterministic output folders, writes manifest/checksums, can render HTML previews, can render dimensioned placeholder PNGs for pipeline validation, can optionally render browser-accurate PNG screenshots with Playwright, can generate a contact sheet with PNG dimension QA, can export a local ZIP handoff archive with final SHA256, and can inspect a pack for handoff readiness.
 - Installed CLI acceptance covers the full local pipeline: `validate → generate → render-png → gen-contact-sheet → export-zip`.
 - Publishing-like delivery modes are blocked unless explicitly acknowledged; even then, no real platform API calls are made by the local CLI.
 - Example campaign validates as JSON.
@@ -67,6 +67,8 @@ contracts/platform-adapters.schema.json JSON schema for reserved adapter contrac
 contracts/platform-adapters.json Reserved v0.2 platform adapter metadata contracts
 presets/campaign-presets.schema.json JSON schema for starter campaign presets
 presets/campaign-presets.json Data-backed starter campaign presets
+presets/platform-aliases.schema.json JSON schema for new-campaign platform aliases
+presets/platform-aliases.json Data-backed platform alias registry
 pyproject.toml                 Python package metadata and `social-pack` console script
 social_pack/cli.py             Local CLI for validate/validate-adapters/list-templates/list-presets/new-campaign/generate/render-png/gen-contact-sheet/export-zip/inspect
 scripts/validate_templates.py  Static schema/template invariant checks

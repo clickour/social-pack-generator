@@ -40,17 +40,6 @@ ADAPTER_NON_ACTIONS = [
 ]
 ADAPTER_INTERFACE_METHODS = {"validate_pack", "prepare_payload", "dry_run", "publish"}
 READ_ONLY_ADAPTER_METHODS = ["validate_pack", "prepare_payload", "dry_run"]
-PLATFORM_ALIASES = {
-    "ig-carousel": "instagram_carousel",
-    "instagram-carousel": "instagram_carousel",
-    "instagram_carousel": "instagram_carousel",
-    "ig-story": "instagram_story",
-    "instagram-story": "instagram_story",
-    "instagram_story": "instagram_story",
-    "x-thread": "x_thread",
-    "twitter-thread": "x_thread",
-    "x_thread": "x_thread",
-}
 class CliError(Exception):
     pass
 
@@ -103,6 +92,19 @@ def load_campaign_presets() -> dict[str, dict[str, Any]]:
     return {item["id"]: item for item in presets}
 
 
+def load_platform_aliases() -> dict[str, str]:
+    registry = load_json(ROOT / "presets" / "platform-aliases.json")
+    schema = load_json(ROOT / "presets" / "platform-aliases.schema.json")
+    validate_jsonschema(registry, schema, "platform aliases")
+    aliases = registry.get("aliases", [])
+    alias_ids = [item["alias"] for item in aliases]
+    if alias_ids != sorted(alias_ids):
+        raise CliError("platform aliases must be sorted by alias")
+    if len(alias_ids) != len(set(alias_ids)):
+        raise CliError("platform aliases must be unique")
+    return {item["alias"]: item["adapter"] for item in aliases}
+
+
 def slug_safe(value: str) -> str:
     return "".join(ch if ch.isalnum() or ch == "-" else "-" for ch in value.lower()).strip("-")
 
@@ -121,11 +123,12 @@ def sha256_file(path: Path) -> str:
 
 
 def resolve_campaign_platforms(platforms_text: str | None) -> list[dict[str, Any]]:
+    aliases = load_platform_aliases()
     tokens = [item.strip() for item in (platforms_text or "ig-carousel,ig-story,x-thread").split(",") if item.strip()]
     adapters: list[str] = []
     unknown: list[str] = []
     for token in tokens:
-        adapter = PLATFORM_ALIASES.get(token)
+        adapter = aliases.get(token)
         if adapter is None:
             unknown.append(token)
             continue
