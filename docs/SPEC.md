@@ -12,7 +12,7 @@ Build an open, industry-agnostic generator that converts a campaign brief into h
 - Image and video requests include premium quality controls: resolution class, art direction, composition, lighting, typography, safe areas, negative constraints, and QA gates.
 - Platform support is represented as adapter contracts, not hard-coded publishing actions.
 - Template registry defines reusable platform templates with canvas, safe area, slots, sources, and QA gates.
-- Local CLI validates campaign files, lists templates, generates deterministic output folders, writes manifest/checksums, can render HTML previews, and can render dimensioned placeholder PNGs for pipeline validation.
+- Local CLI validates campaign files, lists templates, generates deterministic output folders, writes manifest/checksums, can render HTML previews, can render dimensioned placeholder PNGs for pipeline validation, and can generate a contact sheet with PNG dimension QA.
 - Publishing-like delivery modes are blocked unless explicitly acknowledged; even then, no real platform API calls are made by the local CLI.
 - Example campaign validates as JSON.
 
@@ -29,6 +29,7 @@ python3 social_pack/cli.py validate examples/campaign.example.json
 python3 social_pack/cli.py list-templates --json
 python3 social_pack/cli.py generate examples/campaign.example.json --output-root outputs --dry-run --render-html --force
 python3 social_pack/cli.py render-png outputs/local-cafe-spring-launch-001 --renderer pillow-placeholder
+python3 social_pack/cli.py gen-contact-sheet outputs/local-cafe-spring-launch-001
 git diff --staged --stat
 git status --short --branch
 ```
@@ -37,6 +38,7 @@ Future commands:
 
 ```bash
 social-pack render-png outputs/<campaign-id>
+social-pack gen-contact-sheet outputs/<campaign-id>
 social-pack render-video outputs/<campaign-id>
 social-pack deliver outputs/<campaign-id> --target discord --requires-approval
 ```
@@ -45,7 +47,7 @@ social-pack deliver outputs/<campaign-id> --target discord --requires-approval
 
 ```text
 campaign.schema.json           JSON schema for campaign briefs
-social_pack/cli.py             Local CLI for validate/list-templates/generate
+social_pack/cli.py             Local CLI for validate/list-templates/generate/render-png/gen-contact-sheet
 scripts/validate_templates.py  Static schema/template invariant checks
 templates/                     Template registry, HTML/CSS sources, sample placeholder assets
 examples/                      Example campaign briefs and template payloads

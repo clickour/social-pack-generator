@@ -46,13 +46,12 @@ Status: partially completed for deterministic HTML previews and dimensioned PNG 
 
 ## Step 5 — QA and Delivery
 
-Status: partially completed for local QA artifacts.
+Status: partially completed for local QA artifacts; contact sheet and PNG dimension QA are implemented.
 
 - QA checklist artifact.
 - Manifest and SHA256 artifact.
-- Dimension checks.
-- Safe-area checks.
-- Contact sheet.
+- Dimension checks for rendered PNGs.
+- HTML contact sheet with safe-area overlay and SHA256 snippets.
 - Video codec and duration checks.
 - Vision QA notes.
 - Discord/Telegram file delivery.

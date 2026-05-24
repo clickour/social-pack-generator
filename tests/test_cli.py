@@ -92,7 +92,7 @@ def test_generate_rejects_publish_modes_without_allow_publish(tmp_path: Path) ->
     assert "--allow-publish" in payload["error"]
 
 
-def test_render_png_creates_dimensioned_pngs_and_updates_manifest(tmp_path: Path) -> None:
+def generate_pack_with_pngs(tmp_path: Path) -> Path:
     output_root = tmp_path / "outputs"
     generate = run_cli(
         "generate",
@@ -103,12 +103,16 @@ def test_render_png_creates_dimensioned_pngs_and_updates_manifest(tmp_path: Path
     )
     assert generate.returncode == 0, generate.stderr
     pack_dir = Path(json.loads(generate.stdout)["output_dir"])
-
     render = run_cli("render-png", str(pack_dir), "--renderer", "pillow-placeholder")
     assert render.returncode == 0, render.stderr
-    payload = json.loads(render.stdout)
-    assert payload["ok"] is True
-    assert payload["renderer"] == "pillow-placeholder"
+    return pack_dir
+
+
+def test_render_png_creates_dimensioned_pngs_and_updates_manifest(tmp_path: Path) -> None:
+    pack_dir = generate_pack_with_pngs(tmp_path)
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["render_png"] is True
+    assert manifest["png_renderer"] == "pillow-placeholder"
 
     expected = {
         "x_thread.png": (1600, 900),
@@ -126,12 +130,40 @@ def test_render_png_creates_dimensioned_pngs_and_updates_manifest(tmp_path: Path
         assert length == 13
         assert (width, height) == dimensions
 
-    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["render_png"] is True
-    assert manifest["png_renderer"] == "pillow-placeholder"
     rendered_pngs = {item["path"] for item in manifest["rendered_pngs"]}
     assert "renders/x_thread.png" in rendered_pngs
     assert "renders/instagram_carousel.png" in rendered_pngs
     assert "renders/instagram_story.png" in rendered_pngs
     sha_text = (pack_dir / "sha256.txt").read_text(encoding="utf-8")
     assert "renders/x_thread.png" in sha_text
+
+
+def test_gen_contact_sheet_validates_render_dimensions_and_updates_manifest(tmp_path: Path) -> None:
+    pack_dir = generate_pack_with_pngs(tmp_path)
+
+    result = run_cli("gen-contact-sheet", str(pack_dir))
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["dimension_qa"] == "pass"
+    assert payload["contact_sheet"] == "QA/contact-sheet.html"
+
+    sheet_path = pack_dir / "QA" / "contact-sheet.html"
+    assert sheet_path.exists()
+    html = sheet_path.read_text(encoding="utf-8")
+    assert "Contact Sheet" in html
+    assert "safe-area overlay" in html
+    assert "x_thread" in html and "1600×900" in html
+    assert "instagram_carousel" in html and "1080×1350" in html
+    assert "instagram_story" in html and "1080×1920" in html
+    assert "sha256" in html
+
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["contact_sheet"]["path"] == "QA/contact-sheet.html"
+    assert manifest["contact_sheet"]["dimension_qa"] == "pass"
+    checked = {item["path"]: item for item in manifest["contact_sheet"]["checked_pngs"]}
+    assert checked["renders/x_thread.png"]["actual"] == {"width": 1600, "height": 900}
+    assert checked["renders/x_thread.png"]["expected"] == {"width": 1600, "height": 900}
+    assert checked["renders/x_thread.png"]["status"] == "pass"
+    sha_text = (pack_dir / "sha256.txt").read_text(encoding="utf-8")
+    assert "QA/contact-sheet.html" in sha_text

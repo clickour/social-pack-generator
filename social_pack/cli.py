@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
 import shutil
+import struct
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -229,6 +231,66 @@ def render_placeholder_png(path: Path, adapter: str, width: int, height: int, la
     image.save(path, format="PNG", optimize=True)
 
 
+def png_dimensions(path: Path) -> tuple[int, int]:
+    with path.open("rb") as f:
+        if f.read(8) != b"\x89PNG\r\n\x1a\n":
+            raise CliError(f"not a PNG file: {path}")
+        length = struct.unpack(">I", f.read(4))[0]
+        if f.read(4) != b"IHDR" or length != 13:
+            raise CliError(f"invalid PNG header: {path}")
+        return struct.unpack(">II", f.read(8))
+
+
+def render_contact_sheet_html(campaign_id: str, checked_pngs: list[dict[str, Any]]) -> str:
+    cards = []
+    for item in checked_pngs:
+        status_class = "pass" if item["status"] == "pass" else "fail"
+        rel = html.escape(item["path"])
+        adapter = html.escape(item["adapter"])
+        actual = item["actual"]
+        expected = item["expected"]
+        digest = html.escape(item["sha256"][:16])
+        cards.append(f"""
+      <article class="card {status_class}">
+        <div class="thumb-wrap">
+          <img src="../{rel}" alt="{adapter} render">
+          <div class="safe-area" title="safe-area overlay"></div>
+        </div>
+        <h2>{adapter}</h2>
+        <p>Actual: {actual['width']}×{actual['height']}</p>
+        <p>Expected: {expected['width']}×{expected['height']}</p>
+        <p>Status: <strong>{item['status']}</strong></p>
+        <p>sha256: <code>{digest}…</code></p>
+      </article>""")
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Contact Sheet · {html.escape(campaign_id)}</title>
+  <style>
+    body {{ font-family: Inter, system-ui, sans-serif; margin: 32px; background: #f7f1e8; color: #1e2d2f; }}
+    h1 {{ margin-bottom: 4px; }}
+    .note {{ color: #586765; margin-top: 0; }}
+    .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }}
+    .card {{ background: #fffaf1; border: 2px solid #243b3d; border-radius: 18px; padding: 16px; box-shadow: 0 10px 30px rgba(30,45,47,.12); }}
+    .card.fail {{ border-color: #b42318; }}
+    .thumb-wrap {{ position: relative; background: #111; border-radius: 12px; overflow: hidden; }}
+    img {{ display: block; width: 100%; height: auto; }}
+    .safe-area {{ position: absolute; inset: 7%; border: 2px dashed rgba(255,255,255,.82); box-shadow: 0 0 0 9999px rgba(0,0,0,.16); pointer-events: none; }}
+    code {{ overflow-wrap: anywhere; }}
+  </style>
+</head>
+<body>
+  <h1>Contact Sheet</h1>
+  <p class="note">Campaign: {html.escape(campaign_id)} · includes safe-area overlay and dimension QA.</p>
+  <section class="grid">
+{''.join(cards)}
+  </section>
+</body>
+</html>
+"""
+
+
 def cmd_validate(args: argparse.Namespace) -> int:
     path = Path(args.campaign)
     campaign = validate_campaign(path)
@@ -342,6 +404,51 @@ def cmd_render_png(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_gen_contact_sheet(args: argparse.Namespace) -> int:
+    pack_dir = Path(args.pack_dir)
+    manifest = load_manifest(pack_dir)
+    rendered_pngs = manifest.get("rendered_pngs", [])
+    if not rendered_pngs:
+        raise CliError("manifest has no rendered_pngs; run render-png first")
+
+    checked_pngs: list[dict[str, Any]] = []
+    for item in rendered_pngs:
+        rel_path = item["path"]
+        path = pack_dir / rel_path
+        if not path.exists():
+            raise CliError(f"rendered PNG listed in manifest is missing: {rel_path}")
+        adapter = Path(rel_path).stem
+        actual_width, actual_height = png_dimensions(path)
+        expected_width = int(item.get("width") or TEMPLATE_CANVAS.get(adapter, (0, 0))[0])
+        expected_height = int(item.get("height") or TEMPLATE_CANVAS.get(adapter, (0, 0))[1])
+        status = "pass" if (actual_width, actual_height) == (expected_width, expected_height) else "fail"
+        checked_pngs.append({
+            "path": rel_path,
+            "adapter": adapter,
+            "actual": {"width": actual_width, "height": actual_height},
+            "expected": {"width": expected_width, "height": expected_height},
+            "status": status,
+            "sha256": sha256_file(path),
+        })
+
+    dimension_qa = "pass" if all(item["status"] == "pass" for item in checked_pngs) else "fail"
+    sheet_rel = "QA/contact-sheet.html"
+    sheet_path = pack_dir / sheet_rel
+    write_text(sheet_path, render_contact_sheet_html(manifest.get("campaign_id", pack_dir.name), checked_pngs))
+    manifest["contact_sheet"] = {
+        "path": sheet_rel,
+        "dimension_qa": dimension_qa,
+        "safe_area_overlay": True,
+        "checked_pngs": checked_pngs,
+        "size": sheet_path.stat().st_size,
+        "sha256": sha256_file(sheet_path),
+    }
+    manifest["artifacts"] = collect_artifacts(pack_dir)
+    write_manifest_and_hashes(pack_dir, manifest)
+    emit({"ok": True, "pack_dir": str(pack_dir), "contact_sheet": sheet_rel, "dimension_qa": dimension_qa})
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="social-pack", description="Generate local social media asset packs from campaign briefs.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -367,6 +474,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_render_png.add_argument("pack_dir")
     p_render_png.add_argument("--renderer", default="pillow-placeholder", choices=["pillow-placeholder"])
     p_render_png.set_defaults(func=cmd_render_png)
+
+    p_contact_sheet = sub.add_parser("gen-contact-sheet", help="Generate an HTML contact sheet and dimension QA from rendered PNGs.")
+    p_contact_sheet.add_argument("pack_dir")
+    p_contact_sheet.set_defaults(func=cmd_gen_contact_sheet)
     return parser
 
 
