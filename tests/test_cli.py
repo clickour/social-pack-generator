@@ -210,6 +210,41 @@ def test_ci_troubleshooting_doc_and_badge_are_linked() -> None:
         assert snippet in text
 
 
+def test_brand_neutral_social_prompt_standards_are_documented() -> None:
+    doc_path = ROOT / "docs" / "SOCIAL_PROMPT_STANDARDS.md"
+    assert doc_path.exists()
+    text = doc_path.read_text(encoding="utf-8")
+    required = [
+        "# Social Prompt Standards",
+        "Brand-neutral and industry-agnostic",
+        "Multi-industry visual prompt template",
+        "Platform canvas recipes",
+        "X / Twitter thread card",
+        "Instagram carousel card",
+        "Story / Reels / Shorts teaser",
+        "Copy generation prompts",
+        "Campaign brief expansion prompt",
+        "Visual QA prompt",
+        "Delivery rules",
+        "Discord delivery must attach MEDIA:/absolute/path",
+        "No automatic publishing",
+        "[BRAND]",
+        "[INDUSTRY]",
+        "[SUBJECT]",
+        "[PLATFORM]",
+    ]
+    for snippet in required:
+        assert snippet in text
+    forbidden_lock_ins = ["EZ2Fun", "Taichung", "Taiwan routes", "Western Platform Pack v1"]
+    for token in forbidden_lock_ins:
+        assert token not in text
+
+
+def test_readme_links_social_prompt_standards() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "docs/SOCIAL_PROMPT_STANDARDS.md" in readme
+
+
 def test_ez2fun_taichung_review_campaign_exists_and_uses_travel_platforms() -> None:
     campaign_path = ROOT / "examples" / "ez2fun-taichung-weekend.json"
     assert campaign_path.exists()
