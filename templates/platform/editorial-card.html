@@ -17,6 +17,7 @@
       "headline": "A softer weekend cafe ritual.",
       "body": "Strawberry mille-feuille, window light, and a limited seasonal set made for slow afternoons.",
       "tag": "Reserve this weekend",
+      "stamps": ["slow weekend", "window light", "limited set"],
       "image": "../samples/placeholder-gradient.svg"
     }
   </script>
@@ -37,21 +38,29 @@
 
     const image = safeText(item.image || '../samples/placeholder-gradient.svg');
     const body = item.body ? `<p class="spg-body">${safeText(item.body)}</p>` : '';
-    const brandContext = item.brand_context ? ` · ${safeText(item.brand_context)}` : '';
+    const brandContext = item.brand_context ? `<span>${safeText(item.brand_context)}</span>` : '';
     const tag = item.tag || item.cta || 'Save this';
+    const stamps = Array.isArray(item.stamps) && item.stamps.length
+      ? item.stamps.slice(0, 4)
+      : ['plan smarter', 'less detour', 'saveable'];
+    const stampHtml = stamps.map((stamp) => `<span>${safeText(stamp)}</span>`).join('');
 
     document.getElementById('root').innerHTML = `
-      <section class="spg-card" data-mode="${safeText(mode)}" style="--spg-image:url('${image}')">
+      <section class="spg-card" data-mode="${safeText(mode)}" data-art-direction="travel-editorial no-geometric-template" style="--spg-image:url('${image}')">
         <div class="spg-bg" aria-hidden="true"></div>
+        <div class="spg-map-grid" aria-hidden="true"></div>
         <div class="spg-grain" aria-hidden="true"></div>
         <div class="spg-route-line" aria-hidden="true"></div>
-        <div class="spg-brand">${safeText(item.brand_name, 'Brand')}${brandContext}</div>
-        <div class="spg-copy">
+        <div class="spg-landmark" aria-hidden="true"></div>
+        <div class="spg-safe-frame" aria-hidden="true" title="safe-area frame"></div>
+        <div class="spg-brand"><strong>${safeText(item.brand_name, 'Brand')}</strong>${brandContext}</div>
+        <div class="spg-paper-panel">
           <div class="spg-kicker">${safeText(item.kicker, 'CAMPAIGN')}</div>
           <div class="spg-headline">${safeText(item.headline, 'Campaign headline')}</div>
           ${body}
+          <div class="spg-stamp-row" aria-label="campaign cues">${stampHtml}</div>
         </div>
-        <div class="spg-tag">${safeText(tag)}</div>
+        <div class="spg-tag"><span>${safeText(tag)}</span><i class="spg-cta-arrow" aria-hidden="true"></i></div>
       </section>`;
   </script>
 </body>

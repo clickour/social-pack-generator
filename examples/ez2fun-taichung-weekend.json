@@ -1,0 +1,78 @@
+{
+  "schema_version": "0.1.0",
+  "campaign_id": "ez2fun-taichung-weekend-review-001",
+  "workspace": {
+    "name": "EZ2Fun Review Workspace",
+    "brand_name": "EZ2Fun",
+    "industry": "travel_tourism",
+    "locale": "en-US",
+    "timezone": "Asia/Taipei"
+  },
+  "brief": {
+    "topic": "Taichung weekend route",
+    "objective": "Help Western travelers save a low-detour Taichung weekend plan before they arrive in Taiwan",
+    "audience": "Western travelers visiting Taiwan who want a practical, warm, low-chaos weekend route with food, old-town texture, and sunset scenery",
+    "offer": "A saveable Taichung route: Miyahara sweets, old-town snacks, Calligraphy Greenway, and Gaomei Wetlands sunset",
+    "cta": {
+      "primary": "Comment “Taichung” for the route",
+      "secondary": "DM your travel style for a custom plan"
+    },
+    "keywords": [
+      "less detour",
+      "Gaomei Wetlands",
+      "Miyahara",
+      "old-town snacks",
+      "Calligraphy Greenway",
+      "sunset route",
+      "Taiwan weekend"
+    ]
+  },
+  "platforms": [
+    {
+      "adapter": "instagram_carousel",
+      "delivery_mode": "asset_pack",
+      "enabled": true
+    },
+    {
+      "adapter": "x_thread",
+      "delivery_mode": "asset_pack",
+      "enabled": true
+    },
+    {
+      "adapter": "facebook_post",
+      "delivery_mode": "asset_pack",
+      "enabled": true
+    }
+  ],
+  "prompt_profile": {
+    "content_category": "route_or_itinerary",
+    "visual_style": "hand_painted_travel_editorial",
+    "tone": "warm, practical, saveable, not too salesy",
+    "quality_tier": "premium",
+    "language_policy": {
+      "primary_language": "en-US",
+      "text_density": "low",
+      "exact_text_required": true
+    }
+  },
+  "media_quality": {
+    "image": {
+      "resolution_class": "platform_native_or_higher",
+      "composition": "hand-painted Taiwan travel editorial, readable paper panel, route line, safe area preserved",
+      "lighting": "warm afternoon to sunset palette with soft paper texture",
+      "rendering": "high-detail, no generic geometric card, no distorted typography/logos",
+      "upscale_required": true
+    },
+    "video": {
+      "resolution_class": "platform_native_or_higher",
+      "duration_seconds": {
+        "min": 8,
+        "max": 12
+      },
+      "codec": "h264",
+      "motion": "smooth route-map reveal, no jitter, no warped typography",
+      "audio": "optional licensed or generated ambient audio only"
+    }
+  },
+  "assets": []
+}

@@ -210,6 +210,46 @@ def test_ci_troubleshooting_doc_and_badge_are_linked() -> None:
         assert snippet in text
 
 
+def test_ez2fun_taichung_review_campaign_exists_and_uses_travel_platforms() -> None:
+    campaign_path = ROOT / "examples" / "ez2fun-taichung-weekend.json"
+    assert campaign_path.exists()
+    result = run_cli("validate", str(campaign_path))
+    assert result.returncode == 0, result.stderr
+    campaign = json.loads(campaign_path.read_text(encoding="utf-8"))
+    assert campaign["campaign_id"] == "ez2fun-taichung-weekend-review-001"
+    assert campaign["workspace"]["brand_name"] == "EZ2Fun"
+    assert campaign["workspace"]["industry"] == "travel_tourism"
+    assert campaign["prompt_profile"]["visual_style"] == "hand_painted_travel_editorial"
+    assert [item["adapter"] for item in campaign["platforms"]] == [
+        "instagram_carousel",
+        "x_thread",
+        "facebook_post",
+    ]
+    keywords = " ".join(campaign["brief"]["keywords"])
+    assert "Gaomei Wetlands" in keywords
+    assert "Miyahara" in keywords
+    assert "less detour" in keywords
+
+
+def test_editorial_template_has_review_ready_travel_art_direction() -> None:
+    html_text = (ROOT / "templates" / "platform" / "editorial-card.html").read_text(encoding="utf-8")
+    css_text = (ROOT / "templates" / "shared" / "base.css").read_text(encoding="utf-8")
+    assert "data-art-direction" in html_text
+    assert "travel-editorial" in html_text
+    required_tokens = [
+        "spg-map-grid",
+        "spg-paper-panel",
+        "spg-stamp-row",
+        "spg-cta-arrow",
+        "hand-painted travel editorial",
+        "safe-area frame",
+        "no-geometric-template",
+    ]
+    combined = html_text + css_text
+    for token in required_tokens:
+        assert token in combined
+
+
 def test_validate_accepts_example_campaign() -> None:
     result = run_cli("validate", str(EXAMPLE))
     assert result.returncode == 0, result.stderr
@@ -898,6 +938,8 @@ def test_generate_render_html_writes_platform_preview_files(tmp_path: Path) -> N
     assert previews, "expected HTML preview files"
     html = previews[0].read_text(encoding="utf-8")
     assert "spg-card" in html
+    assert "../../../templates/shared/base.css" in html
+    assert "../../../templates/samples/placeholder-gradient.svg" in html
     assert "North Star Cafe" in html
     assert "Social Pack Generator" not in html  # product name should not be rendered as client brand
     start = html.index('<script type="application/json" id="sample-data">')

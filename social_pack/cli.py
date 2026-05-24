@@ -313,10 +313,11 @@ def render_qa_checklist(campaign: dict[str, Any], registry: dict[str, Any]) -> s
 """
 
 
-def preview_payload(campaign: dict[str, Any], adapter: str) -> dict[str, str]:
+def preview_payload(campaign: dict[str, Any], adapter: str) -> dict[str, Any]:
     workspace = campaign["workspace"]
     brief = campaign["brief"]
     profile = campaign["prompt_profile"]
+    keywords = brief.get("keywords", [])
     return {
         "mode": adapter,
         "brand_name": workspace["brand_name"],
@@ -325,12 +326,14 @@ def preview_payload(campaign: dict[str, Any], adapter: str) -> dict[str, str]:
         "headline": brief.get("story_angle") or brief.get("offer") or brief["objective"],
         "body": brief["audience"],
         "tag": brief["cta"]["primary"],
-        "image": "../../templates/samples/placeholder-gradient.svg",
+        "stamps": keywords[:4],
+        "image": "../../../templates/samples/placeholder-gradient.svg",
     }
 
 
-def render_preview_html(template_html: str, item: dict[str, str]) -> str:
+def render_preview_html(template_html: str, item: dict[str, Any]) -> str:
     json_payload = json.dumps(item, ensure_ascii=False).replace("</", "<\\/")
+    template_html = template_html.replace('href="../shared/base.css"', 'href="../../../templates/shared/base.css"')
     sample_start = '<script type="application/json" id="sample-data">'
     start = template_html.index(sample_start) + len(sample_start)
     end = template_html.index("</script>", start)
