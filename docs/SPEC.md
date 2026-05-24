@@ -15,7 +15,7 @@ Build an open, industry-agnostic generator that converts a campaign brief into h
 - `contracts/platform-adapters.schema.json` plus `social-pack validate-adapters` provide schema and semantic safety gates for reserved adapters.
 - Template registry defines reusable platform templates with canvas, safe area, slots, sources, and QA gates.
 - `pyproject.toml` package metadata exposes the installable `social-pack` console script with Pillow as a runtime dependency for the default placeholder PNG renderer.
-- Local CLI validates campaign files, lists templates, generates deterministic output folders, writes manifest/checksums, can render HTML previews, can render dimensioned placeholder PNGs for pipeline validation, can optionally render browser-accurate PNG screenshots with Playwright, can generate a contact sheet with PNG dimension QA, can export a local ZIP handoff archive with final SHA256, and can inspect a pack for handoff readiness.
+- Local CLI validates campaign files, lists templates, creates schema-valid starter campaigns, generates deterministic output folders, writes manifest/checksums, can render HTML previews, can render dimensioned placeholder PNGs for pipeline validation, can optionally render browser-accurate PNG screenshots with Playwright, can generate a contact sheet with PNG dimension QA, can export a local ZIP handoff archive with final SHA256, and can inspect a pack for handoff readiness.
 - Installed CLI acceptance covers the full local pipeline: `validate → generate → render-png → gen-contact-sheet → export-zip`.
 - Publishing-like delivery modes are blocked unless explicitly acknowledged; even then, no real platform API calls are made by the local CLI.
 - Example campaign validates as JSON.
@@ -35,6 +35,7 @@ python3 -m pytest tests/ -q
 python3 social_pack/cli.py validate examples/campaign.example.json
 python3 social_pack/cli.py validate-adapters contracts/platform-adapters.json
 python3 social_pack/cli.py list-templates --json
+python3 social_pack/cli.py new-campaign --campaign-id my-campaign-001 --brand-name "My Brand" --topic "My topic" --output /tmp/my-campaign.json
 python3 social_pack/cli.py generate examples/campaign.example.json --output-root outputs --dry-run --render-html --force
 python3 social_pack/cli.py render-png outputs/local-cafe-spring-launch-001 --renderer pillow-placeholder
 # Optional after installing `.[render]` and Chromium:

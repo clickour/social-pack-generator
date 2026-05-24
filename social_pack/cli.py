@@ -98,6 +98,64 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def starter_campaign(args: argparse.Namespace) -> dict[str, Any]:
+    return {
+        "schema_version": "0.1.0",
+        "campaign_id": args.campaign_id,
+        "workspace": {
+            "name": args.workspace_name,
+            "brand_name": args.brand_name,
+            "industry": args.industry,
+            "locale": args.locale,
+            "timezone": args.timezone,
+        },
+        "brief": {
+            "topic": args.topic,
+            "objective": args.objective,
+            "audience": args.audience,
+            "offer": args.offer,
+            "cta": {
+                "primary": args.primary_cta,
+                "secondary": args.secondary_cta,
+            },
+            "keywords": [item.strip() for item in args.keywords.split(",") if item.strip()],
+        },
+        "platforms": [
+            {"adapter": "instagram_carousel", "delivery_mode": "asset_pack", "enabled": True},
+            {"adapter": "instagram_story", "delivery_mode": "asset_pack", "enabled": True},
+            {"adapter": "x_thread", "delivery_mode": "asset_pack", "enabled": True},
+        ],
+        "prompt_profile": {
+            "content_category": args.content_category,
+            "visual_style": args.visual_style,
+            "tone": args.tone,
+            "quality_tier": args.quality_tier,
+            "language_policy": {
+                "primary_language": args.locale,
+                "text_density": "low",
+                "exact_text_required": True,
+            },
+        },
+        "media_quality": {
+            "image": {
+                "resolution_class": "platform_native_or_higher",
+                "composition": "clear focal subject, premium negative space, safe area preserved",
+                "lighting": "soft natural light with controlled highlights",
+                "rendering": "high-detail, no compression artifacts, no distorted typography/logos",
+                "upscale_required": True,
+            },
+            "video": {
+                "resolution_class": "platform_native_or_higher",
+                "duration_seconds": {"min": 8, "max": 12},
+                "codec": "h264",
+                "motion": "smooth camera movement, no jitter, no warped typography",
+                "audio": "optional licensed or generated ambient audio only",
+            },
+        },
+        "assets": [],
+    }
+
+
 def render_brief_summary(campaign: dict[str, Any]) -> str:
     workspace = campaign["workspace"]
     brief = campaign["brief"]
@@ -493,6 +551,18 @@ def cmd_list_templates(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_new_campaign(args: argparse.Namespace) -> int:
+    output = Path(args.output)
+    if output.exists() and not args.force:
+        raise CliError(f"campaign file already exists; use --force to replace: {output}")
+    campaign = starter_campaign(args)
+    schema = load_json(ROOT / "campaign.schema.json")
+    validate_jsonschema(campaign, schema, "campaign")
+    write_text(output, json.dumps(campaign, ensure_ascii=False, indent=2) + "\n")
+    emit({"ok": True, "campaign_id": campaign["campaign_id"], "path": str(output)})
+    return 0
+
+
 def cmd_generate(args: argparse.Namespace) -> int:
     campaign = validate_campaign(Path(args.campaign))
     registry = load_registry()
@@ -695,6 +765,28 @@ def build_parser() -> argparse.ArgumentParser:
     p_templates = sub.add_parser("list-templates", help="List reusable templates.")
     p_templates.add_argument("--json", action="store_true")
     p_templates.set_defaults(func=cmd_list_templates)
+
+    p_new = sub.add_parser("new-campaign", help="Create a schema-valid starter campaign JSON file.")
+    p_new.add_argument("--campaign-id", required=True, help="Stable slug, e.g. local-cafe-spring-launch-001.")
+    p_new.add_argument("--brand-name", required=True, help="Client or campaign brand name; stored as campaign data only.")
+    p_new.add_argument("--topic", required=True, help="Campaign topic or launch theme.")
+    p_new.add_argument("--output", required=True, help="Path for the new campaign JSON file.")
+    p_new.add_argument("--workspace-name", default="Starter Workspace")
+    p_new.add_argument("--industry", default="custom")
+    p_new.add_argument("--locale", default="zh-TW")
+    p_new.add_argument("--timezone", default="Asia/Taipei")
+    p_new.add_argument("--objective", default="Generate a reviewed local social asset pack for this campaign")
+    p_new.add_argument("--audience", default="Describe the target audience and context before final generation")
+    p_new.add_argument("--offer", default="Describe the offer, product, event, or message")
+    p_new.add_argument("--primary-cta", default="Save this post")
+    p_new.add_argument("--secondary-cta", default="Share with someone who needs this")
+    p_new.add_argument("--keywords", default="campaign, social pack, local handoff")
+    p_new.add_argument("--content-category", default="brand_story")
+    p_new.add_argument("--visual-style", default="clean_modern_minimalist")
+    p_new.add_argument("--tone", default="clear, useful, human, not too salesy")
+    p_new.add_argument("--quality-tier", default="premium", choices=["draft", "standard", "premium", "hero"])
+    p_new.add_argument("--force", action="store_true")
+    p_new.set_defaults(func=cmd_new_campaign)
 
     p_generate = sub.add_parser("generate", help="Generate a local pack scaffold.")
     p_generate.add_argument("campaign")

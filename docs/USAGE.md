@@ -43,6 +43,19 @@ List registered templates:
 social-pack list-templates --json
 ```
 
+Create a starter campaign file:
+
+```bash
+social-pack new-campaign \
+  --campaign-id my-campaign-001 \
+  --brand-name "My Brand" \
+  --topic "My campaign topic" \
+  --output /tmp/my-campaign.json
+social-pack validate /tmp/my-campaign.json
+```
+
+`new-campaign` writes a schema-valid local starter with the three v0.1 starter platforms enabled: Instagram carousel, Instagram story, and X thread. It refuses to overwrite existing files unless `--force` is supplied.
+
 ## 3. Generate a local pack
 
 ```bash

@@ -184,6 +184,61 @@ def test_list_templates_returns_registry_entries() -> None:
     assert "editorial-instagram-story-frame" in template_ids
 
 
+def test_new_campaign_writes_schema_valid_starter_file(tmp_path: Path) -> None:
+    campaign_path = tmp_path / "campaign.json"
+    result = run_cli(
+        "new-campaign",
+        "--campaign-id",
+        "taipei-rooftop-launch-001",
+        "--brand-name",
+        "Skyline Studio",
+        "--topic",
+        "Taipei rooftop spring launch",
+        "--output",
+        str(campaign_path),
+    )
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["campaign_id"] == "taipei-rooftop-launch-001"
+    assert payload["path"] == str(campaign_path)
+
+    campaign = json.loads(campaign_path.read_text(encoding="utf-8"))
+    assert campaign["schema_version"] == "0.1.0"
+    assert campaign["workspace"]["brand_name"] == "Skyline Studio"
+    assert campaign["brief"]["topic"] == "Taipei rooftop spring launch"
+    assert campaign["platforms"] == [
+        {"adapter": "instagram_carousel", "delivery_mode": "asset_pack", "enabled": True},
+        {"adapter": "instagram_story", "delivery_mode": "asset_pack", "enabled": True},
+        {"adapter": "x_thread", "delivery_mode": "asset_pack", "enabled": True},
+    ]
+    assert "api" + "_key" not in campaign_path.read_text(encoding="utf-8").lower()
+
+    validate = run_cli("validate", str(campaign_path))
+    assert validate.returncode == 0, validate.stderr
+
+
+def test_new_campaign_refuses_to_overwrite_without_force(tmp_path: Path) -> None:
+    campaign_path = tmp_path / "campaign.json"
+    campaign_path.write_text("{}", encoding="utf-8")
+    result = run_cli(
+        "new-campaign",
+        "--campaign-id",
+        "existing-campaign-001",
+        "--brand-name",
+        "Existing Brand",
+        "--topic",
+        "Existing topic",
+        "--output",
+        str(campaign_path),
+    )
+    assert result.returncode == 2
+    payload = json.loads(result.stderr)
+    assert payload["ok"] is False
+    assert "--force" in payload["error"]
+    assert campaign_path.read_text(encoding="utf-8") == "{}"
+
+
 def test_generate_dry_run_creates_manifest_and_pack_structure(tmp_path: Path) -> None:
     output_root = tmp_path / "outputs"
     result = run_cli("generate", str(EXAMPLE), "--output-root", str(output_root), "--dry-run")

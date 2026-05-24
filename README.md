@@ -55,6 +55,11 @@ Then run:
 social-pack validate examples/campaign.example.json
 social-pack validate-adapters contracts/platform-adapters.json
 social-pack list-templates --json
+social-pack new-campaign \
+  --campaign-id my-campaign-001 \
+  --brand-name "My Brand" \
+  --topic "My campaign topic" \
+  --output /tmp/my-campaign.json
 social-pack generate examples/campaign.example.json \
   --output-root outputs \
   --dry-run \
