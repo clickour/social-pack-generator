@@ -40,8 +40,10 @@ The system turns a structured campaign brief into platform-ready social packs: i
 Install locally from the repository root:
 
 ```bash
-python3 -m pip install -e '.[dev]'
+python3 -m pip install -e .
 ```
+
+For development and tests, install optional validation/test tools with `python3 -m pip install -e '.[dev,validate]'`.
 
 Then run:
 

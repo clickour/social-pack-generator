@@ -32,6 +32,7 @@ Status: completed for installable local pack scaffolding.
 - Write manifest and SHA256 files.
 - Add `validate`, `list-templates`, and `generate` commands.
 - Add `pyproject.toml` packaging and `social-pack` console script.
+- Verify installed `social-pack` can run the full local MVP pipeline through ZIP export.
 - Guard publishing-like delivery modes behind `--allow-publish` acknowledgement.
 
 ## Step 4 — Render Pipeline

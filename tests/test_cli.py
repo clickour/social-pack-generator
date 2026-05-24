@@ -40,6 +40,7 @@ def test_pyproject_defines_social_pack_console_script() -> None:
     project = pyproject["project"]
     assert project["name"] == "social-pack-generator"
     assert project["requires-python"] == ">=3.12"
+    assert "Pillow>=10" in project["dependencies"]
     assert pyproject["project"]["scripts"]["social-pack"] == "social_pack.cli:main"
     assert pyproject["tool"]["setuptools"]["packages"] == ["social_pack"]
 
@@ -74,6 +75,53 @@ def test_installed_console_script_can_validate_example_campaign(tmp_path: Path) 
     payload = json.loads(result.stdout)
     assert payload["ok"] is True
     assert payload["campaign_id"] == "local-cafe-spring-launch-001"
+
+
+def test_installed_console_script_runs_full_local_pipeline(tmp_path: Path) -> None:
+    venv_dir = tmp_path / "venv-full"
+    subprocess.run([sys.executable, "-m", "venv", str(venv_dir)], cwd=ROOT, check=True)
+    python = venv_dir / "bin" / "python"
+    env = dict(os.environ)
+    env["PIP_DISABLE_PIP_VERSION_CHECK"] = "1"
+    install = subprocess.run(
+        [str(python), "-m", "pip", "install", "-e", str(ROOT)],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+        env=env,
+    )
+    assert install.returncode == 0, install.stderr
+
+    social_pack = venv_dir / "bin" / "social-pack"
+    output_root = tmp_path / "outputs"
+    commands = [
+        [str(social_pack), "validate", str(EXAMPLE)],
+        [str(social_pack), "generate", str(EXAMPLE), "--output-root", str(output_root), "--dry-run", "--render-html"],
+        [str(social_pack), "render-png", str(output_root / "local-cafe-spring-launch-001"), "--renderer", "pillow-placeholder"],
+        [str(social_pack), "gen-contact-sheet", str(output_root / "local-cafe-spring-launch-001")],
+        [str(social_pack), "export-zip", str(output_root / "local-cafe-spring-launch-001")],
+    ]
+    for command in commands:
+        result = subprocess.run(command, cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+        assert result.returncode == 0, result.stderr
+
+    pack_dir = output_root / "local-cafe-spring-launch-001"
+    zip_path = output_root / "local-cafe-spring-launch-001.zip"
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert (pack_dir / "QA" / "contact-sheet.html").exists()
+    assert (pack_dir / "renders" / "x_thread.png").exists()
+    assert zip_path.exists()
+    assert hashlib.sha256(zip_path.read_bytes()).hexdigest() == manifest["final_artifact"]["sha256"]
+    assert manifest["contact_sheet"]["dimension_qa"] == "pass"
+    assert manifest["non_actions"] == [
+        "no paid image/video generation",
+        "no social platform publishing",
+        "no platform credential storage",
+        "no production service changes",
+        "no archive copy",
+    ]
 
 
 def test_list_templates_returns_registry_entries() -> None:

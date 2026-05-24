@@ -23,12 +23,11 @@ classifiers = [
   "Topic :: Multimedia :: Graphics",
   "Topic :: Office/Business"
 ]
-dependencies = []
+dependencies = ["Pillow>=10"]
 
 [project.optional-dependencies]
-render = ["Pillow>=10"]
 validate = ["jsonschema>=4"]
-dev = ["pytest>=8", "jsonschema>=4", "Pillow>=10"]
+dev = ["pytest>=8", "jsonschema>=4"]
 
 [project.scripts]
 social-pack = "social_pack.cli:main"
