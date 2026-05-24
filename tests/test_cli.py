@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -89,3 +90,48 @@ def test_generate_rejects_publish_modes_without_allow_publish(tmp_path: Path) ->
     payload = json.loads(result.stderr)
     assert payload["ok"] is False
     assert "--allow-publish" in payload["error"]
+
+
+def test_render_png_creates_dimensioned_pngs_and_updates_manifest(tmp_path: Path) -> None:
+    output_root = tmp_path / "outputs"
+    generate = run_cli(
+        "generate",
+        str(EXAMPLE),
+        "--output-root",
+        str(output_root),
+        "--render-html",
+    )
+    assert generate.returncode == 0, generate.stderr
+    pack_dir = Path(json.loads(generate.stdout)["output_dir"])
+
+    render = run_cli("render-png", str(pack_dir), "--renderer", "pillow-placeholder")
+    assert render.returncode == 0, render.stderr
+    payload = json.loads(render.stdout)
+    assert payload["ok"] is True
+    assert payload["renderer"] == "pillow-placeholder"
+
+    expected = {
+        "x_thread.png": (1600, 900),
+        "instagram_carousel.png": (1080, 1350),
+        "instagram_story.png": (1080, 1920),
+    }
+    for filename, dimensions in expected.items():
+        path = pack_dir / "renders" / filename
+        assert path.exists(), f"missing {path}"
+        with path.open("rb") as f:
+            assert f.read(8) == b"\x89PNG\r\n\x1a\n"
+            length = struct.unpack(">I", f.read(4))[0]
+            assert f.read(4) == b"IHDR"
+            width, height = struct.unpack(">II", f.read(8))
+        assert length == 13
+        assert (width, height) == dimensions
+
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["render_png"] is True
+    assert manifest["png_renderer"] == "pillow-placeholder"
+    rendered_pngs = {item["path"] for item in manifest["rendered_pngs"]}
+    assert "renders/x_thread.png" in rendered_pngs
+    assert "renders/instagram_carousel.png" in rendered_pngs
+    assert "renders/instagram_story.png" in rendered_pngs
+    sha_text = (pack_dir / "sha256.txt").read_text(encoding="utf-8")
+    assert "renders/x_thread.png" in sha_text

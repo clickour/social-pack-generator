@@ -12,7 +12,7 @@ Build an open, industry-agnostic generator that converts a campaign brief into h
 - Image and video requests include premium quality controls: resolution class, art direction, composition, lighting, typography, safe areas, negative constraints, and QA gates.
 - Platform support is represented as adapter contracts, not hard-coded publishing actions.
 - Template registry defines reusable platform templates with canvas, safe area, slots, sources, and QA gates.
-- Local CLI validates campaign files, lists templates, generates deterministic output folders, writes manifest/checksums, and can render HTML previews.
+- Local CLI validates campaign files, lists templates, generates deterministic output folders, writes manifest/checksums, can render HTML previews, and can render dimensioned placeholder PNGs for pipeline validation.
 - Publishing-like delivery modes are blocked unless explicitly acknowledged; even then, no real platform API calls are made by the local CLI.
 - Example campaign validates as JSON.
 
@@ -28,6 +28,7 @@ python3 -m pytest tests/ -q
 python3 social_pack/cli.py validate examples/campaign.example.json
 python3 social_pack/cli.py list-templates --json
 python3 social_pack/cli.py generate examples/campaign.example.json --output-root outputs --dry-run --render-html --force
+python3 social_pack/cli.py render-png outputs/local-cafe-spring-launch-001 --renderer pillow-placeholder
 git diff --staged --stat
 git status --short --branch
 ```

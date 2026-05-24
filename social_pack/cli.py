@@ -23,6 +23,11 @@ ADAPTER_TEMPLATE = {
     "instagram_carousel": "editorial-instagram-carousel-card",
     "instagram_story": "editorial-instagram-story-frame",
 }
+TEMPLATE_CANVAS = {
+    "x_thread": (1600, 900),
+    "instagram_carousel": (1080, 1350),
+    "instagram_story": (1080, 1920),
+}
 
 
 class CliError(Exception):
@@ -179,6 +184,51 @@ def write_manifest_and_hashes(pack_dir: Path, manifest: dict[str, Any]) -> None:
     write_text(pack_dir / "sha256.txt", "\n".join(lines) + "\n")
 
 
+def load_manifest(pack_dir: Path) -> dict[str, Any]:
+    manifest_path = pack_dir / "manifest.json"
+    if not manifest_path.exists():
+        raise CliError(f"missing manifest.json in pack directory: {pack_dir}")
+    return load_json(manifest_path)
+
+
+def render_placeholder_png(path: Path, adapter: str, width: int, height: int, label: str) -> None:
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except Exception as exc:
+        raise CliError("Pillow is required for --renderer pillow-placeholder") from exc
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    image = Image.new("RGB", (width, height), "#fff7e8")
+    draw = ImageDraw.Draw(image)
+    for y in range(height):
+        ratio = y / max(height - 1, 1)
+        r = int(255 * (1 - ratio) + 47 * ratio)
+        g = int(247 * (1 - ratio) + 93 * ratio)
+        b = int(232 * (1 - ratio) + 80 * ratio)
+        draw.line([(0, y), (width, y)], fill=(r, g, b))
+    margin = max(36, width // 20)
+    draw.rounded_rectangle(
+        [margin, margin, width - margin, height - margin],
+        radius=max(24, width // 38),
+        outline="#1e2d2f",
+        width=max(4, width // 220),
+    )
+    try:
+        title_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", max(34, width // 24))
+        body_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", max(22, width // 44))
+    except Exception:
+        title_font = ImageFont.load_default()
+        body_font = ImageFont.load_default()
+    draw.text((margin * 1.4, margin * 1.55), label, fill="#1e2d2f", font=title_font)
+    draw.text(
+        (margin * 1.4, margin * 1.55 + max(54, width // 16)),
+        f"{adapter} · {width}×{height} · placeholder renderer",
+        fill="#2f5d50",
+        font=body_font,
+    )
+    image.save(path, format="PNG", optimize=True)
+
+
 def cmd_validate(args: argparse.Namespace) -> int:
     path = Path(args.campaign)
     campaign = validate_campaign(path)
@@ -260,6 +310,38 @@ def cmd_generate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_render_png(args: argparse.Namespace) -> int:
+    pack_dir = Path(args.pack_dir)
+    manifest = load_manifest(pack_dir)
+    if args.renderer != "pillow-placeholder":
+        raise CliError("only --renderer pillow-placeholder is currently available in this environment")
+    selected_platforms = manifest.get("selected_platforms", [])
+    if not selected_platforms:
+        raise CliError("manifest has no selected_platforms to render")
+    rendered_pngs: list[dict[str, Any]] = []
+    for adapter in selected_platforms:
+        if adapter not in TEMPLATE_CANVAS:
+            continue
+        width, height = TEMPLATE_CANVAS[adapter]
+        out = pack_dir / "renders" / f"{adapter}.png"
+        render_placeholder_png(out, adapter, width, height, manifest.get("client_brand", "Client brand"))
+        rendered_pngs.append({
+            "path": out.relative_to(pack_dir).as_posix(),
+            "width": width,
+            "height": height,
+            "renderer": args.renderer,
+            "size": out.stat().st_size,
+            "sha256": sha256_file(out),
+        })
+    manifest["render_png"] = True
+    manifest["png_renderer"] = args.renderer
+    manifest["rendered_pngs"] = rendered_pngs
+    manifest["artifacts"] = collect_artifacts(pack_dir)
+    write_manifest_and_hashes(pack_dir, manifest)
+    emit({"ok": True, "pack_dir": str(pack_dir), "renderer": args.renderer, "rendered_pngs": rendered_pngs})
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="social-pack", description="Generate local social media asset packs from campaign briefs.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -280,6 +362,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_generate.add_argument("--allow-publish", action="store_true", help="Acknowledge publishing-like delivery modes; no actual platform calls are made.")
     p_generate.add_argument("--force", action="store_true")
     p_generate.set_defaults(func=cmd_generate)
+
+    p_render_png = sub.add_parser("render-png", help="Render local PNG files from generated pack previews.")
+    p_render_png.add_argument("pack_dir")
+    p_render_png.add_argument("--renderer", default="pillow-placeholder", choices=["pillow-placeholder"])
+    p_render_png.set_defaults(func=cmd_render_png)
     return parser
 
 
@@ -298,3 +385,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

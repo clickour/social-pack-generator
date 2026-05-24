@@ -35,11 +35,12 @@ Status: completed for local pack scaffolding.
 
 ## Step 4 — Render Pipeline
 
-Status: partially completed for deterministic HTML previews.
+Status: partially completed for deterministic HTML previews and dimensioned PNG placeholder renders.
 
 - HTML/CSS source of truth.
 - Local `--render-html` preview generation.
-- Playwright screenshots for images.
+- Local `render-png --renderer pillow-placeholder` output for dimension/hash pipeline validation.
+- Playwright screenshots for browser-accurate images.
 - FFmpeg for short videos.
 - Optional generator adapters for image/video models.
 
