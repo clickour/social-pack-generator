@@ -11,6 +11,7 @@ Deliverables:
 - Define prompt taxonomy with 5+ content categories and 5+ visual styles.
 - Define highest-quality media standards for image/video generation.
 - Define platform adapter contract in a reasonable, future-proof scope.
+- Add reserved v0.2 adapter metadata for Instagram, X, LinkedIn, and TikTok as contract-only stubs with no endpoints, credentials, outbound calls, or publish implementation.
 
 ## Step 2 — Template Extraction
 

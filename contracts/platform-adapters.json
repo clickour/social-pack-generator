@@ -1,0 +1,167 @@
+{
+  "schema_version": "0.2.0",
+  "contract_kind": "platform_adapter_registry",
+  "scope": "metadata_contract_only",
+  "default_publish_enabled": false,
+  "credential_storage": "external_only",
+  "description": "Reserved platform adapter contracts for future publishing integrations. This file defines stable metadata and method boundaries only; it does not implement platform calls.",
+  "non_actions": [
+    "no social platform publishing",
+    "no platform credential storage",
+    "no outbound platform API calls",
+    "no production service changes"
+  ],
+  "shared_interface": {
+    "validate_pack": {
+      "description": "Validate that local pack artifacts satisfy adapter preconditions.",
+      "input": "pack_manifest",
+      "output": "validation_report",
+      "side_effects": []
+    },
+    "prepare_payload": {
+      "description": "Map local pack artifacts to a future adapter payload without network calls.",
+      "input": "pack_manifest",
+      "output": "draft_payload",
+      "side_effects": []
+    },
+    "dry_run": {
+      "description": "Return a plan describing what a future publish would require.",
+      "input": "draft_payload",
+      "output": "dry_run_plan",
+      "side_effects": []
+    },
+    "publish": {
+      "description": "Reserved future method; not implemented in the local MVP.",
+      "status": "reserved_requires_future_approval",
+      "input": "approved_payload_and_external_runtime_credentials",
+      "output": "platform_publish_result",
+      "side_effects": ["platform_publish"]
+    }
+  },
+  "adapters": [
+    {
+      "id": "instagram",
+      "display_name": "Instagram",
+      "status": "reserved",
+      "implementation": "not_implemented",
+      "publish_enabled": false,
+      "requires_explicit_approval": true,
+      "credential_policy": "do_not_store_in_repo_or_campaign",
+      "supported_campaign_adapters": ["instagram_carousel", "instagram_story", "instagram_reels"],
+      "reserved_outputs": ["carousel_media", "story_media", "reels_media", "caption_text", "upload_order"],
+      "endpoints": [],
+      "credential_fields": [],
+      "interface": {
+        "validate_pack": {
+          "description": "Validate local Instagram-sized images/video and caption artifacts.",
+          "side_effects": []
+        },
+        "prepare_payload": {
+          "description": "Prepare an Instagram draft payload from local artifacts only.",
+          "side_effects": []
+        },
+        "dry_run": {
+          "description": "Report required approvals and external runtime setup without contacting Instagram.",
+          "side_effects": []
+        },
+        "publish": {
+          "status": "reserved_requires_future_approval",
+          "side_effects": ["platform_publish"]
+        }
+      }
+    },
+    {
+      "id": "x",
+      "display_name": "X",
+      "status": "reserved",
+      "implementation": "not_implemented",
+      "publish_enabled": false,
+      "requires_explicit_approval": true,
+      "credential_policy": "do_not_store_in_repo_or_campaign",
+      "supported_campaign_adapters": ["x_thread"],
+      "reserved_outputs": ["thread_text", "thread_media", "posting_order"],
+      "endpoints": [],
+      "credential_fields": [],
+      "interface": {
+        "validate_pack": {
+          "description": "Validate local X thread media and copy artifacts.",
+          "side_effects": []
+        },
+        "prepare_payload": {
+          "description": "Prepare an X thread draft payload from local artifacts only.",
+          "side_effects": []
+        },
+        "dry_run": {
+          "description": "Report required approvals and external runtime setup without contacting X.",
+          "side_effects": []
+        },
+        "publish": {
+          "status": "reserved_requires_future_approval",
+          "side_effects": ["platform_publish"]
+        }
+      }
+    },
+    {
+      "id": "linkedin",
+      "display_name": "LinkedIn",
+      "status": "reserved",
+      "implementation": "not_implemented",
+      "publish_enabled": false,
+      "requires_explicit_approval": true,
+      "credential_policy": "do_not_store_in_repo_or_campaign",
+      "supported_campaign_adapters": ["linkedin_document_carousel", "linkedin_post"],
+      "reserved_outputs": ["document_carousel", "post_text", "media_assets"],
+      "endpoints": [],
+      "credential_fields": [],
+      "interface": {
+        "validate_pack": {
+          "description": "Validate local LinkedIn document carousel or post artifacts.",
+          "side_effects": []
+        },
+        "prepare_payload": {
+          "description": "Prepare a LinkedIn draft payload from local artifacts only.",
+          "side_effects": []
+        },
+        "dry_run": {
+          "description": "Report required approvals and external runtime setup without contacting LinkedIn.",
+          "side_effects": []
+        },
+        "publish": {
+          "status": "reserved_requires_future_approval",
+          "side_effects": ["platform_publish"]
+        }
+      }
+    },
+    {
+      "id": "tiktok",
+      "display_name": "TikTok",
+      "status": "reserved",
+      "implementation": "not_implemented",
+      "publish_enabled": false,
+      "requires_explicit_approval": true,
+      "credential_policy": "do_not_store_in_repo_or_campaign",
+      "supported_campaign_adapters": ["tiktok_video"],
+      "reserved_outputs": ["vertical_video", "cover_frame", "caption_text", "music_cue_sheet"],
+      "endpoints": [],
+      "credential_fields": [],
+      "interface": {
+        "validate_pack": {
+          "description": "Validate local vertical video, cover, and caption artifacts.",
+          "side_effects": []
+        },
+        "prepare_payload": {
+          "description": "Prepare a TikTok draft payload from local artifacts only.",
+          "side_effects": []
+        },
+        "dry_run": {
+          "description": "Report required approvals and external runtime setup without contacting TikTok.",
+          "side_effects": []
+        },
+        "publish": {
+          "status": "reserved_requires_future_approval",
+          "side_effects": ["platform_publish"]
+        }
+      }
+    }
+  ]
+}

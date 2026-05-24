@@ -22,8 +22,9 @@ The system turns a structured campaign brief into platform-ready social packs: i
 1. **Open vertical architecture** — industry/category presets are data, not hard-coded product logic.
 2. **Platform adapters** — Instagram, X, TikTok, YouTube Shorts, Facebook, LinkedIn, Pinterest, LINE, Discord, Telegram, and future channels can be added via adapters.
 3. **Template engine first** — HTML/CSS remains the source of truth for deterministic layouts; image/video models are used as asset sources, not unreviewed final truth.
-4. **Highest quality media standard** — prompt presets must include explicit art direction, composition, lighting, typography, rendering, upscaling, safe-area, and QA requirements.
-5. **Human-in-the-loop delivery** — v0.1 generates and verifies asset packs; publishing integrations remain optional and gated.
+4. **Adapter contracts before implementation** — reserved platform adapters are metadata-only until future approval gates add credentials and network calls.
+5. **Highest quality media standard** — prompt presets must include explicit art direction, composition, lighting, typography, rendering, upscaling, safe-area, and QA requirements.
+6. **Human-in-the-loop delivery** — v0.1 generates and verifies asset packs; publishing integrations remain optional and gated.
 
 ## v0.1 Scope
 
