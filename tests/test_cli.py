@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import struct
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -138,15 +140,18 @@ def test_render_png_creates_dimensioned_pngs_and_updates_manifest(tmp_path: Path
     assert "renders/x_thread.png" in sha_text
 
 
-def test_gen_contact_sheet_validates_render_dimensions_and_updates_manifest(tmp_path: Path) -> None:
+def generate_pack_with_contact_sheet(tmp_path: Path) -> Path:
     pack_dir = generate_pack_with_pngs(tmp_path)
-
     result = run_cli("gen-contact-sheet", str(pack_dir))
     assert result.returncode == 0, result.stderr
-    payload = json.loads(result.stdout)
-    assert payload["ok"] is True
-    assert payload["dimension_qa"] == "pass"
-    assert payload["contact_sheet"] == "QA/contact-sheet.html"
+    return pack_dir
+
+
+def test_gen_contact_sheet_validates_render_dimensions_and_updates_manifest(tmp_path: Path) -> None:
+    pack_dir = generate_pack_with_contact_sheet(tmp_path)
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["contact_sheet"]["path"] == "QA/contact-sheet.html"
+    assert manifest["contact_sheet"]["dimension_qa"] == "pass"
 
     sheet_path = pack_dir / "QA" / "contact-sheet.html"
     assert sheet_path.exists()
@@ -158,12 +163,42 @@ def test_gen_contact_sheet_validates_render_dimensions_and_updates_manifest(tmp_
     assert "instagram_story" in html and "1080×1920" in html
     assert "sha256" in html
 
-    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["contact_sheet"]["path"] == "QA/contact-sheet.html"
-    assert manifest["contact_sheet"]["dimension_qa"] == "pass"
     checked = {item["path"]: item for item in manifest["contact_sheet"]["checked_pngs"]}
     assert checked["renders/x_thread.png"]["actual"] == {"width": 1600, "height": 900}
     assert checked["renders/x_thread.png"]["expected"] == {"width": 1600, "height": 900}
     assert checked["renders/x_thread.png"]["status"] == "pass"
     sha_text = (pack_dir / "sha256.txt").read_text(encoding="utf-8")
+    assert "QA/contact-sheet.html" in sha_text
+
+
+def test_export_zip_creates_handoff_archive_and_final_hash(tmp_path: Path) -> None:
+    pack_dir = generate_pack_with_contact_sheet(tmp_path)
+
+    result = run_cli("export-zip", str(pack_dir))
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["zip_path"].endswith("local-cafe-spring-launch-001.zip")
+    assert len(payload["final_artifact_hash"]) == 64
+
+    zip_path = Path(payload["zip_path"])
+    assert zip_path.exists()
+    assert hashlib.sha256(zip_path.read_bytes()).hexdigest() == payload["final_artifact_hash"]
+    assert zip_path.parent == pack_dir.parent
+    with zipfile.ZipFile(zip_path) as zf:
+        names = set(zf.namelist())
+        assert "local-cafe-spring-launch-001/manifest.json" in names
+        assert "local-cafe-spring-launch-001/sha256.txt" in names
+        assert "local-cafe-spring-launch-001/QA/contact-sheet.html" in names
+        assert "local-cafe-spring-launch-001/renders/x_thread.png" in names
+        archived_manifest = json.loads(zf.read("local-cafe-spring-launch-001/manifest.json"))
+
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["final_artifact"]["path"] == "../local-cafe-spring-launch-001.zip"
+    assert manifest["final_artifact"]["sha256"] == payload["final_artifact_hash"]
+    assert archived_manifest["final_artifact"]["sha256"] == "pending"
+    assert archived_manifest["final_artifact"]["note"] == "Final ZIP hash is written to the pack manifest after archive creation."
+    assert "no archive copy" in manifest["non_actions"]
+    sha_text = (pack_dir / "sha256.txt").read_text(encoding="utf-8")
+    assert "manifest.json" in sha_text
     assert "QA/contact-sheet.html" in sha_text

@@ -7,6 +7,7 @@ import json
 import shutil
 import struct
 import sys
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -449,6 +450,45 @@ def cmd_gen_contact_sheet(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_export_zip(args: argparse.Namespace) -> int:
+    pack_dir = Path(args.pack_dir)
+    manifest = load_manifest(pack_dir)
+    if not manifest.get("contact_sheet"):
+        raise CliError("manifest has no contact_sheet; run gen-contact-sheet first")
+
+    zip_path = Path(args.output) if args.output else pack_dir.with_suffix(".zip")
+    zip_path.parent.mkdir(parents=True, exist_ok=True)
+    if zip_path.exists() and not args.force:
+        raise CliError(f"zip already exists; use --force to replace: {zip_path}")
+    if zip_path.exists():
+        zip_path.unlink()
+
+    manifest["final_artifact"] = {
+        "path": f"../{zip_path.name}" if zip_path.parent == pack_dir.parent else str(zip_path),
+        "type": "zip",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "size": 0,
+        "sha256": "pending",
+        "note": "Final ZIP hash is written to the pack manifest after archive creation.",
+    }
+    manifest["artifacts"] = collect_artifacts(pack_dir)
+    write_manifest_and_hashes(pack_dir, manifest)
+
+    base = pack_dir.name
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for path in sorted(p for p in pack_dir.rglob("*") if p.is_file()):
+            zf.write(path, f"{base}/{path.relative_to(pack_dir).as_posix()}")
+
+    final_hash = sha256_file(zip_path)
+    manifest["final_artifact"]["size"] = zip_path.stat().st_size
+    manifest["final_artifact"]["sha256"] = final_hash
+    manifest["artifacts"] = collect_artifacts(pack_dir)
+    write_manifest_and_hashes(pack_dir, manifest)
+
+    emit({"ok": True, "pack_dir": str(pack_dir), "zip_path": str(zip_path), "final_artifact_hash": final_hash})
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="social-pack", description="Generate local social media asset packs from campaign briefs.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -478,6 +518,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_contact_sheet = sub.add_parser("gen-contact-sheet", help="Generate an HTML contact sheet and dimension QA from rendered PNGs.")
     p_contact_sheet.add_argument("pack_dir")
     p_contact_sheet.set_defaults(func=cmd_gen_contact_sheet)
+
+    p_export_zip = sub.add_parser("export-zip", help="Create a handoff ZIP archive for a generated pack.")
+    p_export_zip.add_argument("pack_dir")
+    p_export_zip.add_argument("--output", help="Optional ZIP path. Defaults to <pack-dir>.zip next to the pack directory.")
+    p_export_zip.add_argument("--force", action="store_true")
+    p_export_zip.set_defaults(func=cmd_export_zip)
     return parser
 
 

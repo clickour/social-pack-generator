@@ -46,16 +46,17 @@ Status: partially completed for deterministic HTML previews and dimensioned PNG 
 
 ## Step 5 — QA and Delivery
 
-Status: partially completed for local QA artifacts; contact sheet and PNG dimension QA are implemented.
+Status: partially completed for local QA and handoff artifacts; contact sheet, PNG dimension QA, and local ZIP export are implemented.
 
 - QA checklist artifact.
 - Manifest and SHA256 artifact.
 - Dimension checks for rendered PNGs.
 - HTML contact sheet with safe-area overlay and SHA256 snippets.
+- Local handoff ZIP archive with final SHA256 recorded in manifest.
 - Video codec and duration checks.
 - Vision QA notes.
 - Discord/Telegram file delivery.
-- Archive copy.
+- Remote archive copy.
 
 ## Later — Optional Publishing Adapters
 

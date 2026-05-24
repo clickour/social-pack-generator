@@ -49,12 +49,15 @@ python3 social_pack/cli.py generate examples/campaign.example.json \
 python3 social_pack/cli.py render-png outputs/local-cafe-spring-launch-001 \
   --renderer pillow-placeholder
 python3 social_pack/cli.py gen-contact-sheet outputs/local-cafe-spring-launch-001
+python3 social_pack/cli.py export-zip outputs/local-cafe-spring-launch-001
 ```
 
-Generated local packs include:
+Generated local packs and handoff archives include:
 
 ```text
-outputs/<campaign-id>/
+outputs/
+├── <campaign-id>.zip
+└── <campaign-id>/
 ├── QA/qa-checklist.md
 ├── QA/contact-sheet.html
 ├── copy/brief-summary.md
@@ -65,7 +68,7 @@ outputs/<campaign-id>/
 └── sha256.txt
 ```
 
-Current CLI intentionally creates a local scaffold, HTML previews, dimensioned placeholder PNGs, and an HTML contact sheet with dimension QA and a safe-area overlay. True browser-accurate Playwright PNG rendering, MP4 composition, archive export, and platform publishing remain later gated steps.
+Current CLI intentionally creates a local scaffold, HTML previews, dimensioned placeholder PNGs, an HTML contact sheet with dimension QA and a safe-area overlay, and a local ZIP handoff archive with a final SHA256 hash. True browser-accurate Playwright PNG rendering, MP4 composition, remote archive copy, and platform publishing remain later gated steps.
 
 ## v0.1 Non-goals
 
