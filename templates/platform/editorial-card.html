@@ -18,7 +18,9 @@
       "body": "Strawberry mille-feuille, window light, and a limited seasonal set made for slow afternoons.",
       "tag": "Reserve this weekend",
       "stamps": ["slow weekend", "window light", "limited set"],
-      "image": "../samples/placeholder-gradient.svg"
+      "image": "../samples/placeholder-gradient.svg",
+      "visual_style": "watercolor_illustration",
+      "language": "zh-TW"
     }
   </script>
   <script>
@@ -37,6 +39,9 @@
       .replaceAll("'", '&#039;');
 
     const image = safeText(item.image || '../samples/placeholder-gradient.svg');
+    const visualStyle = String(item.visual_style || 'hand_painted_travel_editorial');
+    const language = String(item.language || 'en-US');
+    const watercolorClass = visualStyle === 'watercolor_illustration' ? 'watercolor-editorial zh-watercolor exact-Chinese-text-by-template' : '';
     const body = item.body ? `<p class="spg-body">${safeText(item.body)}</p>` : '';
     const brandContext = item.brand_context ? `<span>${safeText(item.brand_context)}</span>` : '';
     const tag = item.tag || item.cta || 'Save this';
@@ -46,8 +51,11 @@
     const stampHtml = stamps.map((stamp) => `<span>${safeText(stamp)}</span>`).join('');
 
     document.getElementById('root').innerHTML = `
-      <section class="spg-card" data-mode="${safeText(mode)}" data-art-direction="travel-editorial no-geometric-template" style="--spg-image:url('${image}')">
+      <section class="spg-card ${safeText(watercolorClass)}" data-mode="${safeText(mode)}" data-language="${safeText(language)}" data-visual-style="${safeText(visualStyle)}" data-art-direction="travel-editorial watercolor-editorial no-geometric-template" style="--spg-image:url('${image}')">
         <div class="spg-bg" aria-hidden="true"></div>
+        <div class="spg-watercolor-wash" aria-hidden="true"></div>
+        <div class="spg-paper-fiber" aria-hidden="true"></div>
+        <div class="spg-ink-bleed" aria-hidden="true"></div>
         <div class="spg-map-grid" aria-hidden="true"></div>
         <div class="spg-grain" aria-hidden="true"></div>
         <div class="spg-route-line" aria-hidden="true"></div>

@@ -1,4 +1,4 @@
-/* hand-painted travel editorial · safe-area frame · no-geometric-template */
+/* hand-painted travel editorial · watercolor-editorial · exact-Chinese-text-by-template · safe-area frame · no-geometric-template */
 :root {
   --spg-ink: #1f302f;
   --spg-forest: #315f52;
@@ -34,6 +34,18 @@ html, body, #root {
   color: var(--spg-ink);
 }
 
+.spg-card.watercolor-editorial {
+  background:
+    radial-gradient(ellipse at 15% 14%, rgba(244, 201, 93, .38), transparent 31%),
+    radial-gradient(ellipse at 78% 22%, rgba(114, 151, 168, .30), transparent 35%),
+    radial-gradient(ellipse at 58% 82%, rgba(214, 107, 74, .25), transparent 38%),
+    linear-gradient(135deg, #fffaf0 0%, #f3e1bf 48%, #dfe9db 100%);
+}
+
+.spg-card.zh-watercolor {
+  font-family: "Noto Serif TC", "Songti TC", "PingFang TC", "Microsoft JhengHei", serif;
+}
+
 .spg-bg {
   position: absolute;
   inset: 0;
@@ -44,6 +56,51 @@ html, body, #root {
   filter: saturate(.92) contrast(.98) brightness(1.01);
   opacity: .54;
   transform: scale(1.022);
+}
+
+.spg-card.watercolor-editorial .spg-bg {
+  filter: saturate(.78) contrast(.94) brightness(1.06) blur(.15px);
+  opacity: .40;
+  mix-blend-mode: multiply;
+}
+
+.spg-watercolor-wash,
+.spg-paper-fiber,
+.spg-ink-bleed {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.spg-watercolor-wash {
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 20% 18%, rgba(244, 201, 93, .34), transparent 34%),
+    radial-gradient(ellipse at 72% 18%, rgba(114, 151, 168, .26), transparent 40%),
+    radial-gradient(ellipse at 84% 76%, rgba(214, 107, 74, .22), transparent 38%),
+    radial-gradient(ellipse at 30% 84%, rgba(108, 135, 111, .24), transparent 42%);
+  filter: blur(13px) saturate(.96);
+  opacity: .92;
+}
+
+.spg-paper-fiber {
+  z-index: 2;
+  background:
+    repeating-linear-gradient(7deg, rgba(31, 48, 47, .035) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(96deg, rgba(255, 247, 232, .34) 0 2px, transparent 2px 19px),
+    radial-gradient(circle at 40% 30%, rgba(255, 255, 255, .24), transparent 24%);
+  mix-blend-mode: multiply;
+  opacity: .52;
+}
+
+.spg-ink-bleed {
+  z-index: 3;
+  background:
+    radial-gradient(circle at 16% 78%, rgba(31, 48, 47, .12), transparent 4%),
+    radial-gradient(circle at 78% 63%, rgba(49, 95, 82, .10), transparent 5%),
+    radial-gradient(circle at 88% 20%, rgba(214, 107, 74, .11), transparent 4%);
+  filter: blur(5px);
+  opacity: .55;
 }
 
 .spg-map-grid {
@@ -153,6 +210,16 @@ html, body, #root {
   letter-spacing: .05em;
   text-transform: uppercase;
 }
+.spg-card.watercolor-editorial .spg-paper-panel::before {
+  content: "watercolor editorial";
+  background: rgba(255, 247, 232, .90);
+  border: 1px solid rgba(49, 95, 82, .20);
+  color: rgba(49, 95, 82, .82);
+}
+.spg-card.zh-watercolor .spg-paper-panel::before {
+  content: "繁中水彩手帳";
+  letter-spacing: .08em;
+}
 
 .spg-kicker {
   color: rgba(214, 107, 74, .96);
@@ -168,6 +235,11 @@ html, body, #root {
   line-height: .95;
   text-wrap: balance;
   color: rgba(31, 48, 47, .94);
+}
+.spg-card.zh-watercolor .spg-headline {
+  font-family: "Noto Serif TC", "Songti TC", "PingFang TC", serif;
+  letter-spacing: -.018em;
+  line-height: 1.08;
 }
 .spg-body {
   margin: 0;

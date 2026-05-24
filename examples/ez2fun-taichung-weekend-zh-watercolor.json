@@ -1,0 +1,79 @@
+{
+  "schema_version": "0.1.0",
+  "campaign_id": "ez2fun-taichung-weekend-zh-watercolor-001",
+  "workspace": {
+    "name": "EZ2Fun Review Workspace",
+    "brand_name": "EZ2Fun",
+    "industry": "travel_tourism",
+    "locale": "zh-TW",
+    "timezone": "Asia/Taipei"
+  },
+  "brief": {
+    "topic": "台中週末慢旅",
+    "objective": "用中文水彩旅遊手帳風，幫旅人快速保存一條低繞路、好拍又好吃的台中週末路線。",
+    "audience": "想用兩天一夜輕鬆認識台中的旅人：喜歡夕陽、老城甜點、綠園道散步，也希望交通安排不要太混亂。",
+    "offer": "高美濕地看夕陽、宮原眼科吃甜點、草悟道散步，再把老城小吃排成順路的一日慢旅。",
+    "story_angle": "台中週末慢旅：少繞路，多留一點時間給夕陽與甜點。",
+    "cta": {
+      "primary": "留言「台中」取得路線",
+      "secondary": "私訊你的旅行步調，我們幫你排客製行程"
+    },
+    "keywords": [
+      "高美濕地",
+      "宮原眼科",
+      "草悟道",
+      "老城小吃",
+      "夕陽路線",
+      "少繞路",
+      "台中週末"
+    ]
+  },
+  "platforms": [
+    {
+      "adapter": "instagram_carousel",
+      "delivery_mode": "asset_pack",
+      "enabled": true
+    },
+    {
+      "adapter": "x_thread",
+      "delivery_mode": "asset_pack",
+      "enabled": true
+    },
+    {
+      "adapter": "facebook_post",
+      "delivery_mode": "asset_pack",
+      "enabled": true
+    }
+  ],
+  "prompt_profile": {
+    "content_category": "route_or_itinerary",
+    "visual_style": "watercolor_illustration",
+    "tone": "溫暖、清楚、像旅遊手帳，不過度銷售",
+    "quality_tier": "premium",
+    "language_policy": {
+      "primary_language": "zh-TW",
+      "text_density": "low",
+      "exact_text_required": true
+    }
+  },
+  "media_quality": {
+    "image": {
+      "resolution_class": "platform_native_or_higher",
+      "composition": "繁體中文旅遊手帳版面，水彩暈染背景，手繪路線與紙張層次，所有中文字由模板精準排版",
+      "lighting": "溫暖米色紙張、淡綠、湖水藍與夕陽橘的柔和水彩光感",
+      "rendering": "水彩插畫感、非幾何模板、非抽象圖卡、中文字不可扭曲，保留安全區",
+      "upscale_required": true
+    },
+    "video": {
+      "resolution_class": "platform_native_or_higher",
+      "duration_seconds": {
+        "min": 8,
+        "max": 12
+      },
+      "codec": "h264",
+      "motion": "水彩紙上路線慢慢展開，無抖動，無扭曲中文字",
+      "audio": "optional licensed or generated ambient audio only"
+    }
+  },
+  "assets": []
+}

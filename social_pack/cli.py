@@ -328,6 +328,8 @@ def preview_payload(campaign: dict[str, Any], adapter: str) -> dict[str, Any]:
         "tag": brief["cta"]["primary"],
         "stamps": keywords[:4],
         "image": "../../../templates/samples/placeholder-gradient.svg",
+        "visual_style": profile["visual_style"],
+        "language": profile.get("language_policy", {}).get("primary_language", workspace.get("locale", "en-US")),
     }
 
 

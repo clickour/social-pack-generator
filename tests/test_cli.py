@@ -250,6 +250,44 @@ def test_editorial_template_has_review_ready_travel_art_direction() -> None:
         assert token in combined
 
 
+def test_zh_tw_watercolor_review_campaign_exists_and_uses_chinese_copy() -> None:
+    campaign_path = ROOT / "examples" / "ez2fun-taichung-weekend-zh-watercolor.json"
+    assert campaign_path.exists()
+    result = run_cli("validate", str(campaign_path))
+    assert result.returncode == 0, result.stderr
+    campaign = json.loads(campaign_path.read_text(encoding="utf-8"))
+    assert campaign["campaign_id"] == "ez2fun-taichung-weekend-zh-watercolor-001"
+    assert campaign["workspace"]["locale"] == "zh-TW"
+    assert campaign["prompt_profile"]["visual_style"] == "watercolor_illustration"
+    assert campaign["prompt_profile"]["language_policy"]["primary_language"] == "zh-TW"
+    text = json.dumps(campaign, ensure_ascii=False)
+    required_zh_terms = ["台中週末慢旅", "高美濕地", "宮原眼科", "草悟道", "留言「台中」取得路線"]
+    for term in required_zh_terms:
+        assert term in text
+    assert [item["adapter"] for item in campaign["platforms"]] == [
+        "instagram_carousel",
+        "x_thread",
+        "facebook_post",
+    ]
+
+
+def test_editorial_template_supports_chinese_watercolor_art_direction() -> None:
+    html_text = (ROOT / "templates" / "platform" / "editorial-card.html").read_text(encoding="utf-8")
+    css_text = (ROOT / "templates" / "shared" / "base.css").read_text(encoding="utf-8")
+    combined = html_text + css_text
+    required_tokens = [
+        "watercolor-editorial",
+        "spg-watercolor-wash",
+        "spg-ink-bleed",
+        "spg-paper-fiber",
+        "zh-watercolor",
+        "Noto Serif TC",
+        "exact-Chinese-text-by-template",
+    ]
+    for token in required_tokens:
+        assert token in combined
+
+
 def test_validate_accepts_example_campaign() -> None:
     result = run_cli("validate", str(EXAMPLE))
     assert result.returncode == 0, result.stderr
