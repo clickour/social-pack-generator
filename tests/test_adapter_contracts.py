@@ -5,10 +5,35 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = ROOT / "contracts" / "platform-adapters.json"
+SCHEMA_PATH = ROOT / "contracts" / "platform-adapters.schema.json"
 
 
 def load_contract() -> dict:
     return json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+
+
+def test_platform_adapter_contract_schema_validates_contract() -> None:
+    import jsonschema
+
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    contract = load_contract()
+    jsonschema.Draft202012Validator.check_schema(schema)
+    jsonschema.validate(instance=contract, schema=schema)
+    assert schema["$id"] == "https://github.com/clickour/social-pack-generator/contracts/platform-adapters.schema.json"
+
+
+def test_platform_adapter_contract_schema_rejects_unknown_top_level_fields(tmp_path: Path) -> None:
+    import jsonschema
+
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    contract = load_contract()
+    contract["unexpected"] = True
+    try:
+        jsonschema.validate(instance=contract, schema=schema)
+    except jsonschema.ValidationError as exc:
+        assert "Additional properties" in exc.message
+    else:
+        raise AssertionError("schema should reject unknown top-level fields")
 
 
 def test_platform_adapter_contract_exists_with_reserved_v02_stubs() -> None:

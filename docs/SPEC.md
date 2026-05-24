@@ -12,6 +12,7 @@ Build an open, industry-agnostic generator that converts a campaign brief into h
 - Image and video requests include premium quality controls: resolution class, art direction, composition, lighting, typography, safe areas, negative constraints, and QA gates.
 - Platform support is represented as adapter contracts, not hard-coded publishing actions.
 - `contracts/platform-adapters.json` reserves v0.2 adapter metadata for Instagram, X, LinkedIn, and TikTok without credentials, endpoints, outbound calls, or publish implementation.
+- `contracts/platform-adapters.schema.json` plus `social-pack validate-adapters` provide schema and semantic safety gates for reserved adapters.
 - Template registry defines reusable platform templates with canvas, safe area, slots, sources, and QA gates.
 - `pyproject.toml` package metadata exposes the installable `social-pack` console script with Pillow as a runtime dependency for the default placeholder PNG renderer.
 - Local CLI validates campaign files, lists templates, generates deterministic output folders, writes manifest/checksums, can render HTML previews, can render dimensioned placeholder PNGs for pipeline validation, can generate a contact sheet with PNG dimension QA, can export a local ZIP handoff archive with final SHA256, and can inspect a pack for handoff readiness.
@@ -58,6 +59,7 @@ social-pack deliver outputs/<campaign-id> --target discord --requires-approval
 
 ```text
 campaign.schema.json           JSON schema for campaign briefs
+contracts/platform-adapters.schema.json JSON schema for reserved adapter contracts
 contracts/platform-adapters.json Reserved v0.2 platform adapter metadata contracts
 pyproject.toml                 Python package metadata and `social-pack` console script
 social_pack/cli.py             Local CLI for validate/validate-adapters/list-templates/generate/render-png/gen-contact-sheet/export-zip/inspect
@@ -67,6 +69,7 @@ examples/                      Example campaign briefs and template payloads
 tests/                         Pytest coverage for CLI behavior and safety gates
 docs/SPEC.md                   Product and architecture spec
 docs/ROADMAP.md                Implementation roadmap
+docs/USAGE.md                  Local MVP operating instructions
 docs/PLATFORM_ADAPTERS.md      Adapter contract boundaries and future implementation gates
 docs/TEMPLATE_ARCHITECTURE.md  Template extraction architecture
 README.md                      Overview and usage direction

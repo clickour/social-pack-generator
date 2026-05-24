@@ -1,0 +1,157 @@
+# Social Pack Generator Usage
+
+This guide covers the current local-operable MVP. Everything runs locally: no paid generation, no platform publishing, no credential storage, and no production service changes.
+
+## 1. Install
+
+From the repository root:
+
+```bash
+python3 -m pip install -e .
+```
+
+For development/test validation tools:
+
+```bash
+python3 -m pip install -e '.[dev,validate]'
+```
+
+## 2. Validate inputs and contracts
+
+Validate the example campaign:
+
+```bash
+social-pack validate examples/campaign.example.json
+```
+
+Validate reserved platform adapter contracts:
+
+```bash
+social-pack validate-adapters contracts/platform-adapters.json
+```
+
+List registered templates:
+
+```bash
+social-pack list-templates --json
+```
+
+## 3. Generate a local pack
+
+```bash
+social-pack generate examples/campaign.example.json \
+  --output-root outputs \
+  --dry-run \
+  --render-html
+```
+
+This creates:
+
+```text
+outputs/local-cafe-spring-launch-001/
+├── QA/qa-checklist.md
+├── copy/brief-summary.md
+├── previews/*.html
+├── campaign.normalized.json
+├── manifest.json
+└── sha256.txt
+```
+
+Use `--force` only when you intentionally want to replace an existing output folder.
+
+## 4. Render local placeholder PNGs
+
+```bash
+social-pack render-png outputs/local-cafe-spring-launch-001 \
+  --renderer pillow-placeholder
+```
+
+The default renderer is deterministic and local. It verifies dimensions and hashes without calling image providers.
+
+## 5. Generate contact sheet QA
+
+```bash
+social-pack gen-contact-sheet outputs/local-cafe-spring-launch-001
+```
+
+This writes:
+
+```text
+outputs/local-cafe-spring-launch-001/QA/contact-sheet.html
+```
+
+The contact sheet includes safe-area overlay and dimension QA.
+
+## 6. Export a handoff ZIP
+
+```bash
+social-pack export-zip outputs/local-cafe-spring-launch-001
+```
+
+This creates:
+
+```text
+outputs/local-cafe-spring-launch-001.zip
+```
+
+The final ZIP SHA256 is written back into the pack manifest.
+
+## 7. Inspect handoff readiness
+
+```bash
+social-pack inspect outputs/local-cafe-spring-launch-001
+```
+
+A handoff-ready pack returns `handoff_ready: true` and verifies:
+
+- manifest exists
+- HTML previews exist
+- PNG renders exist
+- contact sheet dimension QA passes
+- ZIP hash matches manifest
+- non-actions are preserved
+- no publish side-effect keys are present
+- no credential-like artifacts are present
+
+## 8. One-shot smoke command
+
+```bash
+rm -rf outputs/local-cafe-spring-launch-001 outputs/local-cafe-spring-launch-001.zip
+social-pack validate examples/campaign.example.json
+social-pack validate-adapters contracts/platform-adapters.json
+social-pack generate examples/campaign.example.json --output-root outputs --dry-run --render-html
+social-pack render-png outputs/local-cafe-spring-launch-001 --renderer pillow-placeholder
+social-pack gen-contact-sheet outputs/local-cafe-spring-launch-001
+social-pack export-zip outputs/local-cafe-spring-launch-001
+social-pack inspect outputs/local-cafe-spring-launch-001
+```
+
+## 9. Safety boundaries
+
+Current MVP non-actions:
+
+- no paid image/video generation
+- no social platform publishing
+- no platform credential storage
+- no production service changes
+- no archive copy
+
+Reserved adapter contract non-actions:
+
+- no social platform publishing
+- no platform credential storage
+- no outbound platform API calls
+- no production service changes
+
+## 10. Editing a campaign
+
+Copy the example campaign and update campaign data:
+
+```bash
+cp examples/campaign.example.json /tmp/my-campaign.json
+$EDITOR /tmp/my-campaign.json
+social-pack validate /tmp/my-campaign.json
+social-pack generate /tmp/my-campaign.json --output-root outputs --dry-run --render-html
+```
+
+Keep credentials out of campaign files. `account_ref` may be a non-secret identifier only.

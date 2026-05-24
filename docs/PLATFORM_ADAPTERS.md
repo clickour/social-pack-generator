@@ -1,6 +1,6 @@
 # Platform Adapter Contracts
 
-`contracts/platform-adapters.json` defines reserved platform adapter metadata for v0.2 planning.
+`contracts/platform-adapters.json` defines reserved platform adapter metadata for v0.2 planning. The schema lives at `contracts/platform-adapters.schema.json`.
 
 This is intentionally **contract-only**:
 

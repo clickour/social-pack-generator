@@ -324,6 +324,8 @@ def check_result(check_id: str, passed: bool, detail: str) -> dict[str, str]:
 
 def validate_adapter_contract(path: Path) -> dict[str, Any]:
     contract = load_json(path)
+    schema = load_json(ROOT / "contracts" / "platform-adapters.schema.json")
+    validate_jsonschema(contract, schema, "platform adapter contract")
     adapters = contract.get("adapters", [])
     adapter_ids = [adapter.get("id") for adapter in adapters]
     checks: list[dict[str, str]] = []

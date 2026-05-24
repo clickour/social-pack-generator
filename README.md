@@ -46,6 +46,8 @@ python3 -m pip install -e .
 
 For development and tests, install optional validation/test tools with `python3 -m pip install -e '.[dev,validate]'`.
 
+Full usage instructions are in [`docs/USAGE.md`](docs/USAGE.md).
+
 Then run:
 
 ```bash

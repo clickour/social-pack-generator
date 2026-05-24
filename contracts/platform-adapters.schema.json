@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/clickour/social-pack-generator/contracts/platform-adapters.schema.json",
+  "title": "Social Pack Generator Platform Adapter Registry",
+  "description": "Contract-only reserved platform adapter metadata. This schema describes future integration boundaries without enabling platform calls.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "contract_kind",
+    "scope",
+    "default_publish_enabled",
+    "credential_storage",
+    "description",
+    "non_actions",
+    "shared_interface",
+    "adapters"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "0.2.0" },
+    "contract_kind": { "type": "string", "const": "platform_adapter_registry" },
+    "scope": { "type": "string", "const": "metadata_contract_only" },
+    "default_publish_enabled": { "type": "boolean", "const": false },
+    "credential_storage": { "type": "string", "const": "external_only" },
+    "description": { "type": "string", "minLength": 1 },
+    "non_actions": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "string", "const": "no social platform publishing" },
+        { "type": "string", "const": "no platform credential storage" },
+        { "type": "string", "const": "no outbound platform API calls" },
+        { "type": "string", "const": "no production service changes" }
+      ],
+      "items": false,
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "shared_interface": {
+      "type": "object",
+      "required": ["validate_pack", "prepare_payload", "dry_run", "publish"],
+      "properties": {
+        "validate_pack": { "$ref": "#/$defs/readOnlySharedMethod" },
+        "prepare_payload": { "$ref": "#/$defs/readOnlySharedMethod" },
+        "dry_run": { "$ref": "#/$defs/readOnlySharedMethod" },
+        "publish": { "$ref": "#/$defs/publishSharedMethod" }
+      },
+      "additionalProperties": false
+    },
+    "adapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/adapter" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "readOnlySharedMethod": {
+      "type": "object",
+      "required": ["description", "input", "output", "side_effects"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1 },
+        "input": { "type": "string", "minLength": 1 },
+        "output": { "type": "string", "minLength": 1 },
+        "side_effects": { "type": "array", "maxItems": 0 }
+      },
+      "additionalProperties": false
+    },
+    "publishSharedMethod": {
+      "type": "object",
+      "required": ["description", "status", "input", "output", "side_effects"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "const": "reserved_requires_future_approval" },
+        "input": { "type": "string", "minLength": 1 },
+        "output": { "type": "string", "minLength": 1 },
+        "side_effects": {
+          "type": "array",
+          "prefixItems": [{ "type": "string", "const": "platform_publish" }],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "readOnlyAdapterMethod": {
+      "type": "object",
+      "required": ["description", "side_effects"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1 },
+        "side_effects": { "type": "array", "maxItems": 0 }
+      },
+      "additionalProperties": false
+    },
+    "publishAdapterMethod": {
+      "type": "object",
+      "required": ["status", "side_effects"],
+      "properties": {
+        "status": { "type": "string", "const": "reserved_requires_future_approval" },
+        "side_effects": {
+          "type": "array",
+          "prefixItems": [{ "type": "string", "const": "platform_publish" }],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "adapterInterface": {
+      "type": "object",
+      "required": ["validate_pack", "prepare_payload", "dry_run", "publish"],
+      "properties": {
+        "validate_pack": { "$ref": "#/$defs/readOnlyAdapterMethod" },
+        "prepare_payload": { "$ref": "#/$defs/readOnlyAdapterMethod" },
+        "dry_run": { "$ref": "#/$defs/readOnlyAdapterMethod" },
+        "publish": { "$ref": "#/$defs/publishAdapterMethod" }
+      },
+      "additionalProperties": false
+    },
+    "adapter": {
+      "type": "object",
+      "required": [
+        "id",
+        "display_name",
+        "status",
+        "implementation",
+        "publish_enabled",
+        "requires_explicit_approval",
+        "credential_policy",
+        "supported_campaign_adapters",
+        "reserved_outputs",
+        "endpoints",
+        "credential_fields",
+        "interface"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,60}$" },
+        "display_name": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "const": "reserved" },
+        "implementation": { "type": "string", "const": "not_implemented" },
+        "publish_enabled": { "type": "boolean", "const": false },
+        "requires_explicit_approval": { "type": "boolean", "const": true },
+        "credential_policy": { "type": "string", "const": "do_not_store_in_repo_or_campaign" },
+        "supported_campaign_adapters": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,80}$" }
+        },
+        "reserved_outputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,80}$" }
+        },
+        "endpoints": { "type": "array", "maxItems": 0 },
+        "credential_fields": { "type": "array", "maxItems": 0 },
+        "interface": { "$ref": "#/$defs/adapterInterface" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

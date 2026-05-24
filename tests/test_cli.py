@@ -53,9 +53,9 @@ def test_validate_adapters_accepts_reserved_contract() -> None:
     assert checks["non_actions_preserved"]["status"] == "pass"
 
 
-def test_validate_adapters_rejects_enabled_publish_flag(tmp_path: Path) -> None:
+def test_validate_adapters_rejects_missing_required_reserved_adapter(tmp_path: Path) -> None:
     contract = json.loads(ADAPTER_CONTRACT.read_text(encoding="utf-8"))
-    contract["adapters"][0]["publish_enabled"] = True
+    contract["adapters"] = [adapter for adapter in contract["adapters"] if adapter["id"] != "instagram"]
     bad_path = tmp_path / "platform-adapters.bad.json"
     bad_path.write_text(json.dumps(contract), encoding="utf-8")
 
@@ -64,8 +64,21 @@ def test_validate_adapters_rejects_enabled_publish_flag(tmp_path: Path) -> None:
     payload = json.loads(result.stdout)
     assert payload["ok"] is False
     checks = {item["id"]: item for item in payload["checks"]}
-    assert checks["publishing_disabled"]["status"] == "fail"
-    assert "publish_enabled" in checks["publishing_disabled"]["detail"]
+    assert checks["required_adapters_present"]["status"] == "fail"
+    assert "instagram" in checks["required_adapters_present"]["detail"]
+
+
+def test_validate_adapters_rejects_schema_shape_errors(tmp_path: Path) -> None:
+    contract = json.loads(ADAPTER_CONTRACT.read_text(encoding="utf-8"))
+    contract["unexpected"] = True
+    bad_path = tmp_path / "platform-adapters.schema-bad.json"
+    bad_path.write_text(json.dumps(contract), encoding="utf-8")
+
+    result = run_cli("validate-adapters", str(bad_path))
+    assert result.returncode == 2
+    payload = json.loads(result.stderr)
+    assert payload["ok"] is False
+    assert "platform adapter contract failed schema validation" in payload["error"]
 
 
 def test_pyproject_defines_social_pack_console_script() -> None:
