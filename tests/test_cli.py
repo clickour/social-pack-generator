@@ -140,6 +140,76 @@ def test_branch_protection_policy_doc_records_followthrough_evidence() -> None:
         assert snippet in text
 
 
+def test_apply_branch_protection_helper_defaults_to_dry_run() -> None:
+    helper = ROOT / "scripts" / "apply_branch_protection.py"
+    assert helper.exists()
+    result = subprocess.run(
+        [sys.executable, str(helper), "--repo", "clickour/social-pack-generator"],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["dry_run"] is True
+    assert payload["method"] == "PUT"
+    assert payload["url"] == "https://api.github.com/repos/clickour/social-pack-generator/branches/main/protection"
+    assert payload["payload"]["required_status_checks"]["contexts"] == ["Local quality gates"]
+    assert payload["non_actions"] == [
+        "no deployment",
+        "no public staging host",
+        "no DNS changes",
+        "no platform publishing",
+        "no GitHub secrets added",
+    ]
+
+
+def test_apply_branch_protection_helper_requires_token_for_apply() -> None:
+    helper = ROOT / "scripts" / "apply_branch_protection.py"
+    env = dict(os.environ)
+    env.pop("GITHUB_TOKEN", None)
+    result = subprocess.run(
+        [sys.executable, str(helper), "--repo", "clickour/social-pack-generator", "--apply"],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+        env=env,
+    )
+    assert result.returncode == 2
+    payload = json.loads(result.stderr)
+    assert payload["ok"] is False
+    assert "GITHUB_TOKEN" in payload["error"]
+
+
+def test_ci_troubleshooting_doc_and_badge_are_linked() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "actions/workflows/ci.yml/badge.svg" in readme
+    assert "docs/CI.md" in readme
+    doc = (ROOT / "docs" / "CI.md")
+    assert doc.exists()
+    text = doc.read_text(encoding="utf-8")
+    required = [
+        "# CI Troubleshooting",
+        "Local quality gates",
+        "gh run list --workflow CI",
+        "gh run view",
+        "scripts/apply_branch_protection.py",
+        "--apply",
+        "GITHUB_TOKEN",
+        "HTTP 403",
+        "no deployment",
+        "no platform publishing",
+        "social-pack validate-registries --json",
+    ]
+    for snippet in required:
+        assert snippet in text
+
+
 def test_validate_accepts_example_campaign() -> None:
     result = run_cli("validate", str(EXAMPLE))
     assert result.returncode == 0, result.stderr

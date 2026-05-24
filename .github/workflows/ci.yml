@@ -52,7 +52,7 @@ jobs:
         run: python scripts/validate_templates.py
 
       - name: Compile Python entry points
-        run: python -m py_compile social_pack/cli.py scripts/validate_templates.py
+        run: python -m py_compile social_pack/cli.py scripts/validate_templates.py scripts/apply_branch_protection.py
 
       - name: Run tests
         run: python -m pytest tests/ -q

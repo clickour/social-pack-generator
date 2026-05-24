@@ -57,4 +57,16 @@ Result: Policy-as-file active; remote enforcement not applied.
 
 ## Enforcement note
 
+Use the dry-run helper before any remote apply attempt:
+
+```bash
+python scripts/apply_branch_protection.py --repo clickour/social-pack-generator
+```
+
+When repository plan/visibility/permissions allow it, apply with an explicit token and opt-in flag:
+
+```bash
+GITHUB_TOKEN=<repo-admin-token> python scripts/apply_branch_protection.py --repo clickour/social-pack-generator --apply
+```
+
 If the GitHub API rejects branch protection due to repository plan, permissions, or private-repository limitations, this file remains the policy-as-file. Do not claim enforcement until the remote branch protection API confirms it.

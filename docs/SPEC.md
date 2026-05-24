@@ -22,7 +22,7 @@ Build an open, industry-agnostic generator that converts a campaign brief into h
 - Example campaign validates as JSON.
 - GitHub Actions CI runs local-only quality gates on pushes and pull requests to `main` without secrets, deployment, publishing, or paid/browser install steps.
 - Registry authoring is documented in `docs/REGISTRIES.md`.
-- Remote CI follow-through records the exact required check name `Local quality gates`; branch protection policy is documented in `.github/BRANCH_PROTECTION.md` and `.github/branch-protection-main.json`.
+- Remote CI follow-through records the exact required check name `Local quality gates`; branch protection policy is documented in `.github/BRANCH_PROTECTION.md` and `.github/branch-protection-main.json`; `scripts/apply_branch_protection.py` provides a dry-run-first apply helper; `docs/CI.md` documents CI troubleshooting.
 
 ## Commands
 
@@ -35,6 +35,7 @@ python3 -m pip install -e .
 social-pack validate examples/campaign.example.json
 python3 -m pip install -e '.[dev,validate]'
 python3 scripts/validate_templates.py
+python3 scripts/apply_branch_protection.py --repo clickour/social-pack-generator
 python3 -m pytest tests/ -q
 python3 social_pack/cli.py validate examples/campaign.example.json
 python3 social_pack/cli.py validate-adapters contracts/platform-adapters.json
@@ -78,12 +79,14 @@ presets/platform-aliases.json Data-backed platform alias registry
 pyproject.toml                 Python package metadata and `social-pack` console script
 social_pack/cli.py             Local CLI for validate/validate-adapters/validate-registries/list-templates/list-platforms/list-presets/new-campaign/generate/render-png/gen-contact-sheet/export-zip/inspect
 scripts/validate_templates.py  Static schema/template invariant checks
+scripts/apply_branch_protection.py Dry-run-first helper for applying `.github/branch-protection-main.json` via GitHub API
 templates/                     Template registry, HTML/CSS sources, sample placeholder assets
 examples/                      Example campaign briefs and template payloads
 tests/                         Pytest coverage for CLI behavior and safety gates
 docs/SPEC.md                   Product and architecture spec
 docs/ROADMAP.md                Implementation roadmap
 docs/USAGE.md                  Local MVP operating instructions
+docs/CI.md                     CI troubleshooting and branch protection apply helper notes
 docs/REGISTRIES.md             Registry authoring guide and extension checklist
 docs/PLATFORM_ADAPTERS.md      Adapter contract boundaries and future implementation gates
 docs/TEMPLATE_ARCHITECTURE.md  Template extraction architecture
