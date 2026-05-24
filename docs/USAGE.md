@@ -16,6 +16,13 @@ For development/test validation tools:
 python3 -m pip install -e '.[dev,validate]'
 ```
 
+For optional browser-accurate PNG screenshots:
+
+```bash
+python3 -m pip install -e '.[render]'
+python3 -m playwright install chromium
+```
+
 ## 2. Validate inputs and contracts
 
 Validate the example campaign:
@@ -67,6 +74,15 @@ social-pack render-png outputs/local-cafe-spring-launch-001 \
 ```
 
 The default renderer is deterministic and local. It verifies dimensions and hashes without calling image providers.
+
+Optional browser-accurate rendering uses the generated HTML previews as source of truth:
+
+```bash
+social-pack render-png outputs/local-cafe-spring-launch-001 \
+  --renderer playwright
+```
+
+Requirements: run `generate --render-html` first and install the optional `[render]` dependencies plus Chromium. This renderer still runs locally and does not call social platforms or paid image providers.
 
 ## 5. Generate contact sheet QA
 

@@ -241,6 +241,24 @@ def render_placeholder_png(path: Path, adapter: str, width: int, height: int, la
     image.save(path, format="PNG", optimize=True)
 
 
+def render_playwright_png(path: Path, html_path: Path, width: int, height: int) -> None:
+    try:
+        from playwright.sync_api import sync_playwright  # type: ignore
+    except Exception as exc:
+        raise CliError("Playwright is required for --renderer playwright; install with: python3 -m pip install -e '.[render]' && python3 -m playwright install chromium") from exc
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as manager:
+        browser = manager.chromium.launch()
+        try:
+            page = browser.new_page()
+            page.set_viewport_size({"width": width, "height": height})
+            page.goto(html_path.resolve().as_uri(), wait_until="networkidle")
+            page.screenshot(path=str(path), full_page=False)
+        finally:
+            browser.close()
+
+
 def png_dimensions(path: Path) -> tuple[int, int]:
     with path.open("rb") as f:
         if f.read(8) != b"\x89PNG\r\n\x1a\n":
@@ -532,23 +550,34 @@ def cmd_generate(args: argparse.Namespace) -> int:
 def cmd_render_png(args: argparse.Namespace) -> int:
     pack_dir = Path(args.pack_dir)
     manifest = load_manifest(pack_dir)
-    if args.renderer != "pillow-placeholder":
-        raise CliError("only --renderer pillow-placeholder is currently available in this environment")
     selected_platforms = manifest.get("selected_platforms", [])
     if not selected_platforms:
         raise CliError("manifest has no selected_platforms to render")
+    preview_paths = {Path(path).stem: pack_dir / path for path in manifest.get("rendered_previews", [])}
     rendered_pngs: list[dict[str, Any]] = []
     for adapter in selected_platforms:
         if adapter not in TEMPLATE_CANVAS:
             continue
         width, height = TEMPLATE_CANVAS[adapter]
         out = pack_dir / "renders" / f"{adapter}.png"
-        render_placeholder_png(out, adapter, width, height, manifest.get("client_brand", "Client brand"))
+        if args.renderer == "pillow-placeholder":
+            render_placeholder_png(out, adapter, width, height, manifest.get("client_brand", "Client brand"))
+        elif args.renderer == "playwright":
+            html_path = preview_paths.get(adapter)
+            if not html_path or not html_path.exists():
+                raise CliError(f"missing HTML preview for {adapter}; run generate --render-html before render-png --renderer playwright")
+            render_playwright_png(out, html_path, width, height)
+        else:
+            raise CliError(f"unsupported PNG renderer: {args.renderer}")
+        actual_width, actual_height = png_dimensions(out)
+        if (actual_width, actual_height) != (width, height):
+            raise CliError(f"renderer {args.renderer} produced {actual_width}x{actual_height} for {adapter}; expected {width}x{height}")
         rendered_pngs.append({
             "path": out.relative_to(pack_dir).as_posix(),
             "width": width,
             "height": height,
             "renderer": args.renderer,
+            "source_preview": preview_paths[adapter].relative_to(pack_dir).as_posix() if args.renderer == "playwright" else None,
             "size": out.stat().st_size,
             "sha256": sha256_file(out),
         })
@@ -678,7 +707,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_render_png = sub.add_parser("render-png", help="Render local PNG files from generated pack previews.")
     p_render_png.add_argument("pack_dir")
-    p_render_png.add_argument("--renderer", default="pillow-placeholder", choices=["pillow-placeholder"])
+    p_render_png.add_argument("--renderer", default="pillow-placeholder", choices=["pillow-placeholder", "playwright"])
     p_render_png.set_defaults(func=cmd_render_png)
 
     p_contact_sheet = sub.add_parser("gen-contact-sheet", help="Generate an HTML contact sheet and dimension QA from rendered PNGs.")

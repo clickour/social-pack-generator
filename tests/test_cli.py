@@ -15,7 +15,7 @@ EXAMPLE = ROOT / "examples" / "campaign.example.json"
 ADAPTER_CONTRACT = ROOT / "contracts" / "platform-adapters.json"
 
 
-def run_cli(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
+def run_cli(*args: str, cwd: Path | None = None, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, str(CLI), *args],
         cwd=cwd or ROOT,
@@ -23,6 +23,7 @@ def run_cli(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess[
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         check=False,
+        env=env,
     )
 
 
@@ -89,6 +90,7 @@ def test_pyproject_defines_social_pack_console_script() -> None:
     assert project["name"] == "social-pack-generator"
     assert project["requires-python"] == ">=3.12"
     assert "Pillow>=10" in project["dependencies"]
+    assert "playwright>=1.44" in pyproject["project"]["optional-dependencies"]["render"]
     assert pyproject["project"]["scripts"]["social-pack"] == "social_pack.cli:main"
     assert pyproject["tool"]["setuptools"]["packages"] == ["social_pack"]
 
@@ -278,6 +280,81 @@ def test_render_png_creates_dimensioned_pngs_and_updates_manifest(tmp_path: Path
     assert "renders/instagram_story.png" in rendered_pngs
     sha_text = (pack_dir / "sha256.txt").read_text(encoding="utf-8")
     assert "renders/x_thread.png" in sha_text
+
+
+def test_render_png_playwright_uses_html_previews_and_updates_manifest(tmp_path: Path) -> None:
+    output_root = tmp_path / "outputs"
+    generate = run_cli(
+        "generate",
+        str(EXAMPLE),
+        "--output-root",
+        str(output_root),
+        "--render-html",
+    )
+    assert generate.returncode == 0, generate.stderr
+    pack_dir = Path(json.loads(generate.stdout)["output_dir"])
+
+    fake_pkg = tmp_path / "fake-playwright" / "playwright"
+    fake_pkg.mkdir(parents=True)
+    (fake_pkg / "__init__.py").write_text("", encoding="utf-8")
+    (fake_pkg / "sync_api.py").write_text(
+        """
+from pathlib import Path
+from PIL import Image
+
+class Page:
+    def __init__(self):
+        self.viewport = {"width": 1, "height": 1}
+    def set_viewport_size(self, viewport):
+        self.viewport = viewport
+    def goto(self, url, wait_until=None):
+        if not url.startswith("file://"):
+            raise RuntimeError("expected file URL")
+    def screenshot(self, path, full_page=False):
+        Image.new("RGB", (self.viewport["width"], self.viewport["height"]), "#abcdef").save(path, format="PNG")
+
+class Browser:
+    def new_page(self):
+        return Page()
+    def close(self):
+        pass
+
+class Chromium:
+    def launch(self):
+        return Browser()
+
+class Manager:
+    def __enter__(self):
+        self.chromium = Chromium()
+        return self
+    def __exit__(self, exc_type, exc, tb):
+        return False
+
+def sync_playwright():
+    return Manager()
+""".strip(),
+        encoding="utf-8",
+    )
+    env = dict(os.environ)
+    env["PYTHONPATH"] = f"{fake_pkg.parent}{os.pathsep}{env.get('PYTHONPATH', '')}"
+
+    result = run_cli("render-png", str(pack_dir), "--renderer", "playwright", env=env)
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["renderer"] == "playwright"
+
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["png_renderer"] == "playwright"
+    for item in manifest["rendered_pngs"]:
+        assert item["renderer"] == "playwright"
+        path = pack_dir / item["path"]
+        with path.open("rb") as f:
+            assert f.read(8) == b"\x89PNG\r\n\x1a\n"
+            length = struct.unpack(">I", f.read(4))[0]
+            assert f.read(4) == b"IHDR"
+            width, height = struct.unpack(">II", f.read(8))
+        assert length == 13
+        assert (width, height) == (item["width"], item["height"])
 
 
 def generate_pack_with_contact_sheet(tmp_path: Path) -> Path:

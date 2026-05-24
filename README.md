@@ -45,6 +45,7 @@ python3 -m pip install -e .
 ```
 
 For development and tests, install optional validation/test tools with `python3 -m pip install -e '.[dev,validate]'`.
+For browser-accurate screenshots, install optional Playwright support with `python3 -m pip install -e '.[render]' && python3 -m playwright install chromium`.
 
 Full usage instructions are in [`docs/USAGE.md`](docs/USAGE.md).
 
@@ -83,7 +84,7 @@ outputs/
 └── sha256.txt
 ```
 
-Current CLI intentionally creates a local scaffold, HTML previews, dimensioned placeholder PNGs, an HTML contact sheet with dimension QA and a safe-area overlay, a local ZIP handoff archive with a final SHA256 hash, and an `inspect` readiness report that verifies the pack is safe to hand off. True browser-accurate Playwright PNG rendering, MP4 composition, remote archive copy, and platform publishing remain later gated steps.
+Current CLI intentionally creates a local scaffold, HTML previews, dimensioned placeholder PNGs or opt-in Playwright screenshots, an HTML contact sheet with dimension QA and a safe-area overlay, a local ZIP handoff archive with a final SHA256 hash, and an `inspect` readiness report that verifies the pack is safe to hand off. MP4 composition, remote archive copy, and platform publishing remain later gated steps.
 
 ## v0.1 Non-goals
 
