@@ -24,13 +24,14 @@ Status: completed for the first starter family.
 
 ## Step 3 — Local CLI Skeleton
 
-Status: completed for local pack scaffolding.
+Status: completed for installable local pack scaffolding.
 
 - Implement `social-pack generate`.
 - Validate campaign brief against schema.
 - Generate deterministic output directory structure.
 - Write manifest and SHA256 files.
 - Add `validate`, `list-templates`, and `generate` commands.
+- Add `pyproject.toml` packaging and `social-pack` console script.
 - Guard publishing-like delivery modes behind `--allow-publish` acknowledgement.
 
 ## Step 4 — Render Pipeline

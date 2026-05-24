@@ -37,20 +37,28 @@ The system turns a structured campaign brief into platform-ready social packs: i
 
 ## Local CLI
 
-Run from the repository root:
+Install locally from the repository root:
 
 ```bash
-python3 social_pack/cli.py validate examples/campaign.example.json
-python3 social_pack/cli.py list-templates --json
-python3 social_pack/cli.py generate examples/campaign.example.json \
+python3 -m pip install -e '.[dev]'
+```
+
+Then run:
+
+```bash
+social-pack validate examples/campaign.example.json
+social-pack list-templates --json
+social-pack generate examples/campaign.example.json \
   --output-root outputs \
   --dry-run \
   --render-html
-python3 social_pack/cli.py render-png outputs/local-cafe-spring-launch-001 \
+social-pack render-png outputs/local-cafe-spring-launch-001 \
   --renderer pillow-placeholder
-python3 social_pack/cli.py gen-contact-sheet outputs/local-cafe-spring-launch-001
-python3 social_pack/cli.py export-zip outputs/local-cafe-spring-launch-001
+social-pack gen-contact-sheet outputs/local-cafe-spring-launch-001
+social-pack export-zip outputs/local-cafe-spring-launch-001
 ```
+
+Direct script execution also remains available for development, e.g. `python3 social_pack/cli.py validate examples/campaign.example.json`.
 
 Generated local packs and handoff archives include:
 

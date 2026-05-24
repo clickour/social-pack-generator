@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import os
 import struct
 import subprocess
 import sys
@@ -26,6 +27,49 @@ def run_cli(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess[
 
 def test_validate_accepts_example_campaign() -> None:
     result = run_cli("validate", str(EXAMPLE))
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["campaign_id"] == "local-cafe-spring-launch-001"
+
+
+def test_pyproject_defines_social_pack_console_script() -> None:
+    import tomllib
+
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    project = pyproject["project"]
+    assert project["name"] == "social-pack-generator"
+    assert project["requires-python"] == ">=3.12"
+    assert pyproject["project"]["scripts"]["social-pack"] == "social_pack.cli:main"
+    assert pyproject["tool"]["setuptools"]["packages"] == ["social_pack"]
+
+
+def test_installed_console_script_can_validate_example_campaign(tmp_path: Path) -> None:
+    venv_dir = tmp_path / "venv"
+    subprocess.run([sys.executable, "-m", "venv", str(venv_dir)], cwd=ROOT, check=True)
+    python = venv_dir / "bin" / "python"
+    env = dict(os.environ)
+    env["PIP_DISABLE_PIP_VERSION_CHECK"] = "1"
+    install = subprocess.run(
+        [str(python), "-m", "pip", "install", "--no-deps", "-e", str(ROOT)],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+        env=env,
+    )
+    assert install.returncode == 0, install.stderr
+
+    social_pack = venv_dir / "bin" / "social-pack"
+    result = subprocess.run(
+        [str(social_pack), "validate", str(EXAMPLE)],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
     assert result.returncode == 0, result.stderr
     payload = json.loads(result.stdout)
     assert payload["ok"] is True

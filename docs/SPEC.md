@@ -12,6 +12,7 @@ Build an open, industry-agnostic generator that converts a campaign brief into h
 - Image and video requests include premium quality controls: resolution class, art direction, composition, lighting, typography, safe areas, negative constraints, and QA gates.
 - Platform support is represented as adapter contracts, not hard-coded publishing actions.
 - Template registry defines reusable platform templates with canvas, safe area, slots, sources, and QA gates.
+- `pyproject.toml` package metadata exposes the installable `social-pack` console script.
 - Local CLI validates campaign files, lists templates, generates deterministic output folders, writes manifest/checksums, can render HTML previews, can render dimensioned placeholder PNGs for pipeline validation, can generate a contact sheet with PNG dimension QA, and can export a local ZIP handoff archive with final SHA256.
 - Publishing-like delivery modes are blocked unless explicitly acknowledged; even then, no real platform API calls are made by the local CLI.
 - Example campaign validates as JSON.
@@ -23,6 +24,8 @@ Current verification commands:
 ```bash
 python3 -m json.tool campaign.schema.json >/tmp/campaign.schema.validated.json
 python3 -m json.tool examples/campaign.example.json >/tmp/campaign.example.validated.json
+python3 -m pip install -e '.[dev]'
+social-pack validate examples/campaign.example.json
 python3 scripts/validate_templates.py
 python3 -m pytest tests/ -q
 python3 social_pack/cli.py validate examples/campaign.example.json
@@ -49,6 +52,7 @@ social-pack deliver outputs/<campaign-id> --target discord --requires-approval
 
 ```text
 campaign.schema.json           JSON schema for campaign briefs
+pyproject.toml                 Python package metadata and `social-pack` console script
 social_pack/cli.py             Local CLI for validate/list-templates/generate/render-png/gen-contact-sheet/export-zip
 scripts/validate_templates.py  Static schema/template invariant checks
 templates/                     Template registry, HTML/CSS sources, sample placeholder assets

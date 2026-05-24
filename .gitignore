@@ -1,28 +1,25 @@
-# Dependencies
-node_modules/
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
 .venv/
 venv/
 
-# Build / generated output
-dist/
-build/
+# Local generated packs and media
 outputs/
-*.tmp
-*.log
+*.zip
 
-# Secrets / local config
+# Secrets / local environment
 .env
 .env.*
 !.env.example
-*.pem
-*.key
 
-# OS / editor
+# OS/editor
 .DS_Store
-Thumbs.db
-.vscode/settings.json
+.vscode/
 .idea/
-
-# Media cache
-.cache/
-media-cache/
