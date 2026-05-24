@@ -318,6 +318,12 @@ def preview_payload(campaign: dict[str, Any], adapter: str) -> dict[str, Any]:
     brief = campaign["brief"]
     profile = campaign["prompt_profile"]
     keywords = brief.get("keywords", [])
+    visual_style = profile["visual_style"]
+    image = (
+        "../../../templates/assets/watercolor/taichung-watercolor-scene.png"
+        if visual_style == "watercolor_illustration"
+        else "../../../templates/samples/placeholder-gradient.svg"
+    )
     return {
         "mode": adapter,
         "brand_name": workspace["brand_name"],
@@ -327,8 +333,8 @@ def preview_payload(campaign: dict[str, Any], adapter: str) -> dict[str, Any]:
         "body": brief["audience"],
         "tag": brief["cta"]["primary"],
         "stamps": keywords[:4],
-        "image": "../../../templates/samples/placeholder-gradient.svg",
-        "visual_style": profile["visual_style"],
+        "image": image,
+        "visual_style": visual_style,
         "language": profile.get("language_policy", {}).get("primary_language", workspace.get("locale", "en-US")),
     }
 

@@ -277,15 +277,34 @@ def test_editorial_template_supports_chinese_watercolor_art_direction() -> None:
     combined = html_text + css_text
     required_tokens = [
         "watercolor-editorial",
-        "spg-watercolor-wash",
-        "spg-ink-bleed",
+        "spg-watercolor-scene",
         "spg-paper-fiber",
         "zh-watercolor",
         "Noto Serif TC",
         "exact-Chinese-text-by-template",
+        "raster-watercolor-art",
     ]
     for token in required_tokens:
         assert token in combined
+
+
+def test_watercolor_mode_uses_raster_art_not_svg_line_layers() -> None:
+    html_text = (ROOT / "templates" / "platform" / "editorial-card.html").read_text(encoding="utf-8")
+    css_text = (ROOT / "templates" / "shared" / "base.css").read_text(encoding="utf-8")
+    asset_path = ROOT / "templates" / "assets" / "watercolor" / "taichung-watercolor-scene.png"
+    assert asset_path.exists()
+    assert asset_path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    assert "templates/assets/watercolor/taichung-watercolor-scene.png" in (ROOT / "social_pack" / "cli.py").read_text(encoding="utf-8")
+    assert "spg-watercolor-scene" in html_text
+    assert "watercolorDecorativeLayers" in html_text
+    watercolor_branch = html_text.split("const watercolorDecorativeLayers", 1)[1].split("const defaultDecorativeLayers", 1)[0]
+    banned_in_watercolor_branch = ["spg-route-line", "spg-map-grid", "spg-landmark", ".svg"]
+    for token in banned_in_watercolor_branch:
+        assert token not in watercolor_branch
+    assert "display: none" in css_text
+    assert ".spg-card.watercolor-editorial .spg-route-line" in css_text
+    assert ".spg-card.watercolor-editorial .spg-map-grid" in css_text
+    assert ".spg-card.watercolor-editorial .spg-landmark" in css_text
 
 
 def test_validate_accepts_example_campaign() -> None:

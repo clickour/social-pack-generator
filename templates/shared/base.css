@@ -35,15 +35,29 @@ html, body, #root {
 }
 
 .spg-card.watercolor-editorial {
-  background:
-    radial-gradient(ellipse at 15% 14%, rgba(244, 201, 93, .38), transparent 31%),
-    radial-gradient(ellipse at 78% 22%, rgba(114, 151, 168, .30), transparent 35%),
-    radial-gradient(ellipse at 58% 82%, rgba(214, 107, 74, .25), transparent 38%),
-    linear-gradient(135deg, #fffaf0 0%, #f3e1bf 48%, #dfe9db 100%);
+  background: #fffaf0;
 }
 
 .spg-card.zh-watercolor {
   font-family: "Noto Serif TC", "Songti TC", "PingFang TC", "Microsoft JhengHei", serif;
+}
+
+.spg-watercolor-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(.98) contrast(.96) brightness(1.04);
+  opacity: .96;
+  transform: scale(1.01);
+}
+
+.spg-card.watercolor-editorial .spg-map-grid,
+.spg-card.watercolor-editorial .spg-route-line,
+.spg-card.watercolor-editorial .spg-landmark {
+  display: none;
 }
 
 .spg-bg {

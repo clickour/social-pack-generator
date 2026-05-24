@@ -18,7 +18,7 @@
       "body": "Strawberry mille-feuille, window light, and a limited seasonal set made for slow afternoons.",
       "tag": "Reserve this weekend",
       "stamps": ["slow weekend", "window light", "limited set"],
-      "image": "../samples/placeholder-gradient.svg",
+      "image": "../assets/watercolor/taichung-watercolor-scene.png",
       "visual_style": "watercolor_illustration",
       "language": "zh-TW"
     }
@@ -41,7 +41,8 @@
     const image = safeText(item.image || '../samples/placeholder-gradient.svg');
     const visualStyle = String(item.visual_style || 'hand_painted_travel_editorial');
     const language = String(item.language || 'en-US');
-    const watercolorClass = visualStyle === 'watercolor_illustration' ? 'watercolor-editorial zh-watercolor exact-Chinese-text-by-template' : '';
+    const isWatercolor = visualStyle === 'watercolor_illustration';
+    const watercolorClass = isWatercolor ? 'watercolor-editorial zh-watercolor exact-Chinese-text-by-template raster-watercolor-art' : '';
     const body = item.body ? `<p class="spg-body">${safeText(item.body)}</p>` : '';
     const brandContext = item.brand_context ? `<span>${safeText(item.brand_context)}</span>` : '';
     const tag = item.tag || item.cta || 'Save this';
@@ -49,17 +50,20 @@
       ? item.stamps.slice(0, 4)
       : ['plan smarter', 'less detour', 'saveable'];
     const stampHtml = stamps.map((stamp) => `<span>${safeText(stamp)}</span>`).join('');
-
-    document.getElementById('root').innerHTML = `
-      <section class="spg-card ${safeText(watercolorClass)}" data-mode="${safeText(mode)}" data-language="${safeText(language)}" data-visual-style="${safeText(visualStyle)}" data-art-direction="travel-editorial watercolor-editorial no-geometric-template" style="--spg-image:url('${image}')">
+    const watercolorDecorativeLayers = `
+        <img class="spg-watercolor-scene" src="${image}" alt="" aria-hidden="true" />
+        <div class="spg-paper-fiber" aria-hidden="true"></div>`;
+    const defaultDecorativeLayers = `
         <div class="spg-bg" aria-hidden="true"></div>
-        <div class="spg-watercolor-wash" aria-hidden="true"></div>
-        <div class="spg-paper-fiber" aria-hidden="true"></div>
-        <div class="spg-ink-bleed" aria-hidden="true"></div>
         <div class="spg-map-grid" aria-hidden="true"></div>
         <div class="spg-grain" aria-hidden="true"></div>
         <div class="spg-route-line" aria-hidden="true"></div>
-        <div class="spg-landmark" aria-hidden="true"></div>
+        <div class="spg-landmark" aria-hidden="true"></div>`;
+    const decorativeLayers = isWatercolor ? watercolorDecorativeLayers : defaultDecorativeLayers;
+
+    document.getElementById('root').innerHTML = `
+      <section class="spg-card ${safeText(watercolorClass)}" data-mode="${safeText(mode)}" data-language="${safeText(language)}" data-visual-style="${safeText(visualStyle)}" data-art-direction="travel-editorial watercolor-editorial no-geometric-template" style="--spg-image:url('${image}')">
+        ${decorativeLayers}
         <div class="spg-safe-frame" aria-hidden="true" title="safe-area frame"></div>
         <div class="spg-brand"><strong>${safeText(item.brand_name, 'Brand')}</strong>${brandContext}</div>
         <div class="spg-paper-panel">
