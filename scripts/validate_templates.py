@@ -58,6 +58,9 @@ def main() -> None:
     if len(alias_ids) != len(set(alias_ids)):
         raise AssertionError("platform aliases must be unique")
 
+    alias_map = {alias["alias"]: alias["adapter"] for alias in platform_aliases["aliases"]}
+    alias_adapters = set(alias_map.values())
+
     templates = registry["templates"]
     if len(templates) < 3:
         raise AssertionError("expected at least 3 extracted starter templates")
@@ -65,6 +68,25 @@ def main() -> None:
     ids = [t["id"] for t in templates]
     if len(ids) != len(set(ids)):
         raise AssertionError("template ids must be unique")
+
+    template_adapters = [t["adapter"] for t in templates]
+    duplicate_template_adapters = sorted({adapter for adapter in template_adapters if template_adapters.count(adapter) > 1})
+    if duplicate_template_adapters:
+        raise AssertionError(f"template adapters must be unique: {duplicate_template_adapters}")
+    template_adapter_set = set(template_adapters)
+    template_adapters_without_aliases = sorted(template_adapter_set - alias_adapters)
+    if template_adapters_without_aliases:
+        raise AssertionError(f"template adapters missing aliases: {template_adapters_without_aliases}")
+    alias_adapters_without_templates = sorted(alias_adapters - template_adapter_set)
+    if alias_adapters_without_templates:
+        raise AssertionError(f"alias adapters missing templates: {alias_adapters_without_templates}")
+    unknown_recommended = []
+    for preset in presets["presets"]:
+        for alias in preset.get("recommended_platforms", []):
+            if alias not in alias_map:
+                unknown_recommended.append(f"{preset['id']}:{alias}")
+    if unknown_recommended:
+        raise AssertionError(f"recommended platforms must resolve: {unknown_recommended}")
 
     for template in templates:
         html_path = ROOT / template["source"]["html"]
@@ -101,6 +123,7 @@ def main() -> None:
         if f'data-mode="{mode}"' not in css:
             raise AssertionError(f"base.css missing mode styles: {mode}")
 
+    print("PASS cross-registry consistency")
     print("PASS template static invariants")
 
 

@@ -466,6 +466,101 @@ def test_list_platforms_human_output_includes_aliases_and_canvas() -> None:
     assert "1080x1350" in result.stdout
 
 
+def test_validate_registries_reports_cross_registry_success() -> None:
+    result = run_cli("validate-registries", "--json")
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    check_ids = {check["id"] for check in payload["checks"]}
+    assert "template_adapters_have_aliases" in check_ids
+    assert "alias_adapters_have_templates" in check_ids
+    assert "recommended_platforms_resolve" in check_ids
+    assert "template_adapters_unique" in check_ids
+    assert all(check["status"] == "pass" for check in payload["checks"])
+
+
+def test_validate_registries_human_output_lists_checks() -> None:
+    result = run_cli("validate-registries")
+    assert result.returncode == 0, result.stderr
+    assert "template_adapters_have_aliases" in result.stdout
+    assert "recommended_platforms_resolve" in result.stdout
+    assert "PASS" in result.stdout
+
+
+def test_validate_registries_fails_when_template_adapter_has_no_alias() -> None:
+    alias_path = ROOT / "presets" / "platform-aliases.json"
+    original = alias_path.read_text(encoding="utf-8")
+    registry = json.loads(original)
+    registry["aliases"] = [item for item in registry["aliases"] if item["adapter"] != "pinterest_pin"]
+    try:
+        alias_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        result = run_cli("validate-registries", "--json")
+    finally:
+        alias_path.write_text(original, encoding="utf-8")
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    failed = {check["id"]: check for check in payload["checks"] if check["status"] == "fail"}
+    assert "template_adapters_have_aliases" in failed
+    assert "pinterest_pin" in failed["template_adapters_have_aliases"]["details"]
+
+
+def test_validate_registries_fails_when_recommended_platform_is_unknown() -> None:
+    preset_path = ROOT / "presets" / "campaign-presets.json"
+    original = preset_path.read_text(encoding="utf-8")
+    registry = json.loads(original)
+    for preset in registry["presets"]:
+        if preset["id"] == "travel_tourism":
+            preset["recommended_platforms"].append("unknown-network")
+            break
+    try:
+        preset_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        result = run_cli("validate-registries", "--json")
+    finally:
+        preset_path.write_text(original, encoding="utf-8")
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    failed = {check["id"]: check for check in payload["checks"] if check["status"] == "fail"}
+    assert "recommended_platforms_resolve" in failed
+    assert "travel_tourism:unknown-network" in failed["recommended_platforms_resolve"]["details"]
+
+
+def test_validate_registries_fails_when_alias_adapter_has_no_template() -> None:
+    alias_path = ROOT / "presets" / "platform-aliases.json"
+    original = alias_path.read_text(encoding="utf-8")
+    registry = json.loads(original)
+    registry["aliases"].append({"alias": "linkedin-post", "adapter": "linkedin_post"})
+    registry["aliases"] = sorted(registry["aliases"], key=lambda item: item["alias"])
+    try:
+        alias_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        result = run_cli("validate-registries", "--json")
+    finally:
+        alias_path.write_text(original, encoding="utf-8")
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    failed = {check["id"]: check for check in payload["checks"] if check["status"] == "fail"}
+    assert "alias_adapters_have_templates" in failed
+    assert "linkedin_post" in failed["alias_adapters_have_templates"]["details"]
+
+
+def test_validate_registries_fails_when_template_adapter_is_duplicated() -> None:
+    registry_path = ROOT / "templates" / "template-registry.json"
+    original = registry_path.read_text(encoding="utf-8")
+    registry = json.loads(original)
+    duplicate = dict(registry["templates"][0])
+    duplicate["id"] = "duplicate-adapter-template"
+    registry["templates"].append(duplicate)
+    try:
+        registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        result = run_cli("validate-registries", "--json")
+    finally:
+        registry_path.write_text(original, encoding="utf-8")
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    failed = {check["id"]: check for check in payload["checks"] if check["status"] == "fail"}
+    assert "template_adapters_unique" in failed
+    assert duplicate["adapter"] in failed["template_adapters_unique"]["details"]
+
+
 def test_list_presets_returns_registry_entries() -> None:
     result = run_cli("list-presets", "--json")
     assert result.returncode == 0, result.stderr

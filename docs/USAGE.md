@@ -37,6 +37,14 @@ Validate reserved platform adapter contracts:
 social-pack validate-adapters contracts/platform-adapters.json
 ```
 
+Validate cross-registry consistency for campaign presets, platform aliases, and template render metadata:
+
+```bash
+social-pack validate-registries --json
+```
+
+`validate-registries` checks that template adapters are unique, every renderable template adapter has an alias, every alias adapter has a template, and every preset `recommended_platforms` entry resolves to a known alias. It exits `1` for semantic consistency failures and `2` for malformed JSON/schema input.
+
 List registered templates:
 
 ```bash

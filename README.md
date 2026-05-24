@@ -55,6 +55,7 @@ Then run:
 ```bash
 social-pack validate examples/campaign.example.json
 social-pack validate-adapters contracts/platform-adapters.json
+social-pack validate-registries --json
 social-pack list-templates --json
 social-pack list-platforms --json
 social-pack list-presets --json
@@ -94,7 +95,7 @@ outputs/
 └── sha256.txt
 ```
 
-Current CLI intentionally creates a local scaffold, HTML previews, dimensioned placeholder PNGs or opt-in Playwright screenshots, an HTML contact sheet with dimension QA and a safe-area overlay, a local ZIP handoff archive with a final SHA256 hash, and an `inspect` readiness report that verifies the pack is safe to hand off. Render metadata is registry-driven from `templates/template-registry.json`; `list-platforms` shows aliases, template ids, canvas sizes, and render support. MP4 composition, remote archive copy, and platform publishing remain later gated steps.
+Current CLI intentionally creates a local scaffold, HTML previews, dimensioned placeholder PNGs or opt-in Playwright screenshots, an HTML contact sheet with dimension QA and a safe-area overlay, a local ZIP handoff archive with a final SHA256 hash, and an `inspect` readiness report that verifies the pack is safe to hand off. Render metadata is registry-driven from `templates/template-registry.json`; `list-platforms` shows aliases, template ids, canvas sizes, and render support; `validate-registries` checks cross-registry consistency before generation. MP4 composition, remote archive copy, and platform publishing remain later gated steps.
 
 ## v0.1 Non-goals
 

@@ -13,6 +13,7 @@ Build an open, industry-agnostic generator that converts a campaign brief into h
 - Platform support is represented as adapter contracts, not hard-coded publishing actions.
 - `contracts/platform-adapters.json` reserves v0.2 adapter metadata for Instagram, X, LinkedIn, and TikTok without credentials, endpoints, outbound calls, or publish implementation.
 - `contracts/platform-adapters.schema.json` plus `social-pack validate-adapters` provide schema and semantic safety gates for reserved adapters.
+- `social-pack validate-registries` provides cross-registry gates for campaign presets, platform aliases, and template render metadata.
 - Template registry defines reusable platform templates with canvas, safe area, slots, sources, and QA gates.
 - `pyproject.toml` package metadata exposes the installable `social-pack` console script with Pillow as a runtime dependency for the default placeholder PNG renderer.
 - Local CLI validates campaign files, lists templates, lists supported platforms, lists data-backed campaign presets, creates schema-valid starter campaigns from data-backed presets and platform aliases, uses preset `recommended_platforms` when `--platforms` is omitted, generates deterministic output folders, writes manifest/checksums, can render HTML previews, can render dimensioned placeholder PNGs from registry-driven template/canvas metadata for pipeline validation, can optionally render browser-accurate PNG screenshots with Playwright, can generate a contact sheet with PNG dimension QA, can export a local ZIP handoff archive with final SHA256, and can inspect a pack for handoff readiness.
@@ -34,6 +35,7 @@ python3 scripts/validate_templates.py
 python3 -m pytest tests/ -q
 python3 social_pack/cli.py validate examples/campaign.example.json
 python3 social_pack/cli.py validate-adapters contracts/platform-adapters.json
+python3 social_pack/cli.py validate-registries --json
 python3 social_pack/cli.py list-templates --json
 python3 social_pack/cli.py list-platforms --json
 python3 social_pack/cli.py list-presets --json
@@ -71,7 +73,7 @@ presets/campaign-presets.json Data-backed starter campaign presets
 presets/platform-aliases.schema.json JSON schema for new-campaign platform aliases
 presets/platform-aliases.json Data-backed platform alias registry
 pyproject.toml                 Python package metadata and `social-pack` console script
-social_pack/cli.py             Local CLI for validate/validate-adapters/list-templates/list-platforms/list-presets/new-campaign/generate/render-png/gen-contact-sheet/export-zip/inspect
+social_pack/cli.py             Local CLI for validate/validate-adapters/validate-registries/list-templates/list-platforms/list-presets/new-campaign/generate/render-png/gen-contact-sheet/export-zip/inspect
 scripts/validate_templates.py  Static schema/template invariant checks
 templates/                     Template registry, HTML/CSS sources, sample placeholder assets
 examples/                      Example campaign briefs and template payloads

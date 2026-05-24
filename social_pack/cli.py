@@ -108,6 +108,58 @@ def load_platform_aliases() -> dict[str, str]:
     return {item["alias"]: item["adapter"] for item in aliases}
 
 
+def pass_check(check_id: str, details: str) -> dict[str, str]:
+    return {"id": check_id, "status": "pass", "details": details}
+
+
+def fail_check(check_id: str, details: str) -> dict[str, str]:
+    return {"id": check_id, "status": "fail", "details": details}
+
+
+def validate_registry_consistency() -> list[dict[str, str]]:
+    registry = load_registry()
+    aliases = load_platform_aliases()
+    presets = load_campaign_presets()
+    templates = registry.get("templates", [])
+    template_adapters = [template["adapter"] for template in templates]
+    template_adapter_set = set(template_adapters)
+    alias_adapter_set = set(aliases.values())
+
+    checks: list[dict[str, str]] = []
+    duplicate_template_adapters = sorted({adapter for adapter in template_adapters if template_adapters.count(adapter) > 1})
+    checks.append(
+        fail_check("template_adapters_unique", ",".join(duplicate_template_adapters))
+        if duplicate_template_adapters
+        else pass_check("template_adapters_unique", f"{len(template_adapter_set)} template adapters are unique")
+    )
+
+    template_adapters_without_aliases = sorted(template_adapter_set - alias_adapter_set)
+    checks.append(
+        fail_check("template_adapters_have_aliases", ",".join(template_adapters_without_aliases))
+        if template_adapters_without_aliases
+        else pass_check("template_adapters_have_aliases", "every template adapter has at least one alias")
+    )
+
+    alias_adapters_without_templates = sorted(alias_adapter_set - template_adapter_set)
+    checks.append(
+        fail_check("alias_adapters_have_templates", ",".join(alias_adapters_without_templates))
+        if alias_adapters_without_templates
+        else pass_check("alias_adapters_have_templates", "every alias adapter has a render template")
+    )
+
+    unknown_recommended: list[str] = []
+    for preset_id, preset in presets.items():
+        for alias in preset.get("recommended_platforms", []):
+            if alias not in aliases:
+                unknown_recommended.append(f"{preset_id}:{alias}")
+    checks.append(
+        fail_check("recommended_platforms_resolve", ",".join(sorted(unknown_recommended)))
+        if unknown_recommended
+        else pass_check("recommended_platforms_resolve", "all preset recommended_platforms resolve to aliases")
+    )
+    return checks
+
+
 def slug_safe(value: str) -> str:
     return "".join(ch if ch.isalnum() or ch == "-" else "-" for ch in value.lower()).strip("-")
 
@@ -600,6 +652,17 @@ def cmd_list_templates(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_validate_registries(args: argparse.Namespace) -> int:
+    checks = validate_registry_consistency()
+    ok = all(check["status"] == "pass" for check in checks)
+    if args.json:
+        emit({"ok": ok, "checks": checks})
+    else:
+        for check in checks:
+            print(f"{check['status'].upper()}\t{check['id']}\t{check['details']}")
+    return 0 if ok else 1
+
+
 def cmd_list_presets(args: argparse.Namespace) -> int:
     preset_registry = load_campaign_presets()
     presets = [
@@ -871,6 +934,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_validate_adapters = sub.add_parser("validate-adapters", help="Validate reserved platform adapter contracts.")
     p_validate_adapters.add_argument("contract")
     p_validate_adapters.set_defaults(func=cmd_validate_adapters)
+
+    p_validate_registries = sub.add_parser("validate-registries", help="Validate campaign/template/platform registry consistency.")
+    p_validate_registries.add_argument("--json", action="store_true")
+    p_validate_registries.set_defaults(func=cmd_validate_registries)
 
     p_templates = sub.add_parser("list-templates", help="List reusable templates.")
     p_templates.add_argument("--json", action="store_true")

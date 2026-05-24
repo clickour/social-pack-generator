@@ -39,6 +39,7 @@ Status: completed for installable local pack scaffolding.
 - Add second-wave local template/canvas support for `linkedin_document_carousel`, `facebook_post`, and `pinterest_pin` with HTML preview and placeholder PNG rendering.
 - Make HTML preview and PNG render metadata registry-driven from `templates/template-registry.json` instead of hard-coded Python adapter/canvas tables.
 - Add `list-platforms` to inspect aliases, template ids, canvas sizes, and local render support.
+- Add `validate-registries` and static cross-registry hardening for template adapter uniqueness, template↔alias coverage, and preset `recommended_platforms` resolution.
 - Add `list-presets` and `new-campaign` to create schema-valid starter campaign JSON without overwriting unless `--force` is supplied; includes starter presets and platform alias selection.
 - Add `pyproject.toml` packaging and `social-pack` console script.
 - Verify installed `social-pack` can run the full local MVP pipeline through ZIP export.
