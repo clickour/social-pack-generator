@@ -45,6 +45,8 @@ social-pack validate-registries --json
 
 `validate-registries` checks that template adapters are unique, every renderable template adapter has an alias, every alias adapter has a template, and every preset `recommended_platforms` entry resolves to a known alias. It exits `1` for semantic consistency failures and `2` for malformed JSON/schema input.
 
+Registry authoring and extension rules are documented in [`docs/REGISTRIES.md`](REGISTRIES.md).
+
 List registered templates:
 
 ```bash

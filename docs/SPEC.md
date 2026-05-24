@@ -20,6 +20,8 @@ Build an open, industry-agnostic generator that converts a campaign brief into h
 - Installed CLI acceptance covers the full local pipeline: `validate → generate → render-png → gen-contact-sheet → export-zip`.
 - Publishing-like delivery modes are blocked unless explicitly acknowledged; even then, no real platform API calls are made by the local CLI.
 - Example campaign validates as JSON.
+- GitHub Actions CI runs local-only quality gates on pushes and pull requests to `main` without secrets, deployment, publishing, or paid/browser install steps.
+- Registry authoring is documented in `docs/REGISTRIES.md`.
 
 ## Commands
 
@@ -81,6 +83,7 @@ tests/                         Pytest coverage for CLI behavior and safety gates
 docs/SPEC.md                   Product and architecture spec
 docs/ROADMAP.md                Implementation roadmap
 docs/USAGE.md                  Local MVP operating instructions
+docs/REGISTRIES.md             Registry authoring guide and extension checklist
 docs/PLATFORM_ADAPTERS.md      Adapter contract boundaries and future implementation gates
 docs/TEMPLATE_ARCHITECTURE.md  Template extraction architecture
 README.md                      Overview and usage direction

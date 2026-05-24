@@ -36,6 +36,63 @@ def png_size(path: Path) -> tuple[int, int]:
         return struct.unpack(">II", f.read(8))
 
 
+def test_github_actions_ci_workflow_runs_local_quality_gates() -> None:
+    workflow_path = ROOT / ".github" / "workflows" / "ci.yml"
+    assert workflow_path.exists()
+    text = workflow_path.read_text(encoding="utf-8")
+    required_snippets = [
+        "name: CI",
+        "pull_request:",
+        "push:",
+        "branches: [main]",
+        "actions/checkout@v4",
+        "actions/setup-python@v5",
+        "python-version: '3.12'",
+        "python -m pip install -e .[dev,validate]",
+        "python -m json.tool campaign.schema.json",
+        "python social_pack/cli.py validate examples/campaign.example.json",
+        "python social_pack/cli.py validate-adapters contracts/platform-adapters.json",
+        "python social_pack/cli.py validate-registries --json",
+        "python scripts/validate_templates.py",
+        "python -m py_compile social_pack/cli.py scripts/validate_templates.py",
+        "python -m pytest tests/ -q",
+        "git diff --check",
+    ]
+    for snippet in required_snippets:
+        assert snippet in text
+    forbidden = ["secrets.", "deploy", "publish", "playwright install", "curl "]
+    lowered = text.lower()
+    for token in forbidden:
+        assert token not in lowered
+
+
+def test_registry_authoring_guide_documents_safe_extension_workflow() -> None:
+    guide_path = ROOT / "docs" / "REGISTRIES.md"
+    assert guide_path.exists()
+    text = guide_path.read_text(encoding="utf-8")
+    required = [
+        "# Registry Authoring Guide",
+        "presets/campaign-presets.json",
+        "presets/platform-aliases.json",
+        "templates/template-registry.json",
+        "recommended_platforms",
+        "social-pack validate-registries --json",
+        "python scripts/validate_templates.py",
+        "python -m pytest tests/ -q",
+        "No credentials",
+        "No platform publishing",
+        "Checklist",
+    ]
+    for snippet in required:
+        assert snippet in text
+
+
+def test_readme_links_registry_authoring_guide_and_ci() -> None:
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "docs/REGISTRIES.md" in text
+    assert ".github/workflows/ci.yml" in text
+
+
 def test_validate_accepts_example_campaign() -> None:
     result = run_cli("validate", str(EXAMPLE))
     assert result.returncode == 0, result.stderr

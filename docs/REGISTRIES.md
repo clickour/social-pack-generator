@@ -1,0 +1,158 @@
+# Registry Authoring Guide
+
+This guide explains how to safely extend Social Pack Generator registries without adding hard-coded product logic or platform side effects.
+
+## Registry files
+
+The local MVP uses three data-backed registries:
+
+```text
+presets/campaign-presets.json
+presets/platform-aliases.json
+templates/template-registry.json
+```
+
+Their schemas live next to them:
+
+```text
+presets/campaign-presets.schema.json
+presets/platform-aliases.schema.json
+templates/template-registry.schema.json
+```
+
+## Safety boundaries
+
+- No credentials in registry files.
+- No platform publishing from registry changes.
+- No endpoint URLs, tokens, account secrets, or production account identifiers.
+- No brand-specific product identity in templates; brand names belong in campaign data.
+- No generated outputs committed from local smoke runs.
+
+## Add or update a campaign preset
+
+Edit:
+
+```text
+presets/campaign-presets.json
+```
+
+Each preset should define:
+
+- `id`
+- `label`
+- `description`
+- `defaults.industry`
+- `defaults.content_category`
+- `defaults.visual_style`
+- `defaults.tone`
+- `recommended_platforms`
+
+Rules:
+
+1. Keep preset ids sorted alphabetically.
+2. Keep preset ids unique.
+3. `recommended_platforms` must use aliases from `presets/platform-aliases.json`.
+4. Presets provide starter defaults only; they must not imply posting, scheduling, credentials, or paid generation.
+
+## Add or update a platform alias
+
+Edit:
+
+```text
+presets/platform-aliases.json
+```
+
+Each alias maps a user-facing CLI token to an adapter:
+
+```json
+{
+  "alias": "linkedin-document",
+  "adapter": "linkedin_document_carousel"
+}
+```
+
+Rules:
+
+1. Keep aliases sorted alphabetically.
+2. Keep aliases unique.
+3. Alias adapters must have a corresponding renderable template in `templates/template-registry.json` for v0.1 local rendering.
+4. Aliases do not define API credentials or publishing behavior.
+
+## Add or update a template entry
+
+Edit:
+
+```text
+templates/template-registry.json
+```
+
+Each template entry should define:
+
+- `id`
+- `name`
+- `adapter`
+- `canvas.width`
+- `canvas.height`
+- `canvas.format`
+- `canvas.safe_area`
+- `source.html`
+- `source.css`
+- `slots`
+- `quality_gates`
+
+Rules:
+
+1. Template ids must be unique.
+2. Template adapters must be unique unless a future multi-template selection policy is explicitly designed.
+3. Every template adapter must have at least one alias in `presets/platform-aliases.json`.
+4. `source.html` and every CSS path must exist.
+5. Include required quality gates: `dimension_check`, `safe_area_check`, and `hash_manifest`.
+
+## Checklist
+
+Before committing any registry change, run:
+
+```bash
+social-pack validate-registries --json
+python scripts/validate_templates.py
+python -m pytest tests/ -q
+```
+
+Recommended full local gate:
+
+```bash
+python -m json.tool presets/campaign-presets.json >/tmp/campaign-presets.validated.json
+python -m json.tool presets/platform-aliases.json >/tmp/platform-aliases.validated.json
+python -m json.tool templates/template-registry.json >/tmp/template-registry.validated.json
+python social_pack/cli.py validate-registries --json
+python social_pack/cli.py list-platforms --json
+python scripts/validate_templates.py
+python -m pytest tests/ -q
+```
+
+## What `validate-registries` checks
+
+```text
+template_adapters_unique
+template_adapters_have_aliases
+alias_adapters_have_templates
+recommended_platforms_resolve
+```
+
+Exit codes:
+
+```text
+0 = all registry consistency checks pass
+1 = semantic registry consistency failure
+2 = malformed JSON, schema validation failure, or CLI error
+```
+
+## CI
+
+The repository CI workflow is:
+
+```text
+.github/workflows/ci.yml
+```
+
+It runs JSON syntax checks, CLI contract checks, `validate-registries`, static template checks, Python compile checks, pytest, and whitespace-safe diff checks on pushes and pull requests targeting `main`.
