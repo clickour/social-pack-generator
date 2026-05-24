@@ -55,6 +55,7 @@ Then run:
 social-pack validate examples/campaign.example.json
 social-pack validate-adapters contracts/platform-adapters.json
 social-pack list-templates --json
+social-pack list-presets --json
 social-pack new-campaign \
   --campaign-id my-campaign-001 \
   --brand-name "My Brand" \

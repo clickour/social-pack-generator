@@ -36,9 +36,18 @@ def main() -> None:
     campaign_example = load_json(ROOT / "examples" / "campaign.example.json")
     registry_schema = load_json(ROOT / "templates" / "template-registry.schema.json")
     registry = load_json(ROOT / "templates" / "template-registry.json")
+    preset_schema = load_json(ROOT / "presets" / "campaign-presets.schema.json")
+    presets = load_json(ROOT / "presets" / "campaign-presets.json")
 
     validate_with_jsonschema(campaign_example, campaign_schema, "campaign example")
     validate_with_jsonschema(registry, registry_schema, "template registry")
+    validate_with_jsonschema(presets, preset_schema, "campaign presets")
+
+    preset_ids = [preset["id"] for preset in presets["presets"]]
+    if preset_ids != sorted(preset_ids):
+        raise AssertionError("campaign preset ids must be sorted")
+    if len(preset_ids) != len(set(preset_ids)):
+        raise AssertionError("campaign preset ids must be unique")
 
     templates = registry["templates"]
     if len(templates) < 3:

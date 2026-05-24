@@ -33,7 +33,8 @@ Status: completed for installable local pack scaffolding.
 - Generate deterministic output directory structure.
 - Write manifest and SHA256 files.
 - Add `validate`, `validate-adapters`, `list-templates`, and `generate` commands.
-- Add `new-campaign` to create schema-valid starter campaign JSON without overwriting unless `--force` is supplied; includes starter presets and platform alias selection.
+- Add `presets/campaign-presets.json` and schema validation for data-backed starter presets.
+- Add `list-presets` and `new-campaign` to create schema-valid starter campaign JSON without overwriting unless `--force` is supplied; includes starter presets and platform alias selection.
 - Add `pyproject.toml` packaging and `social-pack` console script.
 - Verify installed `social-pack` can run the full local MVP pipeline through ZIP export.
 - Add `social-pack inspect` to report handoff readiness from manifest, previews, PNGs, contact sheet, ZIP hash, non-actions, and local-only safety checks.

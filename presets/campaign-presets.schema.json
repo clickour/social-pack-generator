@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/clickour/social-pack-generator/presets/campaign-presets.schema.json",
+  "title": "Social Pack Generator Campaign Presets",
+  "type": "object",
+  "required": ["schema_version", "preset_kind", "presets"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "0.1.0" },
+    "preset_kind": { "type": "string", "const": "campaign_presets" },
+    "presets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "description", "defaults"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,60}$"
+          },
+          "label": { "type": "string" },
+          "description": { "type": "string" },
+          "defaults": {
+            "type": "object",
+            "required": ["industry", "content_category", "visual_style", "tone"],
+            "properties": {
+              "industry": { "type": "string" },
+              "content_category": { "type": "string" },
+              "visual_style": { "type": "string" },
+              "tone": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

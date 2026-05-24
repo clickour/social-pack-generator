@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1.0",
+  "preset_kind": "campaign_presets",
+  "presets": [
+    {
+      "id": "custom",
+      "label": "Custom",
+      "description": "Neutral starter defaults for a brand story campaign.",
+      "defaults": {
+        "industry": "custom",
+        "content_category": "brand_story",
+        "visual_style": "clean_modern_minimalist",
+        "tone": "clear, useful, human, not too salesy"
+      }
+    },
+    {
+      "id": "food_beverage",
+      "label": "Food & Beverage",
+      "description": "Starter defaults for cafes, restaurants, food launches, and seasonal offers.",
+      "defaults": {
+        "industry": "food_beverage",
+        "content_category": "product_launch",
+        "visual_style": "premium_editorial_photography",
+        "tone": "warm, sensory, refined, not too salesy"
+      }
+    },
+    {
+      "id": "travel_tourism",
+      "label": "Travel & Tourism",
+      "description": "Starter defaults for routes, itineraries, destinations, and saveable travel guides.",
+      "defaults": {
+        "industry": "travel_tourism",
+        "content_category": "route_or_itinerary",
+        "visual_style": "hand_painted_travel_editorial",
+        "tone": "warm, practical, route-aware, saveable"
+      }
+    }
+  ]
+}

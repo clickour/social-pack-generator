@@ -51,28 +51,6 @@ PLATFORM_ALIASES = {
     "twitter-thread": "x_thread",
     "x_thread": "x_thread",
 }
-CAMPAIGN_PRESETS = {
-    "custom": {
-        "industry": "custom",
-        "content_category": "brand_story",
-        "visual_style": "clean_modern_minimalist",
-        "tone": "clear, useful, human, not too salesy",
-    },
-    "food_beverage": {
-        "industry": "food_beverage",
-        "content_category": "product_launch",
-        "visual_style": "premium_editorial_photography",
-        "tone": "warm, sensory, refined, not too salesy",
-    },
-    "travel_tourism": {
-        "industry": "travel_tourism",
-        "content_category": "route_or_itinerary",
-        "visual_style": "hand_painted_travel_editorial",
-        "tone": "warm, practical, route-aware, saveable",
-    },
-}
-
-
 class CliError(Exception):
     pass
 
@@ -112,6 +90,19 @@ def load_registry() -> dict[str, Any]:
     return registry
 
 
+def load_campaign_presets() -> dict[str, dict[str, Any]]:
+    registry = load_json(ROOT / "presets" / "campaign-presets.json")
+    schema = load_json(ROOT / "presets" / "campaign-presets.schema.json")
+    validate_jsonschema(registry, schema, "campaign presets")
+    presets = registry.get("presets", [])
+    preset_ids = [item["id"] for item in presets]
+    if preset_ids != sorted(preset_ids):
+        raise CliError("campaign presets must be sorted by id")
+    if len(preset_ids) != len(set(preset_ids)):
+        raise CliError("campaign preset ids must be unique")
+    return {item["id"]: item for item in presets}
+
+
 def slug_safe(value: str) -> str:
     return "".join(ch if ch.isalnum() or ch == "-" else "-" for ch in value.lower()).strip("-")
 
@@ -148,7 +139,7 @@ def resolve_campaign_platforms(platforms_text: str | None) -> list[dict[str, Any
 
 
 def starter_campaign(args: argparse.Namespace) -> dict[str, Any]:
-    preset = CAMPAIGN_PRESETS[args.preset]
+    preset = load_campaign_presets()[args.preset]["defaults"]
     industry = args.industry or preset["industry"]
     content_category = args.content_category or preset["content_category"]
     visual_style = args.visual_style or preset["visual_style"]
@@ -601,6 +592,28 @@ def cmd_list_templates(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_list_presets(args: argparse.Namespace) -> int:
+    preset_registry = load_campaign_presets()
+    presets = [
+        {
+            "id": preset_id,
+            "label": preset["label"],
+            "description": preset["description"],
+            "industry": preset["defaults"]["industry"],
+            "content_category": preset["defaults"]["content_category"],
+            "visual_style": preset["defaults"]["visual_style"],
+            "tone": preset["defaults"]["tone"],
+        }
+        for preset_id, preset in preset_registry.items()
+    ]
+    if args.json:
+        emit({"ok": True, "schema_version": "0.1.0", "presets": presets})
+    else:
+        for preset in presets:
+            print(f"{preset['id']}\t{preset['industry']}\t{preset['content_category']}\t{preset['visual_style']}")
+    return 0
+
+
 def cmd_new_campaign(args: argparse.Namespace) -> int:
     output = Path(args.output)
     if output.exists() and not args.force:
@@ -816,13 +829,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_templates.add_argument("--json", action="store_true")
     p_templates.set_defaults(func=cmd_list_templates)
 
+    p_presets = sub.add_parser("list-presets", help="List campaign starter presets.")
+    p_presets.add_argument("--json", action="store_true")
+    p_presets.set_defaults(func=cmd_list_presets)
+
     p_new = sub.add_parser("new-campaign", help="Create a schema-valid starter campaign JSON file.")
     p_new.add_argument("--campaign-id", required=True, help="Stable slug, e.g. local-cafe-spring-launch-001.")
     p_new.add_argument("--brand-name", required=True, help="Client or campaign brand name; stored as campaign data only.")
     p_new.add_argument("--topic", required=True, help="Campaign topic or launch theme.")
     p_new.add_argument("--output", required=True, help="Path for the new campaign JSON file.")
     p_new.add_argument("--workspace-name", default="Starter Workspace")
-    p_new.add_argument("--preset", default="custom", choices=sorted(CAMPAIGN_PRESETS), help="Starter defaults for industry, content category, visual style, and tone.")
+    p_new.add_argument("--preset", default="custom", choices=sorted(load_campaign_presets()), help="Starter defaults for industry, content category, visual style, and tone.")
     p_new.add_argument("--platforms", help="Comma-separated platform aliases, e.g. ig-carousel,ig-story,x-thread.")
     p_new.add_argument("--industry")
     p_new.add_argument("--locale", default="zh-TW")

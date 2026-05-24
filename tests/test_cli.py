@@ -184,6 +184,46 @@ def test_list_templates_returns_registry_entries() -> None:
     assert "editorial-instagram-story-frame" in template_ids
 
 
+def test_campaign_presets_registry_exists_and_validates() -> None:
+    preset_path = ROOT / "presets" / "campaign-presets.json"
+    schema_path = ROOT / "presets" / "campaign-presets.schema.json"
+    assert preset_path.exists()
+    assert schema_path.exists()
+
+    presets = json.loads(preset_path.read_text(encoding="utf-8"))
+    assert presets["schema_version"] == "0.1.0"
+    preset_ids = [item["id"] for item in presets["presets"]]
+    assert preset_ids == sorted(preset_ids)
+    assert {"custom", "food_beverage", "travel_tourism"}.issubset(set(preset_ids))
+    travel = next(item for item in presets["presets"] if item["id"] == "travel_tourism")
+    assert travel["defaults"]["content_category"] == "route_or_itinerary"
+    assert travel["defaults"]["visual_style"] == "hand_painted_travel_editorial"
+
+
+def test_list_presets_returns_registry_entries() -> None:
+    result = run_cli("list-presets", "--json")
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["schema_version"] == "0.1.0"
+    preset_ids = [item["id"] for item in payload["presets"]]
+    assert "custom" in preset_ids
+    assert "food_beverage" in preset_ids
+    assert "travel_tourism" in preset_ids
+    travel = next(item for item in payload["presets"] if item["id"] == "travel_tourism")
+    assert travel["industry"] == "travel_tourism"
+    assert travel["content_category"] == "route_or_itinerary"
+    assert travel["visual_style"] == "hand_painted_travel_editorial"
+
+
+def test_list_presets_human_output_includes_columns() -> None:
+    result = run_cli("list-presets")
+    assert result.returncode == 0, result.stderr
+    assert "travel_tourism" in result.stdout
+    assert "route_or_itinerary" in result.stdout
+    assert "hand_painted_travel_editorial" in result.stdout
+
+
 def test_new_campaign_writes_schema_valid_starter_file(tmp_path: Path) -> None:
     campaign_path = tmp_path / "campaign.json"
     result = run_cli(

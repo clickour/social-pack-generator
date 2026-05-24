@@ -43,6 +43,19 @@ List registered templates:
 social-pack list-templates --json
 ```
 
+List data-backed starter campaign presets:
+
+```bash
+social-pack list-presets --json
+```
+
+Preset data lives in:
+
+```text
+presets/campaign-presets.json
+presets/campaign-presets.schema.json
+```
+
 Create a starter campaign file:
 
 ```bash
