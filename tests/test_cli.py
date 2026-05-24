@@ -93,6 +93,53 @@ def test_readme_links_registry_authoring_guide_and_ci() -> None:
     assert ".github/workflows/ci.yml" in text
 
 
+def test_branch_protection_policy_file_requires_exact_ci_check() -> None:
+    policy_path = ROOT / ".github" / "branch-protection-main.json"
+    assert policy_path.exists()
+    policy = json.loads(policy_path.read_text(encoding="utf-8"))
+    assert policy["branch"] == "main"
+    assert policy["required_status_checks"]["strict"] is True
+    assert policy["required_status_checks"]["contexts"] == ["Local quality gates"]
+    assert policy["required_pull_request_reviews"]["required_approving_review_count"] == 1
+    assert policy["required_pull_request_reviews"]["dismiss_stale_reviews"] is True
+    assert policy["required_conversation_resolution"] is True
+    assert policy["allow_force_pushes"] is False
+    assert policy["allow_deletions"] is False
+    assert policy["non_actions"] == [
+        "no deployment",
+        "no public staging host",
+        "no DNS changes",
+        "no platform publishing",
+        "no GitHub secrets added",
+    ]
+
+
+def test_branch_protection_policy_doc_records_followthrough_evidence() -> None:
+    doc_path = ROOT / ".github" / "BRANCH_PROTECTION.md"
+    assert doc_path.exists()
+    text = doc_path.read_text(encoding="utf-8")
+    required = [
+        "# Branch Protection Policy — main",
+        "Required status check: `Local quality gates`",
+        "Workflow: `CI`",
+        "Branch: `main`",
+        "Remote CI evidence",
+        "actions/runs/26362237511",
+        "a46a1dc0ace59a4d2fe7ddea2df86bc5ab77fa7f",
+        "No deployment",
+        "No public staging host",
+        "No DNS changes",
+        "No platform publishing",
+        "No GitHub secrets added",
+        "Branch protection API attempt",
+        "HTTP 403",
+        "Upgrade to GitHub Pro or make this repository public to enable this feature.",
+        "Policy-as-file active; remote enforcement not applied",
+    ]
+    for snippet in required:
+        assert snippet in text
+
+
 def test_validate_accepts_example_campaign() -> None:
     result = run_cli("validate", str(EXAMPLE))
     assert result.returncode == 0, result.stderr

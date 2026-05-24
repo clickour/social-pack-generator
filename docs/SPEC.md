@@ -22,6 +22,7 @@ Build an open, industry-agnostic generator that converts a campaign brief into h
 - Example campaign validates as JSON.
 - GitHub Actions CI runs local-only quality gates on pushes and pull requests to `main` without secrets, deployment, publishing, or paid/browser install steps.
 - Registry authoring is documented in `docs/REGISTRIES.md`.
+- Remote CI follow-through records the exact required check name `Local quality gates`; branch protection policy is documented in `.github/BRANCH_PROTECTION.md` and `.github/branch-protection-main.json`.
 
 ## Commands
 
@@ -86,6 +87,9 @@ docs/USAGE.md                  Local MVP operating instructions
 docs/REGISTRIES.md             Registry authoring guide and extension checklist
 docs/PLATFORM_ADAPTERS.md      Adapter contract boundaries and future implementation gates
 docs/TEMPLATE_ARCHITECTURE.md  Template extraction architecture
+.github/workflows/ci.yml       GitHub Actions local quality gates
+.github/BRANCH_PROTECTION.md   Branch protection policy and remote CI evidence
+.github/branch-protection-main.json Machine-readable branch protection policy
 README.md                      Overview and usage direction
 ```
 

@@ -42,6 +42,8 @@ Status: completed for installable local pack scaffolding.
 - Add `validate-registries` and static cross-registry hardening for template adapter uniqueness, template↔alias coverage, and preset `recommended_platforms` resolution.
 - Add `.github/workflows/ci.yml` for local-only quality gates on push and pull request.
 - Add `docs/REGISTRIES.md` registry authoring guide with extension rules and checklist.
+- Record remote CI follow-through evidence and the exact required check-run name `Local quality gates` in `.github/BRANCH_PROTECTION.md`.
+- Add `.github/branch-protection-main.json` policy-as-file because GitHub branch protection API returned the private-repo plan blocker.
 - Add `list-presets` and `new-campaign` to create schema-valid starter campaign JSON without overwriting unless `--force` is supplied; includes starter presets and platform alias selection.
 - Add `pyproject.toml` packaging and `social-pack` console script.
 - Verify installed `social-pack` can run the full local MVP pipeline through ZIP export.
