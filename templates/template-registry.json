@@ -2,54 +2,442 @@
   "schema_version": "0.1.0",
   "templates": [
     {
-      "id": "editorial-x-thread-card",
-      "name": "Editorial X Thread Card",
-      "adapter": "x_thread",
-      "canvas": { "width": 1600, "height": 900, "format": "png", "safe_area": { "top": 72, "right": 72, "bottom": 56, "left": 72 } },
-      "source": { "html": "templates/platform/editorial-card.html", "css": ["templates/shared/base.css"], "renderer": "html-css-playwright" },
+      "id": "editorial-facebook-post-card",
+      "name": "Editorial Facebook Post Card",
+      "adapter": "facebook_post",
+      "canvas": {
+        "width": 1200,
+        "height": 630,
+        "format": "png",
+        "safe_area": {
+          "top": 54,
+          "right": 64,
+          "bottom": 54,
+          "left": 64
+        }
+      },
+      "source": {
+        "html": "templates/platform/editorial-card.html",
+        "css": [
+          "templates/shared/base.css"
+        ],
+        "renderer": "html-css-playwright"
+      },
       "slots": [
-        { "name": "brand_name", "type": "text", "required": true, "max_length": 40, "description": "Client brand label, never the product name." },
-        { "name": "kicker", "type": "text", "required": true, "max_length": 36, "description": "Upper-label or section label." },
-        { "name": "headline", "type": "text", "required": true, "max_length": 92, "description": "Main card headline." },
-        { "name": "body", "type": "text", "required": false, "max_length": 150, "description": "Supporting sentence." },
-        { "name": "tag", "type": "text", "required": false, "max_length": 32, "description": "Small CTA or metadata pill." },
-        { "name": "image", "type": "image", "required": true, "description": "Approved source image path or generated candidate." }
+        {
+          "name": "brand_name",
+          "type": "text",
+          "required": true,
+          "max_length": 40,
+          "description": "Client brand label."
+        },
+        {
+          "name": "kicker",
+          "type": "text",
+          "required": true,
+          "max_length": 32,
+          "description": "Platform section label."
+        },
+        {
+          "name": "headline",
+          "type": "text",
+          "required": true,
+          "max_length": 88,
+          "description": "Main platform headline."
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "required": false,
+          "max_length": 150,
+          "description": "Supporting copy."
+        },
+        {
+          "name": "tag",
+          "type": "text",
+          "required": false,
+          "max_length": 34,
+          "description": "CTA or metadata cue."
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "required": true,
+          "description": "Approved source image path or generated candidate."
+        }
       ],
-      "quality_gates": ["dimension_check", "safe_area_check", "legibility_check", "contact_sheet_review", "hash_manifest"],
-      "notes": "Brand-neutral extraction from the PoC 16:9 editorial card pattern."
+      "quality_gates": [
+        "dimension_check",
+        "safe_area_check",
+        "legibility_check",
+        "contact_sheet_review",
+        "hash_manifest"
+      ],
+      "notes": "1.91:1 Facebook feed post card for local handoff packs."
     },
     {
       "id": "editorial-instagram-carousel-card",
       "name": "Editorial Instagram Carousel Card",
       "adapter": "instagram_carousel",
-      "canvas": { "width": 1080, "height": 1350, "format": "png", "safe_area": { "top": 70, "right": 48, "bottom": 44, "left": 58 } },
-      "source": { "html": "templates/platform/editorial-card.html", "css": ["templates/shared/base.css"], "renderer": "html-css-playwright" },
+      "canvas": {
+        "width": 1080,
+        "height": 1350,
+        "format": "png",
+        "safe_area": {
+          "top": 70,
+          "right": 48,
+          "bottom": 44,
+          "left": 58
+        }
+      },
+      "source": {
+        "html": "templates/platform/editorial-card.html",
+        "css": [
+          "templates/shared/base.css"
+        ],
+        "renderer": "html-css-playwright"
+      },
       "slots": [
-        { "name": "brand_name", "type": "text", "required": true, "max_length": 40, "description": "Client brand label." },
-        { "name": "kicker", "type": "text", "required": true, "max_length": 32, "description": "Slide label." },
-        { "name": "headline", "type": "text", "required": true, "max_length": 82, "description": "Large slide headline." },
-        { "name": "body", "type": "text", "required": false, "max_length": 140, "description": "Supporting copy." },
-        { "name": "tag", "type": "text", "required": false, "max_length": 34, "description": "CTA or save cue." },
-        { "name": "image", "type": "image", "required": true, "description": "Approved source image path or generated candidate." }
+        {
+          "name": "brand_name",
+          "type": "text",
+          "required": true,
+          "max_length": 40,
+          "description": "Client brand label."
+        },
+        {
+          "name": "kicker",
+          "type": "text",
+          "required": true,
+          "max_length": 32,
+          "description": "Slide label."
+        },
+        {
+          "name": "headline",
+          "type": "text",
+          "required": true,
+          "max_length": 82,
+          "description": "Large slide headline."
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "required": false,
+          "max_length": 140,
+          "description": "Supporting copy."
+        },
+        {
+          "name": "tag",
+          "type": "text",
+          "required": false,
+          "max_length": 34,
+          "description": "CTA or save cue."
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "required": true,
+          "description": "Approved source image path or generated candidate."
+        }
       ],
-      "quality_gates": ["dimension_check", "safe_area_check", "legibility_check", "no_tofu_or_garbled_text", "contact_sheet_review", "hash_manifest"],
+      "quality_gates": [
+        "dimension_check",
+        "safe_area_check",
+        "legibility_check",
+        "no_tofu_or_garbled_text",
+        "contact_sheet_review",
+        "hash_manifest"
+      ],
       "notes": "4:5 carousel card with premium editorial overlay and deterministic text rendering."
     },
     {
       "id": "editorial-instagram-story-frame",
       "name": "Editorial Instagram Story Frame",
       "adapter": "instagram_story",
-      "canvas": { "width": 1080, "height": 1920, "format": "png", "safe_area": { "top": 120, "right": 62, "bottom": 170, "left": 62 } },
-      "source": { "html": "templates/platform/editorial-card.html", "css": ["templates/shared/base.css"], "renderer": "html-css-playwright" },
+      "canvas": {
+        "width": 1080,
+        "height": 1920,
+        "format": "png",
+        "safe_area": {
+          "top": 120,
+          "right": 62,
+          "bottom": 170,
+          "left": 62
+        }
+      },
+      "source": {
+        "html": "templates/platform/editorial-card.html",
+        "css": [
+          "templates/shared/base.css"
+        ],
+        "renderer": "html-css-playwright"
+      },
       "slots": [
-        { "name": "brand_name", "type": "text", "required": true, "max_length": 36, "description": "Client brand label." },
-        { "name": "kicker", "type": "text", "required": true, "max_length": 28, "description": "Story frame label." },
-        { "name": "headline", "type": "text", "required": true, "max_length": 70, "description": "Story headline." },
-        { "name": "tag", "type": "text", "required": false, "max_length": 28, "description": "Reply/DM cue or metadata." },
-        { "name": "image", "type": "image", "required": true, "description": "Approved source image path or generated candidate." }
+        {
+          "name": "brand_name",
+          "type": "text",
+          "required": true,
+          "max_length": 36,
+          "description": "Client brand label."
+        },
+        {
+          "name": "kicker",
+          "type": "text",
+          "required": true,
+          "max_length": 28,
+          "description": "Story frame label."
+        },
+        {
+          "name": "headline",
+          "type": "text",
+          "required": true,
+          "max_length": 70,
+          "description": "Story headline."
+        },
+        {
+          "name": "tag",
+          "type": "text",
+          "required": false,
+          "max_length": 28,
+          "description": "Reply/DM cue or metadata."
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "required": true,
+          "description": "Approved source image path or generated candidate."
+        }
       ],
-      "quality_gates": ["dimension_check", "safe_area_check", "caption_legibility_check", "thumbnail_review", "hash_manifest"],
+      "quality_gates": [
+        "dimension_check",
+        "safe_area_check",
+        "caption_legibility_check",
+        "thumbnail_review",
+        "hash_manifest"
+      ],
       "notes": "Story image frame. MP4 composition will sequence these frames in a later render pipeline step."
+    },
+    {
+      "id": "editorial-linkedin-document-card",
+      "name": "Editorial LinkedIn Document Card",
+      "adapter": "linkedin_document_carousel",
+      "canvas": {
+        "width": 1080,
+        "height": 1350,
+        "format": "png",
+        "safe_area": {
+          "top": 72,
+          "right": 58,
+          "bottom": 58,
+          "left": 58
+        }
+      },
+      "source": {
+        "html": "templates/platform/editorial-card.html",
+        "css": [
+          "templates/shared/base.css"
+        ],
+        "renderer": "html-css-playwright"
+      },
+      "slots": [
+        {
+          "name": "brand_name",
+          "type": "text",
+          "required": true,
+          "max_length": 40,
+          "description": "Client brand label."
+        },
+        {
+          "name": "kicker",
+          "type": "text",
+          "required": true,
+          "max_length": 32,
+          "description": "Platform section label."
+        },
+        {
+          "name": "headline",
+          "type": "text",
+          "required": true,
+          "max_length": 84,
+          "description": "Main platform headline."
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "required": false,
+          "max_length": 145,
+          "description": "Supporting copy."
+        },
+        {
+          "name": "tag",
+          "type": "text",
+          "required": false,
+          "max_length": 34,
+          "description": "CTA or metadata cue."
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "required": true,
+          "description": "Approved source image path or generated candidate."
+        }
+      ],
+      "quality_gates": [
+        "dimension_check",
+        "safe_area_check",
+        "legibility_check",
+        "contact_sheet_review",
+        "hash_manifest"
+      ],
+      "notes": "4:5 LinkedIn document carousel page using deterministic editorial layout."
+    },
+    {
+      "id": "editorial-pinterest-pin-card",
+      "name": "Editorial Pinterest Pin Card",
+      "adapter": "pinterest_pin",
+      "canvas": {
+        "width": 1000,
+        "height": 1500,
+        "format": "png",
+        "safe_area": {
+          "top": 80,
+          "right": 56,
+          "bottom": 80,
+          "left": 56
+        }
+      },
+      "source": {
+        "html": "templates/platform/editorial-card.html",
+        "css": [
+          "templates/shared/base.css"
+        ],
+        "renderer": "html-css-playwright"
+      },
+      "slots": [
+        {
+          "name": "brand_name",
+          "type": "text",
+          "required": true,
+          "max_length": 40,
+          "description": "Client brand label."
+        },
+        {
+          "name": "kicker",
+          "type": "text",
+          "required": true,
+          "max_length": 32,
+          "description": "Platform section label."
+        },
+        {
+          "name": "headline",
+          "type": "text",
+          "required": true,
+          "max_length": 76,
+          "description": "Main platform headline."
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "required": false,
+          "max_length": 130,
+          "description": "Supporting copy."
+        },
+        {
+          "name": "tag",
+          "type": "text",
+          "required": false,
+          "max_length": 34,
+          "description": "CTA or metadata cue."
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "required": true,
+          "description": "Approved source image path or generated candidate."
+        }
+      ],
+      "quality_gates": [
+        "dimension_check",
+        "safe_area_check",
+        "legibility_check",
+        "contact_sheet_review",
+        "hash_manifest"
+      ],
+      "notes": "2:3 Pinterest pin card for saveable guides and product/catalog content."
+    },
+    {
+      "id": "editorial-x-thread-card",
+      "name": "Editorial X Thread Card",
+      "adapter": "x_thread",
+      "canvas": {
+        "width": 1600,
+        "height": 900,
+        "format": "png",
+        "safe_area": {
+          "top": 72,
+          "right": 72,
+          "bottom": 56,
+          "left": 72
+        }
+      },
+      "source": {
+        "html": "templates/platform/editorial-card.html",
+        "css": [
+          "templates/shared/base.css"
+        ],
+        "renderer": "html-css-playwright"
+      },
+      "slots": [
+        {
+          "name": "brand_name",
+          "type": "text",
+          "required": true,
+          "max_length": 40,
+          "description": "Client brand label, never the product name."
+        },
+        {
+          "name": "kicker",
+          "type": "text",
+          "required": true,
+          "max_length": 36,
+          "description": "Upper-label or section label."
+        },
+        {
+          "name": "headline",
+          "type": "text",
+          "required": true,
+          "max_length": 92,
+          "description": "Main card headline."
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "required": false,
+          "max_length": 150,
+          "description": "Supporting sentence."
+        },
+        {
+          "name": "tag",
+          "type": "text",
+          "required": false,
+          "max_length": 32,
+          "description": "Small CTA or metadata pill."
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "required": true,
+          "description": "Approved source image path or generated candidate."
+        }
+      ],
+      "quality_gates": [
+        "dimension_check",
+        "safe_area_check",
+        "legibility_check",
+        "contact_sheet_review",
+        "hash_manifest"
+      ],
+      "notes": "Brand-neutral extraction from the PoC 16:9 editorial card pattern."
     }
   ]
 }

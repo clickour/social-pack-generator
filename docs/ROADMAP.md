@@ -35,6 +35,8 @@ Status: completed for installable local pack scaffolding.
 - Add `validate`, `validate-adapters`, `list-templates`, and `generate` commands.
 - Add `presets/campaign-presets.json` and schema validation for data-backed starter presets; current starter coverage includes b2b_saas, custom, education_courses, events_community, food_beverage, health_wellness, local_services, real_estate, retail_ecommerce, and travel_tourism.
 - Add `presets/platform-aliases.json` and schema validation so `new-campaign --platforms` resolves aliases from data rather than Python constants.
+- Add preset `recommended_platforms` metadata so omitted `--platforms` resolves per preset; users can still override with explicit platform aliases.
+- Add second-wave local template/canvas support for `linkedin_document_carousel`, `facebook_post`, and `pinterest_pin` with HTML preview and placeholder PNG rendering.
 - Add `list-presets` and `new-campaign` to create schema-valid starter campaign JSON without overwriting unless `--force` is supplied; includes starter presets and platform alias selection.
 - Add `pyproject.toml` packaging and `social-pack` console script.
 - Verify installed `social-pack` can run the full local MVP pipeline through ZIP export.

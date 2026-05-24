@@ -66,12 +66,11 @@ social-pack new-campaign \
   --brand-name "My Brand" \
   --topic "My campaign topic" \
   --preset travel_tourism \
-  --platforms ig-carousel,ig-story,x-thread \
   --output /tmp/my-campaign.json
 social-pack validate /tmp/my-campaign.json
 ```
 
-`new-campaign` writes a schema-valid local starter with local `asset_pack` delivery modes. It refuses to overwrite existing files unless `--force` is supplied.
+`new-campaign` writes a schema-valid local starter with local `asset_pack` delivery modes. It refuses to overwrite existing files unless `--force` is supplied. If `--platforms` is omitted, the preset's `recommended_platforms` are used; pass `--platforms` to override them explicitly.
 
 Useful starter presets:
 
@@ -91,12 +90,24 @@ travel_tourism
 Supported v0.1 platform aliases are data-backed in `presets/platform-aliases.json`:
 
 ```text
+facebook-post / fb-post / facebook_post
 ig-carousel / instagram-carousel / instagram_carousel
 ig-story / instagram-story / instagram_story
+linkedin-document / linkedin-carousel / linkedin_document_carousel
+pinterest-pin / pin / pinterest_pin
 x-thread / twitter-thread / x_thread
 ```
 
-If `--platforms` is omitted, all three v0.1 starter platforms are enabled.
+Currently rendered template/canvas adapters:
+
+```text
+instagram_carousel: 1080×1350
+instagram_story: 1080×1920
+x_thread: 1600×900
+linkedin_document_carousel: 1080×1350
+facebook_post: 1200×630
+pinterest_pin: 1000×1500
+```
 
 ## 3. Generate a local pack
 

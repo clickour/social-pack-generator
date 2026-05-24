@@ -3,6 +3,18 @@
   "preset_kind": "platform_aliases",
   "aliases": [
     {
+      "alias": "facebook-post",
+      "adapter": "facebook_post"
+    },
+    {
+      "alias": "facebook_post",
+      "adapter": "facebook_post"
+    },
+    {
+      "alias": "fb-post",
+      "adapter": "facebook_post"
+    },
+    {
       "alias": "ig-carousel",
       "adapter": "instagram_carousel"
     },
@@ -25,6 +37,30 @@
     {
       "alias": "instagram_story",
       "adapter": "instagram_story"
+    },
+    {
+      "alias": "linkedin-carousel",
+      "adapter": "linkedin_document_carousel"
+    },
+    {
+      "alias": "linkedin-document",
+      "adapter": "linkedin_document_carousel"
+    },
+    {
+      "alias": "linkedin_document_carousel",
+      "adapter": "linkedin_document_carousel"
+    },
+    {
+      "alias": "pin",
+      "adapter": "pinterest_pin"
+    },
+    {
+      "alias": "pinterest-pin",
+      "adapter": "pinterest_pin"
+    },
+    {
+      "alias": "pinterest_pin",
+      "adapter": "pinterest_pin"
     },
     {
       "alias": "twitter-thread",

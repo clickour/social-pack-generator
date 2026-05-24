@@ -27,6 +27,15 @@ def run_cli(*args: str, cwd: Path | None = None, env: dict[str, str] | None = No
     )
 
 
+def png_size(path: Path) -> tuple[int, int]:
+    with path.open("rb") as f:
+        assert f.read(8) == b"\x89PNG\r\n\x1a\n"
+        length = struct.unpack(">I", f.read(4))[0]
+        assert f.read(4) == b"IHDR"
+        assert length == 13
+        return struct.unpack(">II", f.read(8))
+
+
 def test_validate_accepts_example_campaign() -> None:
     result = run_cli("validate", str(EXAMPLE))
     assert result.returncode == 0, result.stderr
@@ -294,6 +303,88 @@ def test_new_campaign_platform_aliases_are_data_backed(tmp_path: Path) -> None:
     assert campaign["platforms"] == [
         {"adapter": "instagram_carousel", "delivery_mode": "asset_pack", "enabled": True}
     ]
+
+
+def test_presets_include_recommended_platforms() -> None:
+    presets = json.loads((ROOT / "presets" / "campaign-presets.json").read_text(encoding="utf-8"))
+    by_id = {item["id"]: item for item in presets["presets"]}
+    assert by_id["travel_tourism"]["recommended_platforms"] == ["ig-carousel", "x-thread"]
+    assert by_id["events_community"]["recommended_platforms"] == ["ig-story", "x-thread"]
+    assert by_id["b2b_saas"]["recommended_platforms"] == ["linkedin-document", "x-thread"]
+
+
+def test_new_campaign_uses_preset_recommended_platforms_when_omitted(tmp_path: Path) -> None:
+    campaign_path = tmp_path / "b2b.json"
+    result = run_cli(
+        "new-campaign",
+        "--campaign-id",
+        "b2b-default-platforms-001",
+        "--brand-name",
+        "B2B Brand",
+        "--topic",
+        "B2B default platforms",
+        "--preset",
+        "b2b_saas",
+        "--output",
+        str(campaign_path),
+    )
+    assert result.returncode == 0, result.stderr
+    campaign = json.loads(campaign_path.read_text(encoding="utf-8"))
+    assert campaign["platforms"] == [
+        {"adapter": "linkedin_document_carousel", "delivery_mode": "asset_pack", "enabled": True},
+        {"adapter": "x_thread", "delivery_mode": "asset_pack", "enabled": True},
+    ]
+
+
+def test_template_registry_includes_second_wave_platforms() -> None:
+    result = run_cli("list-templates", "--json")
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    by_adapter = {item["adapter"]: item for item in payload["templates"]}
+    assert by_adapter["linkedin_document_carousel"]["canvas"] == {
+        "width": 1080,
+        "height": 1350,
+        "format": "png",
+        "safe_area": {"top": 72, "right": 58, "bottom": 58, "left": 58},
+    }
+    assert by_adapter["facebook_post"]["canvas"]["width"] == 1200
+    assert by_adapter["facebook_post"]["canvas"]["height"] == 630
+    assert by_adapter["pinterest_pin"]["canvas"]["width"] == 1000
+    assert by_adapter["pinterest_pin"]["canvas"]["height"] == 1500
+
+
+def test_second_wave_platforms_render_png_dimensions(tmp_path: Path) -> None:
+    campaign_path = tmp_path / "second-wave.json"
+    create = run_cli(
+        "new-campaign",
+        "--campaign-id",
+        "second-wave-platforms-001",
+        "--brand-name",
+        "Second Wave Brand",
+        "--topic",
+        "Second wave platforms",
+        "--platforms",
+        "linkedin-document,facebook-post,pinterest-pin",
+        "--output",
+        str(campaign_path),
+    )
+    assert create.returncode == 0, create.stderr
+    output_root = tmp_path / "outputs"
+    generate = run_cli("generate", str(campaign_path), "--output-root", str(output_root), "--dry-run", "--render-html")
+    assert generate.returncode == 0, generate.stderr
+    pack_dir = output_root / "second-wave-platforms-001"
+    render = run_cli("render-png", str(pack_dir), "--renderer", "pillow-placeholder")
+    assert render.returncode == 0, render.stderr
+    expected = {
+        "linkedin_document_carousel.png": (1080, 1350),
+        "facebook_post.png": (1200, 630),
+        "pinterest_pin.png": (1000, 1500),
+    }
+    for name, dims in expected.items():
+        assert png_size(pack_dir / "renders" / name) == dims
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["selected_platforms"] == ["linkedin_document_carousel", "facebook_post", "pinterest_pin"]
+    assert len(manifest["rendered_previews"]) == 3
 
 
 def test_list_presets_returns_registry_entries() -> None:

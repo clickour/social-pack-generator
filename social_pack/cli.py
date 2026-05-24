@@ -25,11 +25,17 @@ ADAPTER_TEMPLATE = {
     "x_thread": "editorial-x-thread-card",
     "instagram_carousel": "editorial-instagram-carousel-card",
     "instagram_story": "editorial-instagram-story-frame",
+    "linkedin_document_carousel": "editorial-linkedin-document-card",
+    "facebook_post": "editorial-facebook-post-card",
+    "pinterest_pin": "editorial-pinterest-pin-card",
 }
 TEMPLATE_CANVAS = {
     "x_thread": (1600, 900),
     "instagram_carousel": (1080, 1350),
     "instagram_story": (1080, 1920),
+    "linkedin_document_carousel": (1080, 1350),
+    "facebook_post": (1200, 630),
+    "pinterest_pin": (1000, 1500),
 }
 REQUIRED_PLATFORM_ADAPTERS = ["instagram", "x", "linkedin", "tiktok"]
 ADAPTER_NON_ACTIONS = [
@@ -122,9 +128,10 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def resolve_campaign_platforms(platforms_text: str | None) -> list[dict[str, Any]]:
+def resolve_campaign_platforms(platforms_text: str | None, recommended_platforms: list[str] | None = None) -> list[dict[str, Any]]:
     aliases = load_platform_aliases()
-    tokens = [item.strip() for item in (platforms_text or "ig-carousel,ig-story,x-thread").split(",") if item.strip()]
+    source_platforms = platforms_text or ",".join(recommended_platforms or ["ig-carousel", "ig-story", "x-thread"])
+    tokens = [item.strip() for item in source_platforms.split(",") if item.strip()]
     adapters: list[str] = []
     unknown: list[str] = []
     for token in tokens:
@@ -142,7 +149,8 @@ def resolve_campaign_platforms(platforms_text: str | None) -> list[dict[str, Any
 
 
 def starter_campaign(args: argparse.Namespace) -> dict[str, Any]:
-    preset = load_campaign_presets()[args.preset]["defaults"]
+    preset_entry = load_campaign_presets()[args.preset]
+    preset = preset_entry["defaults"]
     industry = args.industry or preset["industry"]
     content_category = args.content_category or preset["content_category"]
     visual_style = args.visual_style or preset["visual_style"]
@@ -168,7 +176,7 @@ def starter_campaign(args: argparse.Namespace) -> dict[str, Any]:
             },
             "keywords": [item.strip() for item in args.keywords.split(",") if item.strip()],
         },
-        "platforms": resolve_campaign_platforms(args.platforms),
+        "platforms": resolve_campaign_platforms(args.platforms, preset_entry.get("recommended_platforms")),
         "prompt_profile": {
             "content_category": content_category,
             "visual_style": visual_style,
@@ -606,6 +614,7 @@ def cmd_list_presets(args: argparse.Namespace) -> int:
             "content_category": preset["defaults"]["content_category"],
             "visual_style": preset["defaults"]["visual_style"],
             "tone": preset["defaults"]["tone"],
+            "recommended_platforms": preset.get("recommended_platforms", []),
         }
         for preset_id, preset in preset_registry.items()
     ]

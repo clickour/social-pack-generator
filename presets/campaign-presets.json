@@ -11,7 +11,11 @@
         "content_category": "feature_launch",
         "visual_style": "clean_b2b_product_marketing",
         "tone": "clear, credible, outcome-focused, low-hype"
-      }
+      },
+      "recommended_platforms": [
+        "linkedin-document",
+        "x-thread"
+      ]
     },
     {
       "id": "custom",
@@ -22,7 +26,12 @@
         "content_category": "brand_story",
         "visual_style": "clean_modern_minimalist",
         "tone": "clear, useful, human, not too salesy"
-      }
+      },
+      "recommended_platforms": [
+        "ig-carousel",
+        "ig-story",
+        "x-thread"
+      ]
     },
     {
       "id": "education_courses",
@@ -33,7 +42,11 @@
         "content_category": "course_enrollment",
         "visual_style": "friendly_instructional_editorial",
         "tone": "encouraging, practical, learner-centered, specific"
-      }
+      },
+      "recommended_platforms": [
+        "ig-carousel",
+        "pinterest-pin"
+      ]
     },
     {
       "id": "events_community",
@@ -44,7 +57,11 @@
         "content_category": "event_promotion",
         "visual_style": "energetic_community_editorial",
         "tone": "inviting, energetic, clear, time-aware"
-      }
+      },
+      "recommended_platforms": [
+        "ig-story",
+        "x-thread"
+      ]
     },
     {
       "id": "food_beverage",
@@ -55,7 +72,11 @@
         "content_category": "product_launch",
         "visual_style": "premium_editorial_photography",
         "tone": "warm, sensory, refined, not too salesy"
-      }
+      },
+      "recommended_platforms": [
+        "ig-carousel",
+        "ig-story"
+      ]
     },
     {
       "id": "health_wellness",
@@ -66,7 +87,11 @@
         "content_category": "trust_building",
         "visual_style": "calm_clean_wellness_editorial",
         "tone": "calm, evidence-aware, supportive, non-alarmist"
-      }
+      },
+      "recommended_platforms": [
+        "ig-carousel",
+        "facebook-post"
+      ]
     },
     {
       "id": "local_services",
@@ -77,7 +102,11 @@
         "content_category": "service_explainer",
         "visual_style": "approachable_local_editorial",
         "tone": "helpful, trustworthy, direct, locally grounded"
-      }
+      },
+      "recommended_platforms": [
+        "facebook-post",
+        "ig-carousel"
+      ]
     },
     {
       "id": "real_estate",
@@ -88,7 +117,11 @@
         "content_category": "property_showcase",
         "visual_style": "bright_spacious_property_editorial",
         "tone": "polished, informative, spacious, buyer-aware"
-      }
+      },
+      "recommended_platforms": [
+        "ig-carousel",
+        "facebook-post"
+      ]
     },
     {
       "id": "retail_ecommerce",
@@ -99,7 +132,11 @@
         "content_category": "product_launch",
         "visual_style": "premium_product_catalog_editorial",
         "tone": "crisp, benefit-led, stylish, conversion-aware"
-      }
+      },
+      "recommended_platforms": [
+        "ig-carousel",
+        "pinterest-pin"
+      ]
     },
     {
       "id": "travel_tourism",
@@ -110,7 +147,11 @@
         "content_category": "route_or_itinerary",
         "visual_style": "hand_painted_travel_editorial",
         "tone": "warm, practical, route-aware, saveable"
-      }
+      },
+      "recommended_platforms": [
+        "ig-carousel",
+        "x-thread"
+      ]
     }
   ]
 }
