@@ -245,6 +245,64 @@ def test_readme_links_social_prompt_standards() -> None:
     assert "docs/SOCIAL_PROMPT_STANDARDS.md" in readme
 
 
+def test_social_prompt_standards_include_brand_neutral_industry_examples() -> None:
+    text = (ROOT / "docs" / "SOCIAL_PROMPT_STANDARDS.md").read_text(encoding="utf-8")
+    required_industries = [
+        "food_beverage",
+        "retail_ecommerce",
+        "education_courses",
+        "real_estate",
+        "health_wellness",
+        "events_community",
+        "b2b_saas",
+        "local_services",
+        "creator_personal_brand",
+        "nonprofit_public_sector",
+    ]
+    for industry in required_industries:
+        assert industry in text
+    assert "Use these as examples, not lock-ins" in text
+    assert "[SUBJECT]" in text and "[OFFER]" in text and "[CTA]" in text
+
+
+def test_generate_writes_prompt_evidence_packet_for_each_selected_platform(tmp_path: Path) -> None:
+    output_root = tmp_path / "outputs"
+    result = run_cli("generate", str(EXAMPLE), "--output-root", str(output_root), "--dry-run", "--render-html")
+    assert result.returncode == 0, result.stderr
+    pack_dir = Path(json.loads(result.stdout)["output_dir"])
+    evidence_path = pack_dir / "QA" / "prompt-evidence.json"
+    assert evidence_path.exists()
+
+    evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+    assert evidence["schema_version"] == "0.1.0"
+    assert evidence["campaign_id"] == "local-cafe-spring-launch-001"
+    assert evidence["source_standard"] == "docs/SOCIAL_PROMPT_STANDARDS.md"
+    assert evidence["non_actions"] == [
+        "no paid image/video generation",
+        "no social platform publishing",
+        "no platform credential storage",
+        "no production service changes",
+        "no archive copy",
+    ]
+    packets = evidence["prompt_evidence_packets"]
+    assert {item["platform"] for item in packets} == {"instagram_carousel", "instagram_story", "x_thread"}
+    for packet in packets:
+        for key in ["image_generation_prompt", "negative_prompt", "alt_text", "must_show", "must_avoid", "source_metadata"]:
+            assert key in packet
+        assert "North Star Cafe" in packet["image_generation_prompt"]
+        assert "food beverage" in packet["alt_text"].lower()
+        assert isinstance(packet["must_show"], list) and packet["must_show"]
+        assert isinstance(packet["must_avoid"], list) and packet["must_avoid"]
+        assert packet["source_metadata"]["standard_doc"] == "docs/SOCIAL_PROMPT_STANDARDS.md"
+        assert packet["source_metadata"]["template_id"]
+
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["prompt_evidence"]["path"] == "QA/prompt-evidence.json"
+    assert manifest["prompt_evidence"]["packet_count"] == 3
+    assert len(manifest["prompt_evidence"]["sha256"]) == 64
+    assert "QA/prompt-evidence.json" in (pack_dir / "sha256.txt").read_text(encoding="utf-8")
+
+
 def test_ez2fun_taichung_review_campaign_exists_and_uses_travel_platforms() -> None:
     campaign_path = ROOT / "examples" / "ez2fun-taichung-weekend.json"
     assert campaign_path.exists()

@@ -50,6 +50,7 @@ Status: completed for installable local pack scaffolding.
 - Add `pyproject.toml` packaging and `social-pack` console script.
 - Verify installed `social-pack` can run the full local MVP pipeline through ZIP export.
 - Add `social-pack inspect` to report handoff readiness from manifest, previews, PNGs, contact sheet, ZIP hash, non-actions, and local-only safety checks.
+- Generate `QA/prompt-evidence.json` during local pack generation so every selected platform has image prompt, negative prompt, alt text, must-show/must-avoid, and source metadata before any paid generation.
 - Guard publishing-like delivery modes behind `--allow-publish` acknowledgement.
 
 ## Step 4 — Render Pipeline

@@ -287,9 +287,26 @@ Formal handoff should include:
 
 No automatic publishing by default. Platform API posting, scheduling, credentials, public deployment, ad buying, and production service changes require separate explicit approval gates.
 
+## Industry starter examples
+
+Use these as examples, not lock-ins. Keep the placeholders and replace the concrete anchors with campaign data.
+
+| Industry preset | Example [SUBJECT] | Example [OFFER] | Example [CTA] | Visual anchors |
+|---|---|---|---|---|
+| `food_beverage` | seasonal menu launch | limited tasting set / reservation window | Book a table / Save this menu | plated hero dish, kitchen craft, local ingredients, warm table scene |
+| `retail_ecommerce` | product drop | bundle, collection, pre-order, gift guide | Shop the drop / Join waitlist | product texture, packaging, usage context, detail macro |
+| `education_courses` | course enrollment | cohort, workshop, downloadable guide | Enroll / Get the syllabus | instructor moment, learner notes, before/after skill path |
+| `real_estate` | property showcase | open house, neighborhood guide, buyer brief | Book a viewing / Request brochure | natural light, floor plan hints, neighborhood lifestyle |
+| `health_wellness` | service explainer | consultation, program, class pass | Book consult / Start assessment | calm space, practitioner trust, non-diagnostic wellness cues |
+| `events_community` | event promotion | early-bird ticket, community meetup, festival guide | RSVP / Share with a friend | venue atmosphere, people gathering, schedule objects |
+| `b2b_saas` | feature launch | demo, migration support, ROI checklist | Book a demo / Download checklist | workflow panels, team collaboration, product benefit metaphors |
+| `local_services` | service explainer | quote, maintenance plan, booking slot | Request a quote / Schedule service | technician craft, before/after detail, local context |
+| `creator_personal_brand` | newsletter or content series | membership, download, live session | Subscribe / Join the list | creator desk, voice/personality objects, audience proof |
+| `nonprofit_public_sector` | awareness campaign | resource guide, volunteer drive, public notice | Learn more / Volunteer / Share | community impact, accessible information, dignity-first scenes |
+
 ## Prompt evidence packet
 
-For any generated or approved artwork used in a pack, store a machine-readable evidence file near the asset when practical:
+For any generated or approved artwork used in a pack, store a machine-readable evidence file near the asset when practical. Local pack generation should also write `QA/prompt-evidence.json` so downstream review can trace prompt intent before any paid image/video generation happens:
 
 ```json
 {

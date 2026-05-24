@@ -339,6 +339,73 @@ def preview_payload(campaign: dict[str, Any], adapter: str) -> dict[str, Any]:
     }
 
 
+def prompt_evidence_packet(campaign: dict[str, Any], platform: dict[str, Any], template: dict[str, Any] | None) -> dict[str, Any]:
+    workspace = campaign["workspace"]
+    brief = campaign["brief"]
+    profile = campaign["prompt_profile"]
+    adapter = platform["adapter"]
+    keywords = brief.get("keywords", [])
+    keyword_text = ", ".join(keywords) if keywords else "campaign-specific anchors"
+    negative_constraints = profile.get("negative_constraints") or [
+        "no distorted typography",
+        "no illegible small text",
+        "no warped logos",
+        "no low-resolution artifacts",
+        "no unsafe claims",
+    ]
+    canvas = template.get("canvas", {}) if template else {}
+    canvas_text = f"{canvas.get('width')}×{canvas.get('height')}" if canvas else "platform-native canvas"
+    must_show = [
+        f"brand context: {workspace['brand_name']}",
+        f"industry context: {workspace['industry']}",
+        f"subject/topic: {brief['topic']}",
+        f"audience: {brief['audience']}",
+        f"primary CTA: {brief['cta']['primary']}",
+    ]
+    if brief.get("offer"):
+        must_show.append(f"offer/value: {brief['offer']}")
+    industry_label = workspace["industry"].replace("_", " ")
+    return {
+        "platform": adapter,
+        "canvas": canvas,
+        "image_generation_prompt": (
+            f"Create a premium, brand-safe editorial visual for {workspace['brand_name']} "
+            f"in the {workspace['industry']} industry, designed for {adapter} on {canvas_text}. "
+            f"Subject: {brief['topic']}. Audience: {brief['audience']}. "
+            f"Offer/value: {brief.get('offer', brief['objective'])}. CTA: {brief['cta']['primary']}. "
+            f"Visual style: {profile['visual_style']}. Tone: {profile['tone']}. "
+            f"Include subject-specific anchors such as {keyword_text}. Leave natural negative space for deterministic template text."
+        ),
+        "negative_prompt": ", ".join(negative_constraints),
+        "alt_text": f"{workspace['brand_name']} {industry_label} campaign visual about {brief['topic']} for {adapter}.",
+        "must_show": must_show,
+        "must_avoid": list(negative_constraints),
+        "source_metadata": {
+            "standard_doc": "docs/SOCIAL_PROMPT_STANDARDS.md",
+            "template_id": template.get("id") if template else None,
+            "content_category": profile["content_category"],
+            "visual_style": profile["visual_style"],
+            "quality_tier": profile["quality_tier"],
+            "asset_policy": "prompt evidence only; no paid generation performed by local generate",
+        },
+    }
+
+
+def render_prompt_evidence(campaign: dict[str, Any], enabled_platforms: list[dict[str, Any]], template_by_adapter: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    packets = [
+        prompt_evidence_packet(campaign, platform, template_by_adapter.get(platform["adapter"]))
+        for platform in enabled_platforms
+    ]
+    return {
+        "schema_version": "0.1.0",
+        "campaign_id": campaign["campaign_id"],
+        "source_standard": "docs/SOCIAL_PROMPT_STANDARDS.md",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "prompt_evidence_packets": packets,
+        "non_actions": NON_ACTIONS,
+    }
+
+
 def render_preview_html(template_html: str, item: dict[str, Any]) -> str:
     json_payload = json.dumps(item, ensure_ascii=False).replace("</", "<\\/")
     template_html = template_html.replace('href="../shared/base.css"', 'href="../../../templates/shared/base.css"')
@@ -768,6 +835,9 @@ def cmd_generate(args: argparse.Namespace) -> int:
 
     rendered_previews: list[str] = []
     template_by_adapter = templates_by_adapter(registry)
+    prompt_evidence = render_prompt_evidence(campaign, enabled_platforms, template_by_adapter)
+    prompt_evidence_path = pack_dir / "QA" / "prompt-evidence.json"
+    write_text(prompt_evidence_path, json.dumps(prompt_evidence, ensure_ascii=False, indent=2) + "\n")
     if args.render_html:
         for platform in enabled_platforms:
             adapter = platform["adapter"]
@@ -792,6 +862,11 @@ def cmd_generate(args: argparse.Namespace) -> int:
         "selected_platforms": [p["adapter"] for p in enabled_platforms],
         "selected_templates": selected_templates,
         "rendered_previews": rendered_previews,
+        "prompt_evidence": {
+            "path": prompt_evidence_path.relative_to(pack_dir).as_posix(),
+            "packet_count": len(prompt_evidence["prompt_evidence_packets"]),
+            "sha256": sha256_file(prompt_evidence_path),
+        },
         "non_actions": NON_ACTIONS,
     }
     manifest["artifacts"] = collect_artifacts(pack_dir)
