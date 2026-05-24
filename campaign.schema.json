@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/clickour/ez2fun-social-pack-generator/campaign.schema.json",
+  "title": "EZ2Fun Social Pack Campaign",
+  "type": "object",
+  "required": ["campaign_id", "brand", "locale", "topic", "destination", "audience", "platforms", "style", "keywords", "cta"],
+  "properties": {
+    "campaign_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,80}$"
+    },
+    "brand": {
+      "type": "string",
+      "default": "EZ2Fun"
+    },
+    "locale": {
+      "type": "string",
+      "examples": ["en-US", "zh-TW"]
+    },
+    "topic": {
+      "type": "string"
+    },
+    "destination": {
+      "type": "string"
+    },
+    "audience": {
+      "type": "string"
+    },
+    "platforms": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["instagram_carousel", "instagram_story", "x_thread"]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "style": {
+      "type": "object",
+      "required": ["visual", "tone"],
+      "properties": {
+        "visual": { "type": "string" },
+        "tone": { "type": "string" },
+        "layout": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "keywords": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "cta": {
+      "type": "object",
+      "required": ["primary"],
+      "properties": {
+        "primary": { "type": "string" },
+        "secondary": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "role"],
+        "properties": {
+          "path": { "type": "string" },
+          "role": { "type": "string" },
+          "notes": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "default": []
+    }
+  },
+  "additionalProperties": false
+}

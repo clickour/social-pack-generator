@@ -1,0 +1,26 @@
+{
+  "campaign_id": "ez2fun-taichung-weekend-001",
+  "brand": "EZ2Fun",
+  "locale": "en-US",
+  "topic": "Taichung weekend route",
+  "destination": "Taichung, Taiwan",
+  "audience": "Western travelers visiting Taiwan",
+  "platforms": ["instagram_carousel", "instagram_story", "x_thread"],
+  "style": {
+    "visual": "hand-painted travel editorial",
+    "tone": "warm, useful, not too salesy",
+    "layout": "no-frame"
+  },
+  "keywords": [
+    "slow travel",
+    "less detour",
+    "weekend route",
+    "Gaomei Wetlands",
+    "old-town snacks"
+  ],
+  "cta": {
+    "primary": "Comment Taichung",
+    "secondary": "DM your travel style"
+  },
+  "assets": []
+}
