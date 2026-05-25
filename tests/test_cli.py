@@ -802,7 +802,8 @@ def test_pyproject_defines_social_pack_console_script() -> None:
     assert "Pillow>=10" in project["dependencies"]
     assert "playwright>=1.44" in pyproject["project"]["optional-dependencies"]["render"]
     assert pyproject["project"]["scripts"]["social-pack"] == "social_pack.cli:main"
-    assert pyproject["tool"]["setuptools"]["packages"] == ["social_pack"]
+    assert pyproject["project"]["scripts"]["social-pack-dashboard"] == "social_pack_dashboard.app:main"
+    assert pyproject["tool"]["setuptools"]["packages"] == ["social_pack", "social_pack_dashboard"]
 
 
 def test_installed_console_script_can_validate_example_campaign(tmp_path: Path) -> None:

@@ -61,6 +61,35 @@ web/dashboard-prototype.html
 
 It is a local review artifact only. It contains inline HTML/CSS, no external scripts, no CDN references, no analytics, no network calls, and no secret-like fields. It should be opened directly from disk for design and workflow review.
 
+## Phase 5A localhost-only FastAPI shell
+
+The next implementation slice adds a localhost-only FastAPI shell while preserving the CLI as the source of truth:
+
+```bash
+python3 -m pip install -e '.[dashboard]'
+social-pack-dashboard --host 127.0.0.1 --port 8765
+```
+
+Available local endpoints:
+
+```text
+GET  /health
+GET  /api/registries
+POST /api/campaigns/draft
+POST /api/packs/generate
+GET  /api/packs/{campaign_id}/status
+```
+
+The shell reads repo registries, wraps existing `social-pack` CLI commands, and reports manifest / prompt-evidence status for generated packs. It is a localhost-only FastAPI shell: `--host` values other than `127.0.0.1` are rejected.
+
+Safety boundary remains unchanged:
+
+- No provider calls.
+- No social platform publishing.
+- No credential storage.
+- No production service changes.
+- No public hosting or DNS changes.
+
 ## Future implementation gates
 
 After this prototype is accepted, a later Phase 4 slice can choose one of these implementation paths:

@@ -94,13 +94,14 @@ Status: partially completed for local QA and handoff artifacts; contact sheet, P
 
 ## Step 6 — Web Dashboard
 
-Status: started with a contract-first local UI plan and static prototype.
+Status: started with a contract-first local UI plan, static prototype, and localhost-only FastAPI backend shell.
 
-- Add `docs/WEB_DASHBOARD.md` to define the Phase 4 dashboard workflow, safety boundaries, and implementation gates.
+- Add `docs/WEB_DASHBOARD.md` to define the Phase 4/5 dashboard workflow, safety boundaries, and implementation gates.
 - Add `web/dashboard-prototype.html` as a local-only static review artifact mapping the existing CLI workflow into dashboard panels.
+- Add `social_pack_dashboard` with `social-pack-dashboard --host 127.0.0.1 --port 8765` for local health, registry inspection, campaign draft generation, pack generation, and pack status reads.
 - Cover campaign brief form, registry-backed platform selection, prompt evidence preview, reference-lock workflow, QA contact sheet viewer, and export handoff controls.
 - Preserve local-only non-actions: no provider calls, no social platform publishing, no credential storage, no production service changes, and no public hosting or DNS changes.
-- Keep the CLI and JSON registries as the source of truth before any server/dashboard implementation.
+- Keep the CLI and JSON registries as the source of truth before any public server/dashboard implementation.
 
 ## Later — Optional Publishing Adapters
 

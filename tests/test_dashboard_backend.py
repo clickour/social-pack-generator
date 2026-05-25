@@ -1,0 +1,156 @@
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_dashboard_app_factory_is_localhost_only_and_health_reports_non_actions() -> None:
+    from social_pack_dashboard.app import create_app, dashboard_health
+
+    app = create_app()
+    assert getattr(app.state, "bind_host") == "127.0.0.1"
+    assert getattr(app.state, "public_exposure_enabled") is False
+
+    health = dashboard_health()
+    assert health["ok"] is True
+    assert health["service"] == "social-pack-dashboard"
+    assert health["bind_host"] == "127.0.0.1"
+    assert health["public_exposure_enabled"] is False
+    assert health["repo_head"]
+    assert health["non_actions"] == [
+        "no provider calls",
+        "no social platform publishing",
+        "no credential storage",
+        "no production service changes",
+        "no public hosting or DNS changes",
+    ]
+
+
+def test_dashboard_registries_endpoint_reads_source_registries_without_hardcoded_platform_constants() -> None:
+    from social_pack_dashboard.app import create_app
+
+    client = TestClient(create_app())
+    response = client.get("/api/registries")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["ok"] is True
+    assert payload["source"] == "repo registries"
+    assert "campaign_presets" in payload
+    assert "platform_aliases" in payload
+    assert "template_registry" in payload
+    assert "prompt_presets" in payload
+    assert "platform_adapters" in payload
+    assert any(item["alias"] == "ig-carousel" for item in payload["platform_aliases"]["aliases"])
+    adapters = {item["id"]: item for item in payload["platform_adapters"]["adapters"]}
+    assert adapters["instagram"]["media_requirements"]["instagram_story"]["canvas"]["height"] == 1920
+    assert payload["non_actions"]
+
+
+def test_dashboard_draft_endpoint_creates_schema_valid_campaign_without_writing_credentials(tmp_path: Path) -> None:
+    from social_pack_dashboard.app import create_app
+
+    client = TestClient(create_app())
+    response = client.post(
+        "/api/campaigns/draft",
+        json={
+            "campaign_id": "dashboard-draft-001",
+            "brand_name": "Dashboard Brand",
+            "topic": "Launch a local social pack dashboard",
+            "preset": "b2b_saas",
+            "platforms": ["ig-carousel", "x-thread"],
+            "output": str(tmp_path / "dashboard-draft-001.json"),
+        },
+    )
+
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["ok"] is True
+    output = Path(payload["campaign_path"])
+    assert output.exists()
+    campaign = json.loads(output.read_text(encoding="utf-8"))
+    assert campaign["campaign_id"] == "dashboard-draft-001"
+    assert campaign["workspace"]["brand_name"] == "Dashboard Brand"
+    assert [item["adapter"] for item in campaign["platforms"]] == ["instagram_carousel", "x_thread"]
+    forbidden = ["credential", "publish", "api" + "_key", "secret"]
+    lowered = output.read_text(encoding="utf-8").lower()
+    for token in forbidden:
+        assert token not in lowered
+
+
+def test_dashboard_status_endpoint_reads_pack_manifest_and_prompt_evidence(tmp_path: Path) -> None:
+    from social_pack_dashboard.app import create_app
+
+    campaign_path = tmp_path / "status-campaign.json"
+    new_campaign = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "social_pack" / "cli.py"),
+            "new-campaign",
+            "--campaign-id",
+            "dashboard-status-001",
+            "--brand-name",
+            "Dashboard Brand",
+            "--topic",
+            "Dashboard status pack",
+            "--preset",
+            "travel_tourism",
+            "--platforms",
+            "ig-carousel,x-thread",
+            "--output",
+            str(campaign_path),
+        ],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    assert new_campaign.returncode == 0, new_campaign.stderr
+    generate = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "social_pack" / "cli.py"),
+            "generate",
+            str(campaign_path),
+            "--output-root",
+            str(tmp_path / "outputs"),
+            "--dry-run",
+            "--render-html",
+        ],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    assert generate.returncode == 0, generate.stderr
+
+    client = TestClient(create_app())
+    response = client.get("/api/packs/dashboard-status-001/status", params={"output_root": str(tmp_path / "outputs")})
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["ok"] is True
+    assert payload["campaign_id"] == "dashboard-status-001"
+    assert payload["manifest"]["campaign_id"] == "dashboard-status-001"
+    assert payload["prompt_evidence"]["packet_count"] == 2
+    assert payload["workflow_state"] == "prompt_evidence_ready"
+
+
+def test_dashboard_console_script_and_docs_are_registered() -> None:
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert "dashboard = [\"fastapi" in pyproject
+    assert "social-pack-dashboard = \"social_pack_dashboard.app:main\"" in pyproject
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    dashboard_doc = (ROOT / "docs" / "WEB_DASHBOARD.md").read_text(encoding="utf-8")
+    assert "social-pack-dashboard" in readme
+    assert "social-pack-dashboard --host 127.0.0.1" in dashboard_doc
+    assert "localhost-only FastAPI shell" in dashboard_doc

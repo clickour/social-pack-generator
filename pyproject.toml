@@ -28,13 +28,15 @@ dependencies = ["Pillow>=10"]
 [project.optional-dependencies]
 validate = ["jsonschema>=4"]
 render = ["playwright>=1.44"]
-dev = ["pytest>=8", "jsonschema>=4"]
+dashboard = ["fastapi>=0.110", "uvicorn>=0.29"]
+dev = ["pytest>=8", "jsonschema>=4", "fastapi>=0.110", "uvicorn>=0.29"]
 
 [project.scripts]
 social-pack = "social_pack.cli:main"
+social-pack-dashboard = "social_pack_dashboard.app:main"
 
 [tool.setuptools]
-packages = ["social_pack"]
+packages = ["social_pack", "social_pack_dashboard"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
