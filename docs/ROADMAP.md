@@ -13,6 +13,7 @@ Deliverables:
 - Define platform adapter contract in a reasonable, future-proof scope.
 - Add reserved v0.2 adapter metadata for Instagram, X, LinkedIn, and TikTok as contract-only stubs with no endpoints, credentials, outbound calls, or publish implementation.
 - Add `contracts/platform-adapters.schema.json` and `social-pack validate-adapters` to enforce schema and semantic adapter safety gates.
+- Add reserved adapter `media_requirements` metadata for every supported campaign adapter, including platform-native canvas, accepted formats, crop strategy, max asset size, and local QA gates such as safe-area preservation and no blur-padding final output.
 
 ## Step 2 — Template Extraction
 

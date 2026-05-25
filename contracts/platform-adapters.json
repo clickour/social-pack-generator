@@ -35,7 +35,9 @@
       "status": "reserved_requires_future_approval",
       "input": "approved_payload_and_external_runtime_credentials",
       "output": "platform_publish_result",
-      "side_effects": ["platform_publish"]
+      "side_effects": [
+        "platform_publish"
+      ]
     }
   },
   "adapters": [
@@ -47,8 +49,18 @@
       "publish_enabled": false,
       "requires_explicit_approval": true,
       "credential_policy": "do_not_store_in_repo_or_campaign",
-      "supported_campaign_adapters": ["instagram_carousel", "instagram_story", "instagram_reels"],
-      "reserved_outputs": ["carousel_media", "story_media", "reels_media", "caption_text", "upload_order"],
+      "supported_campaign_adapters": [
+        "instagram_carousel",
+        "instagram_story",
+        "instagram_reels"
+      ],
+      "reserved_outputs": [
+        "carousel_media",
+        "story_media",
+        "reels_media",
+        "caption_text",
+        "upload_order"
+      ],
       "endpoints": [],
       "credential_fields": [],
       "interface": {
@@ -66,7 +78,72 @@
         },
         "publish": {
           "status": "reserved_requires_future_approval",
-          "side_effects": ["platform_publish"]
+          "side_effects": [
+            "platform_publish"
+          ]
+        }
+      },
+      "media_requirements": {
+        "instagram_carousel": {
+          "asset_kind": "image_sequence",
+          "canvas": {
+            "width": 1080,
+            "height": 1350,
+            "format": "png"
+          },
+          "accepted_formats": [
+            "png"
+          ],
+          "max_asset_size_mb": 20,
+          "crop_strategy": "subject_aware_crop_from_same_master",
+          "qa_gates": [
+            "platform_native_canvas",
+            "safe_area_preserved",
+            "text_legible",
+            "same_source_product_identity_when_required",
+            "no_blur_padding_final"
+          ]
+        },
+        "instagram_story": {
+          "asset_kind": "image_or_video",
+          "canvas": {
+            "width": 1080,
+            "height": 1920,
+            "format": "png_or_mp4"
+          },
+          "accepted_formats": [
+            "png",
+            "mp4"
+          ],
+          "max_asset_size_mb": 50,
+          "crop_strategy": "shrink_to_fit_complete_subject_before_crop",
+          "qa_gates": [
+            "platform_native_canvas",
+            "safe_area_preserved",
+            "text_legible",
+            "complete_subject_visible",
+            "no_blur_padding_final"
+          ]
+        },
+        "instagram_reels": {
+          "asset_kind": "video",
+          "canvas": {
+            "width": 1080,
+            "height": 1920,
+            "format": "mp4"
+          },
+          "accepted_formats": [
+            "mp4"
+          ],
+          "max_asset_size_mb": 100,
+          "crop_strategy": "shrink_to_fit_complete_subject_before_crop",
+          "qa_gates": [
+            "platform_native_canvas",
+            "safe_area_preserved",
+            "codec_h264",
+            "duration_within_policy",
+            "no_blur_padding_final"
+          ]
         }
       }
     },
@@ -78,8 +155,14 @@
       "publish_enabled": false,
       "requires_explicit_approval": true,
       "credential_policy": "do_not_store_in_repo_or_campaign",
-      "supported_campaign_adapters": ["x_thread"],
-      "reserved_outputs": ["thread_text", "thread_media", "posting_order"],
+      "supported_campaign_adapters": [
+        "x_thread"
+      ],
+      "reserved_outputs": [
+        "thread_text",
+        "thread_media",
+        "posting_order"
+      ],
       "endpoints": [],
       "credential_fields": [],
       "interface": {
@@ -97,7 +180,31 @@
         },
         "publish": {
           "status": "reserved_requires_future_approval",
-          "side_effects": ["platform_publish"]
+          "side_effects": [
+            "platform_publish"
+          ]
+        }
+      },
+      "media_requirements": {
+        "x_thread": {
+          "asset_kind": "image_sequence",
+          "canvas": {
+            "width": 1600,
+            "height": 900,
+            "format": "png"
+          },
+          "accepted_formats": [
+            "png"
+          ],
+          "max_asset_size_mb": 20,
+          "crop_strategy": "subject_aware_crop_from_same_master",
+          "qa_gates": [
+            "platform_native_canvas",
+            "safe_area_preserved",
+            "text_legible",
+            "subject_not_replaced_by_empty_space",
+            "no_blur_padding_final"
+          ]
         }
       }
     },
@@ -109,8 +216,15 @@
       "publish_enabled": false,
       "requires_explicit_approval": true,
       "credential_policy": "do_not_store_in_repo_or_campaign",
-      "supported_campaign_adapters": ["linkedin_document_carousel", "linkedin_post"],
-      "reserved_outputs": ["document_carousel", "post_text", "media_assets"],
+      "supported_campaign_adapters": [
+        "linkedin_document_carousel",
+        "linkedin_post"
+      ],
+      "reserved_outputs": [
+        "document_carousel",
+        "post_text",
+        "media_assets"
+      ],
       "endpoints": [],
       "credential_fields": [],
       "interface": {
@@ -128,7 +242,52 @@
         },
         "publish": {
           "status": "reserved_requires_future_approval",
-          "side_effects": ["platform_publish"]
+          "side_effects": [
+            "platform_publish"
+          ]
+        }
+      },
+      "media_requirements": {
+        "linkedin_document_carousel": {
+          "asset_kind": "document_image_sequence",
+          "canvas": {
+            "width": 1080,
+            "height": 1350,
+            "format": "png"
+          },
+          "accepted_formats": [
+            "png",
+            "pdf"
+          ],
+          "max_asset_size_mb": 100,
+          "crop_strategy": "subject_aware_crop_from_same_master",
+          "qa_gates": [
+            "platform_native_canvas",
+            "safe_area_preserved",
+            "text_legible",
+            "professional_context_preserved",
+            "no_blur_padding_final"
+          ]
+        },
+        "linkedin_post": {
+          "asset_kind": "image_or_text",
+          "canvas": {
+            "width": 1200,
+            "height": 627,
+            "format": "png"
+          },
+          "accepted_formats": [
+            "png"
+          ],
+          "max_asset_size_mb": 20,
+          "crop_strategy": "subject_aware_crop_from_same_master",
+          "qa_gates": [
+            "platform_native_canvas",
+            "safe_area_preserved",
+            "text_legible",
+            "professional_context_preserved",
+            "no_blur_padding_final"
+          ]
         }
       }
     },
@@ -140,8 +299,15 @@
       "publish_enabled": false,
       "requires_explicit_approval": true,
       "credential_policy": "do_not_store_in_repo_or_campaign",
-      "supported_campaign_adapters": ["tiktok_video"],
-      "reserved_outputs": ["vertical_video", "cover_frame", "caption_text", "music_cue_sheet"],
+      "supported_campaign_adapters": [
+        "tiktok_video"
+      ],
+      "reserved_outputs": [
+        "vertical_video",
+        "cover_frame",
+        "caption_text",
+        "music_cue_sheet"
+      ],
       "endpoints": [],
       "credential_fields": [],
       "interface": {
@@ -159,7 +325,31 @@
         },
         "publish": {
           "status": "reserved_requires_future_approval",
-          "side_effects": ["platform_publish"]
+          "side_effects": [
+            "platform_publish"
+          ]
+        }
+      },
+      "media_requirements": {
+        "tiktok_video": {
+          "asset_kind": "video",
+          "canvas": {
+            "width": 1080,
+            "height": 1920,
+            "format": "mp4"
+          },
+          "accepted_formats": [
+            "mp4"
+          ],
+          "max_asset_size_mb": 100,
+          "crop_strategy": "shrink_to_fit_complete_subject_before_crop",
+          "qa_gates": [
+            "platform_native_canvas",
+            "safe_area_preserved",
+            "codec_h264",
+            "duration_within_policy",
+            "no_blur_padding_final"
+          ]
         }
       }
     }

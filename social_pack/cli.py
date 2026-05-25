@@ -946,6 +946,34 @@ def validate_adapter_contract(path: Path) -> dict[str, Any]:
     credential_violations = [str(adapter.get("id")) for adapter in adapters if adapter.get("credential_fields") != [] or adapter.get("credential_policy") != "do_not_store_in_repo_or_campaign"]
     checks.append(check_result("no_credential_fields", not credential_violations, "credential violations: " + ", ".join(credential_violations) if credential_violations else "no credential fields declared"))
 
+    media_coverage_violations: list[str] = []
+    media_safety_violations: list[str] = []
+    for adapter in adapters:
+        adapter_id = str(adapter.get("id"))
+        supported = set(adapter.get("supported_campaign_adapters", []))
+        media_requirements = adapter.get("media_requirements", {})
+        requirement_keys = set(media_requirements.keys())
+        for missing in sorted(supported - requirement_keys):
+            media_coverage_violations.append(f"{adapter_id}:{missing}")
+        for extra in sorted(requirement_keys - supported):
+            media_coverage_violations.append(f"{adapter_id}:unexpected:{extra}")
+        for campaign_adapter, requirement in media_requirements.items():
+            qa_gates = set(requirement.get("qa_gates", []))
+            if "platform_native_canvas" not in qa_gates or "safe_area_preserved" not in qa_gates:
+                media_safety_violations.append(f"{adapter_id}:{campaign_adapter}:missing_core_qa_gates")
+            if "no_blur_padding_final" not in qa_gates:
+                media_safety_violations.append(f"{adapter_id}:{campaign_adapter}:missing_no_blur_padding_final")
+    checks.append(check_result(
+        "media_requirements_cover_supported_campaign_adapters",
+        not media_coverage_violations,
+        ", ".join(media_coverage_violations) if media_coverage_violations else "all supported campaign adapters have media requirements",
+    ))
+    checks.append(check_result(
+        "media_requirements_are_safe_and_local",
+        not media_safety_violations,
+        ", ".join(media_safety_violations) if media_safety_violations else "media requirements include local QA gates and no-blur final policy",
+    ))
+
     interface_violations: list[str] = []
     readonly_violations: list[str] = []
     publish_violations: list[str] = []

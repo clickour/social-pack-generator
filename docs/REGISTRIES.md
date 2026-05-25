@@ -4,13 +4,14 @@ This guide explains how to safely extend Social Pack Generator registries withou
 
 ## Registry files
 
-The local MVP uses four data-backed registries:
+The local MVP uses data-backed registries and contract files:
 
 ```text
 presets/campaign-presets.json
 presets/platform-aliases.json
 prompts/prompt-presets.json
 templates/template-registry.json
+contracts/platform-adapters.json
 ```
 
 Their schemas live next to them:
@@ -20,6 +21,7 @@ presets/campaign-presets.schema.json
 presets/platform-aliases.schema.json
 prompts/prompt-presets.schema.json
 templates/template-registry.schema.json
+contracts/platform-adapters.schema.json
 ```
 
 ## Safety boundaries
@@ -111,6 +113,35 @@ Rules:
 7. Use `social-pack export-image-prompt <pack-dir-or-evidence-json> --platform <adapter> --format dcimage` to produce a one-line `!imagine` handoff for DCimage Bot, or `--format json --output <path>` to produce a structured image API payload.
 8. Use `social-pack export-image-prompts <pack-dir-or-evidence-json> --format json --output <dir>` to batch-export every verified platform packet as `image-prompt-handoff-bundle.json` plus per-platform `*.handoff.json` files. Use `--format dcimage --output <dir>` to write `dcimage-commands.txt` plus per-platform `*.imagine.txt` files. Add `--platforms instagram_carousel,x_thread` to filter the batch. This is a handoff artifact only and must not call paid image providers.
 
+## Add or update platform adapter media requirements
+
+Edit:
+
+```text
+contracts/platform-adapters.json
+```
+
+Each reserved adapter must define `media_requirements` for every `supported_campaign_adapters` entry. These requirements are still metadata-only; they do not enable endpoints, credentials, or publishing.
+
+Each media requirement should define:
+
+- `asset_kind`
+- `canvas.width`
+- `canvas.height`
+- `canvas.format`
+- `accepted_formats`
+- `max_asset_size_mb`
+- `crop_strategy`
+- `qa_gates`
+
+Rules:
+
+1. `media_requirements` keys must exactly cover `supported_campaign_adapters`.
+2. Include `platform_native_canvas`, `safe_area_preserved`, and `no_blur_padding_final` in `qa_gates`.
+3. Use `subject_aware_crop_from_same_master` for landscape/document-style adapters and `shrink_to_fit_complete_subject_before_crop` for vertical Story/Reels/TikTok-style adapters.
+4. Keep `endpoints` and `credential_fields` empty and `publish_enabled: false`.
+5. Validate with `social-pack validate-adapters contracts/platform-adapters.json`.
+
 ## Add or update a template entry
 
 Edit:
@@ -158,6 +189,8 @@ python -m json.tool presets/campaign-presets.json >/tmp/campaign-presets.validat
 python -m json.tool presets/platform-aliases.json >/tmp/platform-aliases.validated.json
 python -m json.tool prompts/prompt-presets.json >/tmp/prompt-presets.validated.json
 python -m json.tool templates/template-registry.json >/tmp/template-registry.validated.json
+python -m json.tool contracts/platform-adapters.json >/tmp/platform-adapters.validated.json
+python social_pack/cli.py validate-adapters contracts/platform-adapters.json
 python social_pack/cli.py validate-registries --json
 python social_pack/cli.py list-platforms --json
 python social_pack/cli.py list-prompts --json

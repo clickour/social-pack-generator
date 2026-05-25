@@ -2202,3 +2202,46 @@ def test_inspect_validates_generated_assets_and_blocks_tampering(tmp_path: Path)
     failed_checks = {check["id"]: check for check in failed_payload["checks"]}
     assert failed_checks["generated_assets_ready"]["status"] == "fail"
     assert "sha256 mismatch x_thread" in failed_checks["generated_assets_ready"]["detail"]
+
+
+def test_platform_adapter_contract_includes_media_requirements_for_supported_campaign_adapters() -> None:
+    contract = json.loads(ADAPTER_CONTRACT.read_text(encoding="utf-8"))
+    by_id = {adapter["id"]: adapter for adapter in contract["adapters"]}
+    instagram = by_id["instagram"]
+    assert "media_requirements" in instagram
+    ig_story = instagram["media_requirements"]["instagram_story"]
+    assert ig_story["asset_kind"] == "image_or_video"
+    assert ig_story["canvas"] == {"width": 1080, "height": 1920, "format": "png_or_mp4"}
+    assert ig_story["crop_strategy"] == "shrink_to_fit_complete_subject_before_crop"
+    assert "no_blur_padding_final" in ig_story["qa_gates"]
+    assert "safe_area_preserved" in ig_story["qa_gates"]
+
+    x_thread = by_id["x"]["media_requirements"]["x_thread"]
+    assert x_thread["canvas"] == {"width": 1600, "height": 900, "format": "png"}
+    assert x_thread["crop_strategy"] == "subject_aware_crop_from_same_master"
+    assert "subject_not_replaced_by_empty_space" in x_thread["qa_gates"]
+
+
+def test_validate_adapters_reports_media_requirement_coverage() -> None:
+    result = run_cli("validate-adapters", str(ADAPTER_CONTRACT))
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    checks = {item["id"]: item for item in payload["checks"]}
+    assert checks["media_requirements_cover_supported_campaign_adapters"]["status"] == "pass"
+    assert checks["media_requirements_are_safe_and_local"]["status"] == "pass"
+
+
+def test_validate_adapters_rejects_missing_media_requirement_for_supported_adapter(tmp_path: Path) -> None:
+    contract = json.loads(ADAPTER_CONTRACT.read_text(encoding="utf-8"))
+    instagram = next(adapter for adapter in contract["adapters"] if adapter["id"] == "instagram")
+    del instagram["media_requirements"]["instagram_story"]
+    bad_path = tmp_path / "platform-adapters.media-missing.json"
+    bad_path.write_text(json.dumps(contract), encoding="utf-8")
+
+    result = run_cli("validate-adapters", str(bad_path))
+
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    checks = {item["id"]: item for item in payload["checks"]}
+    assert checks["media_requirements_cover_supported_campaign_adapters"]["status"] == "fail"
+    assert "instagram:instagram_story" in checks["media_requirements_cover_supported_campaign_adapters"]["detail"]
