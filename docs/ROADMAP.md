@@ -176,6 +176,14 @@ Status: completed for localhost dashboard reference-lock controls.
 - Add frontend controls for approved master image path and identity lock while preserving relative localhost calls only.
 - Phase 13 remains local handoff metadata/crop preview only: no provider calls, no social platform publishing, no credential storage, no production service changes, and no public hosting.
 
+## Step 14 — Phase 14 Reference-lock Dashboard Smoke and Evidence Freeze
+
+Status: completed for the reference-lock browser-smoke gate.
+
+- Extend `scripts/dashboard_browser_smoke.py` with `--phase 14` so the browser drives Draft campaign, Generate pack, Attach master image, Render reference crops, Render PNG, Generate contact sheet, Export ZIP, and Inspect pack.
+- Phase 14 evidence records `phase14-reference-lock-dashboard-smoke.json`, `phase14-reference-lock-dashboard-smoke.png`, `reference_lock_sha256`, `reference_crop_count`, `reference_crops_ready_visible`, and final ZIP/hash readiness.
+- Operators can run `python3 scripts/dashboard_browser_smoke.py --phase 14` to verify product/SKU reference-lock controls without provider calls or publishing.
+
 ## Later — Optional Publishing Adapters
 
 - Instagram Graph API.

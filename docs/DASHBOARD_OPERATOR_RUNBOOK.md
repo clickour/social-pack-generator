@@ -69,6 +69,29 @@ The Phase 11 smoke clicks the complete dashboard path:
 
 It writes `phase11-dashboard-full-smoke.png` and `phase11-dashboard-full-smoke.json`, including `zip_sha256`, `contact_sheet_sha256`, `manifest_sha256`, `generated_image_sha256`, `handoff_ready_visible`, and `artifact_links_visible`.
 
+## Phase 14 reference-lock dashboard smoke
+
+Run the product/SKU same-source reference-lock dashboard smoke:
+
+```bash
+python3 scripts/dashboard_browser_smoke.py --phase 14 --port 8765 --evidence-dir outputs/dashboard-browser-smoke-phase14
+```
+
+The Phase 14 smoke clicks the reference-lock path:
+
+1. Draft campaign
+2. Generate pack
+3. Attach master image
+4. Confirm `reference_locked`
+5. Render reference crops
+6. Confirm `reference_crops_ready`
+7. Render PNG
+8. Generate contact sheet
+9. Export ZIP
+10. Inspect pack
+
+It writes `phase14-reference-lock-dashboard-smoke.png` and `phase14-reference-lock-dashboard-smoke.json`, including `reference_lock_sha256`, `reference_crop_count`, `reference_locked_visible`, `reference_crops_ready_visible`, `zip_sha256`, and `handoff_ready_visible`.
+
 ## Safety boundary
 
 This dashboard preserves the same non-actions as the CLI handoff pipeline:

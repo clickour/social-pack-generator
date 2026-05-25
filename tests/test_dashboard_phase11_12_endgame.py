@@ -44,10 +44,10 @@ def test_phase11_full_smoke_is_exposed_by_cli_flag_without_replacing_phase5d() -
     source = SMOKE_SCRIPT.read_text(encoding="utf-8")
     required = [
         "--phase",
-        "choices=[\"5d\", \"11\"]",
+        "choices=[\"5d\", \"11\", \"14\"]",
         "phase_5d_browser_smoke",
         "phase_11_full_dashboard_handoff_smoke",
-        "Run Phase 5D or Phase 11 localhost dashboard browser smoke.",
+        "Run Phase 5D, Phase 11, or Phase 14 localhost dashboard browser smoke.",
     ]
     for marker in required:
         assert marker in source

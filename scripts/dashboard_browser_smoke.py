@@ -41,7 +41,11 @@ def wait_for_health(base_url: str, timeout_seconds: int = 20) -> dict:
 
 
 def clean_smoke_outputs(campaign_id: str) -> None:
-    for path in [ROOT / "outputs" / campaign_id, ROOT / "outputs" / f"{campaign_id}.campaign.json"]:
+    for path in [
+        ROOT / "outputs" / campaign_id,
+        ROOT / "outputs" / f"{campaign_id}.campaign.json",
+        ROOT / "outputs" / f"{campaign_id}.zip",
+    ]:
         if path.is_dir():
             shutil.rmtree(path)
         elif path.exists():
@@ -257,14 +261,122 @@ def phase_11_full_dashboard_handoff_smoke(port: int, evidence_dir: Path) -> dict
         stop_dashboard_process(process)
 
 
+def phase_14_reference_lock_dashboard_smoke(port: int, evidence_dir: Path) -> dict:
+    from playwright.sync_api import sync_playwright as async_playwright
+
+    campaign_id = "dashboard-phase14-reference-lock-001"
+    clean_smoke_outputs(campaign_id)
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    master_reference = evidence_dir / "phase14-master-reference.png"
+    create_smoke_png(master_reference, size=(1200, 900))
+    base_url = f"http://127.0.0.1:{port}/"
+    process = start_dashboard_process(port)
+    try:
+        health = wait_for_health(base_url)
+        with async_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(viewport={"width": 1500, "height": 1250})
+            page.goto(base_url)
+            page.fill('input[name="campaign_id"]', campaign_id)
+            page.fill('input[name="brand_name"]', "Dashboard Phase 14 Product Brand")
+            page.select_option('select[name="preset"]', "food_beverage")
+            page.fill('textarea[name="topic"]', "Reference-lock product SKU consistency dashboard smoke")
+            page.fill('input[name="output_root"]', "outputs")
+            page.fill('input[name="campaign_path"]', f"outputs/{campaign_id}.campaign.json")
+            page.wait_for_selector('input[name="platforms"][value="ig-carousel"]')
+            page.evaluate("""
+                () => document.querySelectorAll('input[name="platforms"]').forEach((item) => { item.checked = false; })
+            """)
+            for alias in ["ig-carousel", "ig-story"]:
+                page.check(f'input[name="platforms"][value="{alias}"]')
+            page.click("#draftCampaign")
+            page.wait_for_function("document.querySelector('#draftResult').textContent.includes('campaign_path')")
+            page.click("#generatePack")
+            page.wait_for_function("document.querySelector('#packStatus').textContent.includes('prompt_evidence_ready')")
+
+            page.click('[data-nav="evidence"]')
+            page.fill('input[name="master_image_source"]', str(master_reference))
+            page.select_option('select[name="identity_lock"]', "product-sku")
+            page.click("#attachMasterImage")
+            page.wait_for_function("document.querySelector('#evidenceResult').textContent.includes('reference_lock_path')")
+            page.wait_for_function("document.querySelector('#packStatus').textContent.includes('reference_locked')")
+            reference_locked_text = page.locator("#packStatus").inner_text()
+            page.click("#renderReferenceCrops")
+            page.wait_for_function("document.querySelector('#qaViewer').textContent.includes('crop_count')")
+            page.wait_for_function("document.querySelector('#packStatus').textContent.includes('reference_crops_ready')")
+            reference_crops_text = page.locator("#packStatus").inner_text()
+
+            page.click('[data-nav="qa"]')
+            page.select_option('select[name="render_renderer"]', "pillow-placeholder")
+            page.click("#renderPng")
+            page.wait_for_function("document.querySelector('#qaViewer').textContent.includes('rendered_pngs')")
+            page.click("#generateContactSheet")
+            page.wait_for_function("document.querySelector('#qaViewer').textContent.includes('contact-sheet.html')")
+
+            page.click('[data-nav="handoff"]')
+            page.click("#exportZip")
+            page.wait_for_function("document.querySelector('#inspectViewer').textContent.includes('final_artifact_hash')")
+            page.click("#inspectPack")
+            page.wait_for_function("document.querySelector('#inspectViewer').textContent.includes('handoff_ready')")
+            page.wait_for_function("document.querySelector('#packStatus').textContent.includes('handoff_ready')")
+            screenshot_path = evidence_dir / "phase14-reference-lock-dashboard-smoke.png"
+            page.screenshot(path=str(screenshot_path), full_page=True)
+            status_text = page.locator("#packStatus").inner_text()
+            inspect_text = page.locator("#inspectViewer").inner_text()
+            browser.close()
+
+        pack_dir = ROOT / "outputs" / campaign_id
+        manifest_path = pack_dir / "manifest.json"
+        reference_lock_path = pack_dir / "QA" / "reference-lock.json"
+        contact_sheet = pack_dir / "QA" / "contact-sheet.html"
+        zip_path = ROOT / "outputs" / f"{campaign_id}.zip"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        reference_crops = manifest.get("reference_crops", {})
+        result = {
+            "ok": True,
+            "phase": "Phase 14 reference-lock dashboard smoke",
+            "base_url": base_url,
+            "health": health,
+            "campaign_id": campaign_id,
+            "pack_dir": str(pack_dir),
+            "screenshot": str(screenshot_path),
+            "screenshot_sha256": sha256_file(screenshot_path),
+            "manifest": str(manifest_path),
+            "manifest_sha256": sha256_file(manifest_path),
+            "reference_lock": str(reference_lock_path),
+            "reference_lock_sha256": sha256_file(reference_lock_path),
+            "master_reference": str(master_reference),
+            "master_reference_sha256": sha256_file(master_reference),
+            "reference_crop_count": len(reference_crops.get("crops", [])),
+            "reference_crops_no_blur_padding": reference_crops.get("no_blur_padding") is True,
+            "contact_sheet": str(contact_sheet),
+            "contact_sheet_sha256": sha256_file(contact_sheet),
+            "zip": str(zip_path),
+            "zip_sha256": sha256_file(zip_path),
+            "reference_locked_visible": "reference_locked" in reference_locked_text,
+            "reference_crops_ready_visible": "reference_crops_ready" in reference_crops_text,
+            "handoff_ready_visible": "handoff_ready" in status_text and "true" in inspect_text.lower(),
+            "manifest_non_actions": manifest.get("non_actions", []),
+            "non_actions": NON_ACTIONS,
+        }
+        evidence_json = evidence_dir / "phase14-reference-lock-dashboard-smoke.json"
+        evidence_json.write_text(json.dumps(result, indent=2, sort_keys=True), encoding="utf-8")
+        result["evidence_json"] = str(evidence_json)
+        return result
+    finally:
+        stop_dashboard_process(process)
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run Phase 5D or Phase 11 localhost dashboard browser smoke.")
-    parser.add_argument("--phase", choices=["5d", "11"], default="5d")
+    parser = argparse.ArgumentParser(description="Run Phase 5D, Phase 11, or Phase 14 localhost dashboard browser smoke.")
+    parser.add_argument("--phase", choices=["5d", "11", "14"], default="5d")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--evidence-dir", default="outputs/dashboard-browser-smoke")
     args = parser.parse_args()
     evidence_dir = ROOT / args.evidence_dir
-    if args.phase == "11":
+    if args.phase == "14":
+        result = phase_14_reference_lock_dashboard_smoke(args.port, evidence_dir)
+    elif args.phase == "11":
         result = phase_11_full_dashboard_handoff_smoke(args.port, evidence_dir)
     else:
         result = phase_5d_browser_smoke(args.port, evidence_dir)
