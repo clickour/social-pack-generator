@@ -160,6 +160,8 @@ social-pack attach-master-image outputs/local-cafe-spring-launch-001 \
 
 The generated crop plan is handoff metadata only. It requires same-source/reference-locked adaptation across platforms, Story-safe complete-product scaling, subject-aware crops for landscape platforms, and explicitly bans blur padding as a final output fix. It does **not** call image providers, social platforms, or archives.
 
+After a reference lock exists, `export-image-prompt --format json` and `export-image-prompts --format json` include `reference_context`, `image_api_payload.reference_image`, and `image_api_payload.reference_crop_plan` so image agents can use the approved master image and the exact per-platform crop policy. DCimage command output also adds a human-readable reference note, but still performs no provider call locally.
+
 ## 5. Render local placeholder PNGs
 
 ```bash

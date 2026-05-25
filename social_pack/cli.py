@@ -907,11 +907,63 @@ def one_line(value: str) -> str:
     return " ".join(str(value).split())
 
 
-def dcimage_command_for_packet(packet: dict[str, Any]) -> str:
+def pack_dir_for_evidence_path(evidence_path: Path) -> Path:
+    if evidence_path.name == "prompt-evidence.json" and evidence_path.parent.name == "QA":
+        return evidence_path.parent.parent
+    return evidence_path.parent
+
+
+def reference_context_for_packet(evidence_path: Path, packet: dict[str, Any]) -> dict[str, Any] | None:
+    reference_meta = packet.get("source_metadata", {}).get("reference_lock")
+    if not reference_meta:
+        return None
+    pack_dir = pack_dir_for_evidence_path(evidence_path)
+    reference_rel = reference_meta.get("path")
+    if not reference_rel:
+        return None
+    reference_path = pack_dir / reference_rel
+    if not reference_path.exists():
+        return None
+    reference_lock = load_json(reference_path)
+    platform = packet.get("platform")
+    crop_plan = next((item for item in reference_lock.get("crop_plan", []) if item.get("platform") == platform), None)
+    return {
+        "reference_lock_path": reference_rel,
+        "identity_lock": reference_lock.get("identity_lock"),
+        "master_asset": reference_lock.get("master_asset"),
+        "crop_plan": crop_plan,
+        "qa_policy": reference_lock.get("qa_policy"),
+        "execution_policy": reference_lock.get("execution_policy"),
+    }
+
+
+def dcimage_command_for_packet(packet: dict[str, Any], reference_context: dict[str, Any] | None = None) -> str:
     prompt = one_line(packet["image_generation_prompt"])
     negative = one_line(packet["negative_prompt"])
     platform = packet["platform"]
-    return f"!imagine {prompt} Platform: {platform}. --negative {negative}"
+    reference_note = ""
+    if reference_context and reference_context.get("master_asset"):
+        master_path = reference_context["master_asset"].get("path")
+        identity_lock = reference_context.get("identity_lock")
+        fit_strategy = (reference_context.get("crop_plan") or {}).get("fit_strategy")
+        reference_note = f" Reference image: {master_path}. Identity lock: {identity_lock}. Crop plan: {fit_strategy}."
+    return f"!imagine {prompt} Platform: {platform}.{reference_note} --negative {negative}"
+
+
+def image_api_payload_for_packet(packet: dict[str, Any], reference_context: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload = {
+        "prompt": packet["image_generation_prompt"],
+        "negative_prompt": packet["negative_prompt"],
+        "alt_text": packet["alt_text"],
+        "must_show": packet["must_show"],
+        "must_avoid": packet["must_avoid"],
+        "source_metadata": packet["source_metadata"],
+    }
+    if reference_context:
+        payload["reference_image"] = reference_context.get("master_asset")
+        payload["reference_crop_plan"] = reference_context.get("crop_plan")
+        payload["reference_qa_policy"] = reference_context.get("qa_policy")
+    return payload
 
 
 def image_prompt_handoff(path: Path, platform: str) -> tuple[dict[str, Any], dict[str, Any] | None]:
@@ -923,7 +975,8 @@ def image_prompt_handoff(path: Path, platform: str) -> tuple[dict[str, Any], dic
             "error": "prompt evidence is not ready; run inspect-evidence for details",
             "inspection": inspection,
         }, None
-    evidence = load_json(Path(inspection["evidence_path"]))
+    evidence_path = Path(inspection["evidence_path"])
+    evidence = load_json(evidence_path)
     packets = evidence.get("prompt_evidence_packets", [])
     packet = next((item for item in packets if item.get("platform") == platform), None)
     if packet is None:
@@ -933,21 +986,16 @@ def image_prompt_handoff(path: Path, platform: str) -> tuple[dict[str, Any], dic
             "summary": "fail",
             "error": f"platform {platform} not found in prompt evidence; available: {', '.join(available)}",
         }, None
+    reference_context = reference_context_for_packet(evidence_path, packet)
     handoff = {
         "schema_version": "0.1.0",
         "handoff_kind": "image_prompt_handoff",
         "campaign_id": evidence["campaign_id"],
         "platform": platform,
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "dcimage_command": dcimage_command_for_packet(packet),
-        "image_api_payload": {
-            "prompt": packet["image_generation_prompt"],
-            "negative_prompt": packet["negative_prompt"],
-            "alt_text": packet["alt_text"],
-            "must_show": packet["must_show"],
-            "must_avoid": packet["must_avoid"],
-            "source_metadata": packet["source_metadata"],
-        },
+        "dcimage_command": dcimage_command_for_packet(packet, reference_context),
+        "image_api_payload": image_api_payload_for_packet(packet, reference_context),
+        "reference_context": reference_context,
         "source_packet": packet,
         "source_evidence": inspection["evidence_path"],
         "execution_policy": "handoff only; no provider call performed",
@@ -965,7 +1013,8 @@ def image_prompt_handoff_bundle(path: Path, platforms_text: str | None = None) -
             "error": "prompt evidence is not ready; run inspect-evidence for details",
             "inspection": inspection,
         }, None
-    evidence = load_json(Path(inspection["evidence_path"]))
+    evidence_path = Path(inspection["evidence_path"])
+    evidence = load_json(evidence_path)
     packets = evidence.get("prompt_evidence_packets", [])
     packets_by_platform = {packet.get("platform"): packet for packet in packets if packet.get("platform")}
     available = list(packets_by_platform.keys())
@@ -983,26 +1032,29 @@ def image_prompt_handoff_bundle(path: Path, platforms_text: str | None = None) -
     handoffs: list[dict[str, Any]] = []
     for platform in selected:
         packet = packets_by_platform[platform]
+        reference_context = reference_context_for_packet(evidence_path, packet)
         handoffs.append({
             "schema_version": "0.1.0",
             "handoff_kind": "image_prompt_handoff",
             "campaign_id": evidence["campaign_id"],
             "platform": platform,
             "created_at": datetime.now(timezone.utc).isoformat(),
-            "dcimage_command": dcimage_command_for_packet(packet),
-            "image_api_payload": {
-                "prompt": packet["image_generation_prompt"],
-                "negative_prompt": packet["negative_prompt"],
-                "alt_text": packet["alt_text"],
-                "must_show": packet["must_show"],
-                "must_avoid": packet["must_avoid"],
-                "source_metadata": packet["source_metadata"],
-            },
+            "dcimage_command": dcimage_command_for_packet(packet, reference_context),
+            "image_api_payload": image_api_payload_for_packet(packet, reference_context),
+            "reference_context": reference_context,
             "source_packet": packet,
             "source_evidence": inspection["evidence_path"],
             "execution_policy": "handoff only; no provider call performed",
             "non_actions": evidence.get("non_actions", NON_ACTIONS),
         })
+    bundle_reference = None
+    if handoffs and handoffs[0].get("reference_context"):
+        context = handoffs[0]["reference_context"]
+        bundle_reference = {
+            "path": context.get("reference_lock_path"),
+            "identity_lock": context.get("identity_lock"),
+            "master_asset": context.get("master_asset"),
+        }
     bundle = {
         "schema_version": "0.1.0",
         "handoff_kind": "image_prompt_handoff_bundle",
@@ -1010,6 +1062,7 @@ def image_prompt_handoff_bundle(path: Path, platforms_text: str | None = None) -
         "created_at": datetime.now(timezone.utc).isoformat(),
         "platforms": selected,
         "handoffs": handoffs,
+        "reference_lock": bundle_reference,
         "source_evidence": inspection["evidence_path"],
         "execution_policy": "handoff only; no provider call performed",
         "non_actions": evidence.get("non_actions", NON_ACTIONS),

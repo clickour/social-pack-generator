@@ -1765,3 +1765,81 @@ def test_attach_master_image_rejects_missing_source_without_mutating_pack(tmp_pa
     assert not (pack_dir / "QA" / "reference-lock.json").exists()
     manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
     assert "reference_lock" not in manifest
+
+
+
+def generate_reference_locked_pack(tmp_path: Path) -> Path:
+    campaign_path = tmp_path / "reference-export.json"
+    create = run_cli(
+        "new-campaign",
+        "--campaign-id",
+        "reference-export-001",
+        "--brand-name",
+        "Reference Export Brand",
+        "--topic",
+        "Strawberry cake reference export",
+        "--preset",
+        "food_beverage",
+        "--platforms",
+        "ig-carousel,ig-story,x-thread",
+        "--output",
+        str(campaign_path),
+    )
+    assert create.returncode == 0, create.stderr
+    output_root = tmp_path / "outputs"
+    generate = run_cli("generate", str(campaign_path), "--output-root", str(output_root), "--dry-run", "--render-html")
+    assert generate.returncode == 0, generate.stderr
+    pack_dir = output_root / "reference-export-001"
+    master = tmp_path / "approved-master.png"
+    write_tiny_png(master)
+    attach = run_cli("attach-master-image", str(pack_dir), "--source", str(master), "--identity-lock", "product-sku")
+    assert attach.returncode == 0, attach.stderr
+    return pack_dir
+
+
+def test_export_image_prompt_json_includes_reference_lock_context(tmp_path: Path) -> None:
+    pack_dir = generate_reference_locked_pack(tmp_path)
+    result = run_cli(
+        "export-image-prompt",
+        str(pack_dir),
+        "--platform",
+        "instagram_story",
+        "--format",
+        "json",
+    )
+
+    assert result.returncode == 0, result.stderr
+    handoff = json.loads(result.stdout)
+    reference_context = handoff["reference_context"]
+    assert reference_context["identity_lock"] == "product-sku"
+    assert reference_context["reference_lock_path"] == "QA/reference-lock.json"
+    assert reference_context["master_asset"]["path"] == "assets/approved-master.png"
+    assert reference_context["crop_plan"]["platform"] == "instagram_story"
+    assert reference_context["crop_plan"]["fit_strategy"] == "shrink_to_fit_complete_subject_before_crop"
+    assert "blur padding in final output" in reference_context["crop_plan"]["must_avoid"]
+    assert handoff["image_api_payload"]["reference_image"] == reference_context["master_asset"]
+    assert handoff["image_api_payload"]["reference_crop_plan"] == reference_context["crop_plan"]
+    assert handoff["source_packet"]["source_metadata"]["reference_lock"]["master_asset"] == "assets/approved-master.png"
+
+
+def test_export_image_prompts_bundle_includes_per_platform_reference_context(tmp_path: Path) -> None:
+    pack_dir = generate_reference_locked_pack(tmp_path)
+    result = run_cli(
+        "export-image-prompts",
+        str(pack_dir),
+        "--platforms",
+        "instagram_story,x_thread",
+        "--format",
+        "json",
+    )
+
+    assert result.returncode == 0, result.stderr
+    bundle = json.loads(result.stdout)
+    assert bundle["reference_lock"]["path"] == "QA/reference-lock.json"
+    by_platform = {handoff["platform"]: handoff for handoff in bundle["handoffs"]}
+    assert by_platform["instagram_story"]["reference_context"]["crop_plan"]["fit_strategy"] == "shrink_to_fit_complete_subject_before_crop"
+    assert by_platform["x_thread"]["reference_context"]["crop_plan"]["fit_strategy"] == "subject_aware_crop_from_same_master"
+    for handoff in by_platform.values():
+        assert handoff["image_api_payload"]["reference_image"]["path"] == "assets/approved-master.png"
+        assert handoff["image_api_payload"]["reference_crop_plan"]["platform"] == handoff["platform"]
+        assert "Reference image: assets/approved-master.png" in handoff["dcimage_command"]
