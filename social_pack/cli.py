@@ -846,8 +846,16 @@ def render_contact_sheet_html(campaign_id: str, checked_pngs: list[dict[str, Any
         rel = html.escape(item["path"])
         adapter = html.escape(item["adapter"])
         kind = html.escape(item.get("kind", "render"))
-        title_suffix = " reference crop preview" if item.get("kind") == "reference_crop" else " render"
-        card_note = "<p><strong>Reference Crops</strong> · no blur padding</p>" if item.get("kind") == "reference_crop" else ""
+        if item.get("kind") == "reference_crop":
+            title_suffix = " reference crop preview"
+            card_note = "<p><strong>Reference Crops</strong> · no blur padding</p>"
+        elif item.get("kind") == "generated_asset":
+            title_suffix = " generated asset preview"
+            provider = html.escape(str(item.get("provider", "unknown")))
+            card_note = f"<p><strong>Generated Assets</strong> · provider: {provider}</p>"
+        else:
+            title_suffix = " render"
+            card_note = ""
         failure = html.escape(item.get("failure_reason", ""))
         failure_html = f"<p>Failure: <strong>{failure}</strong></p>" if failure else ""
         actual = item["actual"]
@@ -1326,6 +1334,37 @@ def inspect_pack(pack_dir: Path) -> dict[str, Any]:
             "crops": crop_items,
         }
 
+    generated_assets_summary: dict[str, Any] | None = None
+    generated_assets = manifest.get("generated_assets") or {}
+    if generated_assets:
+        asset_items = generated_assets.get("assets", [])
+        asset_failures: list[str] = []
+        for item in asset_items:
+            rel = item.get("path", "")
+            asset_path = pack_dir / rel
+            platform = item.get("platform", rel or "unknown")
+            if not asset_path.exists():
+                asset_failures.append(f"missing {platform}:{rel}")
+                continue
+            try:
+                actual_width, actual_height = png_dimensions(asset_path)
+            except CliError as exc:
+                asset_failures.append(f"invalid png {platform}:{exc}")
+                continue
+            if actual_width != item.get("width") or actual_height != item.get("height"):
+                asset_failures.append(f"dimension mismatch {platform}: {actual_width}x{actual_height} != {item.get('width')}x{item.get('height')}")
+            actual_asset_hash = sha256_file(asset_path)
+            if actual_asset_hash != item.get("sha256"):
+                asset_failures.append(f"sha256 mismatch {platform}:{rel}")
+        assets_ok = bool(asset_items) and not asset_failures and generated_assets.get("non_actions") == NON_ACTIONS
+        if generated_assets.get("non_actions") != NON_ACTIONS:
+            asset_failures.append("generated asset non_actions mismatch")
+        checks.append(check_result("generated_assets_ready", assets_ok, "; ".join(asset_failures) if asset_failures else f"{len(asset_items)} generated asset(s)"))
+        generated_assets_summary = {
+            "asset_count": len(asset_items),
+            "assets": asset_items,
+        }
+
     handoff_ready = all(item["status"] == "pass" for item in checks)
     return {
         "ok": True,
@@ -1342,6 +1381,7 @@ def inspect_pack(pack_dir: Path) -> dict[str, Any]:
             "sha256_match": zip_ok,
         },
         "reference_crops": reference_crops_summary,
+        "generated_assets": generated_assets_summary,
     }
 
 
@@ -1660,6 +1700,44 @@ def cmd_gen_contact_sheet(args: argparse.Namespace) -> int:
         })
     checked_pngs.extend(checked_reference_crops)
 
+    checked_generated_assets: list[dict[str, Any]] = []
+    generated_assets = manifest.get("generated_assets") or {}
+    for item in generated_assets.get("assets", []):
+        rel_path = item["path"]
+        path = pack_dir / rel_path
+        adapter = item.get("platform") or Path(rel_path).stem
+        expected_width = item.get("width")
+        expected_height = item.get("height")
+        failure_reasons: list[str] = []
+        actual_width = 0
+        actual_height = 0
+        actual_sha = ""
+        if not path.exists():
+            failure_reasons.append("missing generated asset")
+        else:
+            try:
+                actual_width, actual_height = png_dimensions(path)
+            except CliError as exc:
+                failure_reasons.append(f"invalid png: {exc}")
+            actual_sha = sha256_file(path)
+            if actual_width != expected_width or actual_height != expected_height:
+                failure_reasons.append(f"dimension mismatch: {actual_width}x{actual_height} != {expected_width}x{expected_height}")
+            if actual_sha != item.get("sha256"):
+                failure_reasons.append("sha256 mismatch")
+        checked_generated_assets.append({
+            "path": rel_path,
+            "adapter": adapter,
+            "kind": "generated_asset",
+            "provider": item.get("provider"),
+            "actual": {"width": actual_width, "height": actual_height},
+            "expected": {"width": expected_width, "height": expected_height},
+            "status": "pass" if not failure_reasons else "fail",
+            "sha256": actual_sha,
+            "manifest_sha256": item.get("sha256"),
+            "failure_reason": "; ".join(failure_reasons),
+        })
+    checked_pngs.extend(checked_generated_assets)
+
     dimension_qa = "pass" if all(item["status"] == "pass" for item in checked_pngs) else "fail"
     sheet_rel = "QA/contact-sheet.html"
     sheet_path = pack_dir / sheet_rel
@@ -1671,6 +1749,8 @@ def cmd_gen_contact_sheet(args: argparse.Namespace) -> int:
         "checked_pngs": checked_pngs,
         "reference_crop_count": len(checked_reference_crops),
         "reference_crops": checked_reference_crops,
+        "generated_asset_count": len(checked_generated_assets),
+        "generated_assets": checked_generated_assets,
         "size": sheet_path.stat().st_size,
         "sha256": sha256_file(sheet_path),
     }

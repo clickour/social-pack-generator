@@ -2125,3 +2125,80 @@ def test_attach_generated_image_rejects_wrong_canvas_before_copy(tmp_path: Path)
     assert not (pack_dir / "assets" / "generated" / "instagram_story.png").exists()
     manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
     assert "generated_assets" not in manifest
+
+
+def attach_generated_assets_for_selected_platforms(pack_dir: Path, tmp_path: Path) -> None:
+    generated_specs = {
+        "instagram_carousel": ((1080, 1350), "#ef4444"),
+        "instagram_story": ((1080, 1920), "#22c55e"),
+        "x_thread": ((1600, 900), "#3b82f6"),
+    }
+    for platform, (size, color) in generated_specs.items():
+        generated = tmp_path / f"generated-{platform}.png"
+        write_png(generated, size, color)
+        result = run_cli(
+            "attach-generated-image",
+            str(pack_dir),
+            "--platform",
+            platform,
+            "--source",
+            str(generated),
+            "--provider",
+            "dcimage",
+        )
+        assert result.returncode == 0, result.stderr
+
+
+def test_gen_contact_sheet_includes_generated_asset_cards_for_full_reference_trial(tmp_path: Path) -> None:
+    pack_dir = generate_reference_locked_pack(tmp_path)
+    render = run_cli("render-png", str(pack_dir), "--renderer", "pillow-placeholder")
+    assert render.returncode == 0, render.stderr
+    reference_crops = run_cli("render-reference-crops", str(pack_dir))
+    assert reference_crops.returncode == 0, reference_crops.stderr
+    attach_generated_assets_for_selected_platforms(pack_dir, tmp_path)
+
+    contact = run_cli("gen-contact-sheet", str(pack_dir))
+
+    assert contact.returncode == 0, contact.stderr
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    contact_sheet = manifest["contact_sheet"]
+    assert contact_sheet["dimension_qa"] == "pass"
+    assert contact_sheet["generated_asset_count"] == 3
+    assert len(contact_sheet["generated_assets"]) == 3
+    by_adapter = {item["adapter"]: item for item in contact_sheet["generated_assets"]}
+    assert by_adapter["instagram_story"]["kind"] == "generated_asset"
+    assert by_adapter["instagram_story"]["provider"] == "dcimage"
+    assert by_adapter["instagram_story"]["status"] == "pass"
+    html = (pack_dir / "QA" / "contact-sheet.html").read_text(encoding="utf-8")
+    assert "Generated Assets" in html
+    assert "generated asset preview" in html
+    assert "assets/generated/instagram_story.png" in html
+
+
+def test_inspect_validates_generated_assets_and_blocks_tampering(tmp_path: Path) -> None:
+    pack_dir = generate_reference_locked_pack(tmp_path)
+    render = run_cli("render-png", str(pack_dir), "--renderer", "pillow-placeholder")
+    assert render.returncode == 0, render.stderr
+    reference_crops = run_cli("render-reference-crops", str(pack_dir))
+    assert reference_crops.returncode == 0, reference_crops.stderr
+    attach_generated_assets_for_selected_platforms(pack_dir, tmp_path)
+    contact = run_cli("gen-contact-sheet", str(pack_dir))
+    assert contact.returncode == 0, contact.stderr
+    export = run_cli("export-zip", str(pack_dir))
+    assert export.returncode == 0, export.stderr
+
+    ready = run_cli("inspect", str(pack_dir))
+    assert ready.returncode == 0, ready.stderr
+    payload = json.loads(ready.stdout)
+    checks = {check["id"]: check for check in payload["checks"]}
+    assert checks["generated_assets_ready"]["status"] == "pass"
+    assert payload["generated_assets"]["asset_count"] == 3
+
+    tampered = pack_dir / "assets" / "generated" / "x_thread.png"
+    tampered.write_bytes(tampered.read_bytes() + b"tamper")
+    failed = run_cli("inspect", str(pack_dir))
+    assert failed.returncode == 1
+    failed_payload = json.loads(failed.stdout)
+    failed_checks = {check["id"]: check for check in failed_payload["checks"]}
+    assert failed_checks["generated_assets_ready"]["status"] == "fail"
+    assert "sha256 mismatch x_thread" in failed_checks["generated_assets_ready"]["detail"]

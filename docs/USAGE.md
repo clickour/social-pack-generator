@@ -172,7 +172,7 @@ social-pack attach-generated-image outputs/local-cafe-spring-launch-001 \
   --handoff-json /tmp/image-handoff/instagram_story.handoff.json
 ```
 
-`attach-generated-image` validates that the PNG canvas matches the selected platform's template-registry dimensions before copying anything. It writes `assets/generated/<platform>.png`, updates `manifest.json` and `sha256.txt`, records the optional handoff JSON path for traceability, and keeps the same local-only non-actions: no provider calls, no publishing, no credential storage, and no production changes.
+`attach-generated-image` validates that the PNG canvas matches the selected platform's template-registry dimensions before copying anything. It writes `assets/generated/<platform>.png`, updates `manifest.json` and `sha256.txt`, records the optional handoff JSON path for traceability, and keeps the same local-only non-actions: no provider calls, no publishing, no credential storage, and no production changes. After generated assets are attached, `gen-contact-sheet` includes them as “Generated Assets” QA cards and `inspect` validates their file presence, dimensions, SHA256 hashes, and non-actions before reporting handoff readiness.
 
 To generate local preview crops from the approved master image and recorded crop plan:
 
