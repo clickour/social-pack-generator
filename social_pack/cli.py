@@ -779,6 +779,66 @@ def png_dimensions(path: Path) -> tuple[int, int]:
         return struct.unpack(">II", f.read(8))
 
 
+def attach_generated_image_to_pack(pack_dir: Path, platform: str, source: Path, provider: str, handoff_json: Path | None = None, force: bool = False) -> dict[str, Any]:
+    manifest = load_manifest(pack_dir)
+    if platform not in manifest.get("selected_platforms", []):
+        raise CliError(f"platform {platform} is not selected in this pack")
+    if not source.exists() or not source.is_file():
+        raise CliError(f"generated image source does not exist: {source}")
+    if provider == "dcimage" and handoff_json is not None:
+        if not handoff_json.exists() or not handoff_json.is_file():
+            raise CliError(f"handoff JSON does not exist: {handoff_json}")
+        handoff = load_json(handoff_json)
+        if handoff.get("platform") != platform:
+            raise CliError(f"handoff JSON platform {handoff.get('platform')} does not match requested platform {platform}")
+        if handoff.get("handoff_kind") != "image_prompt_handoff":
+            raise CliError("handoff JSON must be an image_prompt_handoff artifact")
+
+    canvas_by_adapter = png_canvas_by_adapter(load_registry())
+    if platform not in canvas_by_adapter:
+        raise CliError(f"platform {platform} has no PNG canvas in template registry")
+    expected_width, expected_height = canvas_by_adapter[platform]
+    actual_width, actual_height = png_dimensions(source)
+    if (actual_width, actual_height) != (expected_width, expected_height):
+        raise CliError(
+            f"generated image dimensions {actual_width}x{actual_height} for {platform}; expected {expected_width}x{expected_height}"
+        )
+
+    out = pack_dir / "assets" / "generated" / f"{platform}.png"
+    if out.exists() and not force:
+        raise CliError(f"generated asset already exists; use --force to replace: {out}")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if source.resolve() != out.resolve():
+        shutil.copy2(source, out)
+
+    asset = {
+        "platform": platform,
+        "path": out.relative_to(pack_dir).as_posix(),
+        "provider": provider,
+        "source_kind": "manual_dcimage_bot_output" if provider == "dcimage" else "manual_image_agent_output",
+        "handoff_json": str(handoff_json) if handoff_json else None,
+        "width": actual_width,
+        "height": actual_height,
+        "size": out.stat().st_size,
+        "sha256": sha256_file(out),
+        "imported_at": datetime.now(timezone.utc).isoformat(),
+    }
+    generated_assets = manifest.get("generated_assets") or {
+        "asset_kind": "manual_generated_image_imports",
+        "assets": [],
+        "non_actions": NON_ACTIONS,
+    }
+    generated_assets["assets"] = [item for item in generated_assets.get("assets", []) if item.get("platform") != platform]
+    generated_assets["assets"].append(asset)
+    generated_assets["assets"] = sorted(generated_assets["assets"], key=lambda item: item["platform"])
+    generated_assets["asset_count"] = len(generated_assets["assets"])
+    generated_assets["non_actions"] = NON_ACTIONS
+    manifest["generated_assets"] = generated_assets
+    manifest["artifacts"] = collect_artifacts(pack_dir)
+    write_manifest_and_hashes(pack_dir, manifest)
+    return asset
+
+
 def render_contact_sheet_html(campaign_id: str, checked_pngs: list[dict[str, Any]]) -> str:
     cards = []
     for item in checked_pngs:
@@ -1734,6 +1794,26 @@ def cmd_export_image_prompts(args: argparse.Namespace) -> int:
 
 
 
+def cmd_attach_generated_image(args: argparse.Namespace) -> int:
+    asset = attach_generated_image_to_pack(
+        Path(args.pack_dir),
+        args.platform,
+        Path(args.source),
+        args.provider,
+        Path(args.handoff_json) if args.handoff_json else None,
+        args.force,
+    )
+    emit({
+        "ok": True,
+        "pack_dir": args.pack_dir,
+        "platform": args.platform,
+        "provider": args.provider,
+        "generated_asset": asset,
+        "non_actions": NON_ACTIONS,
+    })
+    return 0
+
+
 def cmd_render_reference_crops(args: argparse.Namespace) -> int:
     pack_dir = Path(args.pack_dir)
     manifest = load_manifest(pack_dir)
@@ -1916,6 +1996,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_export_prompts.add_argument("--format", choices=["dcimage", "json"], default="json")
     p_export_prompts.add_argument("--output", help="Optional output directory for batch handoff artifacts.")
     p_export_prompts.set_defaults(func=cmd_export_image_prompts)
+
+    p_attach_generated = sub.add_parser("attach-generated-image", help="Attach a manually returned DCimage/image-agent PNG to a pack without provider calls.")
+    p_attach_generated.add_argument("pack_dir")
+    p_attach_generated.add_argument("--platform", required=True, help="Platform adapter id matching the generated image canvas.")
+    p_attach_generated.add_argument("--source", required=True, help="Generated PNG returned by DCimage Bot or an image agent.")
+    p_attach_generated.add_argument("--provider", default="dcimage", choices=["dcimage", "image-agent", "manual"])
+    p_attach_generated.add_argument("--handoff-json", help="Optional per-platform JSON handoff artifact used to request this image.")
+    p_attach_generated.add_argument("--force", action="store_true", help="Replace an existing generated asset for the same platform.")
+    p_attach_generated.set_defaults(func=cmd_attach_generated_image)
 
     p_attach_master = sub.add_parser("attach-master-image", help="Attach an approved master/reference image and create a same-source crop/QA plan.")
     p_attach_master.add_argument("pack_dir")

@@ -1672,6 +1672,12 @@ def write_tiny_png(path: Path) -> None:
     Image.new("RGB", (64, 48), "#d83b5c").save(path, format="PNG")
 
 
+def write_png(path: Path, size: tuple[int, int], color: str = "#3b82f6") -> None:
+    from PIL import Image
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", size, color).save(path, format="PNG")
+
+
 def test_attach_master_image_creates_reference_lock_plan_and_updates_evidence(tmp_path: Path) -> None:
     campaign_path = tmp_path / "bakery.json"
     create = run_cli(
@@ -2028,3 +2034,94 @@ def test_gen_contact_sheet_marks_reference_crop_hash_mismatch_as_failed(tmp_path
     assert "sha256 mismatch" in x_thread["failure_reason"]
     html = (pack_dir / "QA" / "contact-sheet.html").read_text(encoding="utf-8")
     assert "sha256 mismatch" in html
+
+
+def test_attach_generated_image_imports_dcimage_output_and_updates_manifest(tmp_path: Path) -> None:
+    pack_dir = generate_reference_locked_pack(tmp_path)
+    handoff_dir = tmp_path / "handoff"
+    export = run_cli(
+        "export-image-prompts",
+        str(pack_dir),
+        "--platforms",
+        "instagram_story",
+        "--format",
+        "json",
+        "--output",
+        str(handoff_dir),
+    )
+    assert export.returncode == 0, export.stderr
+    handoff_json = handoff_dir / "instagram_story.handoff.json"
+    generated = tmp_path / "dcimage-instagram-story.png"
+    write_png(generated, (1080, 1920), "#f59e0b")
+
+    result = run_cli(
+        "attach-generated-image",
+        str(pack_dir),
+        "--platform",
+        "instagram_story",
+        "--source",
+        str(generated),
+        "--provider",
+        "dcimage",
+        "--handoff-json",
+        str(handoff_json),
+    )
+
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["platform"] == "instagram_story"
+    assert payload["provider"] == "dcimage"
+    assert payload["generated_asset"]["path"] == "assets/generated/instagram_story.png"
+    assert payload["generated_asset"]["width"] == 1080
+    assert payload["generated_asset"]["height"] == 1920
+    assert payload["generated_asset"]["sha256"] == hashlib.sha256(generated.read_bytes()).hexdigest()
+    assert payload["non_actions"] == [
+        "no paid image/video generation",
+        "no social platform publishing",
+        "no platform credential storage",
+        "no production service changes",
+        "no archive copy",
+    ]
+
+    copied = pack_dir / "assets" / "generated" / "instagram_story.png"
+    assert copied.exists()
+    assert copied.read_bytes() == generated.read_bytes()
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    by_platform = {item["platform"]: item for item in manifest["generated_assets"]["assets"]}
+    imported = by_platform["instagram_story"]
+    assert imported["provider"] == "dcimage"
+    assert imported["handoff_json"] == str(handoff_json)
+    assert imported["source_kind"] == "manual_dcimage_bot_output"
+    assert imported["path"] == "assets/generated/instagram_story.png"
+    assert imported["width"] == 1080
+    assert imported["height"] == 1920
+    assert imported["sha256"] == hashlib.sha256(generated.read_bytes()).hexdigest()
+    assert manifest["generated_assets"]["non_actions"] == payload["non_actions"]
+    assert any(item["path"] == "assets/generated/instagram_story.png" for item in manifest["artifacts"])
+    assert "assets/generated/instagram_story.png" in (pack_dir / "sha256.txt").read_text(encoding="utf-8")
+
+
+def test_attach_generated_image_rejects_wrong_canvas_before_copy(tmp_path: Path) -> None:
+    pack_dir = generate_reference_locked_pack(tmp_path)
+    generated = tmp_path / "wrong-size.png"
+    write_png(generated, (640, 480), "#111827")
+
+    result = run_cli(
+        "attach-generated-image",
+        str(pack_dir),
+        "--platform",
+        "instagram_story",
+        "--source",
+        str(generated),
+        "--provider",
+        "dcimage",
+    )
+
+    assert result.returncode == 2
+    payload = json.loads(result.stderr)
+    assert payload["ok"] is False
+    assert "generated image dimensions" in payload["error"]
+    assert not (pack_dir / "assets" / "generated" / "instagram_story.png").exists()
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert "generated_assets" not in manifest

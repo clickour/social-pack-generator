@@ -162,6 +162,18 @@ The generated crop plan is handoff metadata only. It requires same-source/refere
 
 After a reference lock exists, `export-image-prompt --format json` and `export-image-prompts --format json` include `reference_context`, `image_api_payload.reference_image`, and `image_api_payload.reference_crop_plan` so image agents can use the approved master image and the exact per-platform crop policy. DCimage command output also adds a human-readable reference note, but still performs no provider call locally.
 
+When DCimage Bot or another image agent returns a reviewed PNG, attach it back to the pack manually:
+
+```bash
+social-pack attach-generated-image outputs/local-cafe-spring-launch-001 \
+  --platform instagram_story \
+  --source /path/to/dcimage-returned-instagram-story.png \
+  --provider dcimage \
+  --handoff-json /tmp/image-handoff/instagram_story.handoff.json
+```
+
+`attach-generated-image` validates that the PNG canvas matches the selected platform's template-registry dimensions before copying anything. It writes `assets/generated/<platform>.png`, updates `manifest.json` and `sha256.txt`, records the optional handoff JSON path for traceability, and keeps the same local-only non-actions: no provider calls, no publishing, no credential storage, and no production changes.
+
 To generate local preview crops from the approved master image and recorded crop plan:
 
 ```bash
