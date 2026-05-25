@@ -121,6 +121,14 @@ def load_prompt_presets() -> dict[str, dict[str, Any]]:
     return {item["id"]: item for item in prompts}
 
 
+def load_reference_lock_schema() -> dict[str, Any]:
+    return load_json(ROOT / "QA" / "reference-lock.schema.json")
+
+
+def validate_reference_lock(reference_lock: dict[str, Any]) -> None:
+    validate_jsonschema(reference_lock, load_reference_lock_schema(), "reference lock schema validation")
+
+
 def prompt_preset_for_campaign(campaign: dict[str, Any]) -> dict[str, Any] | None:
     presets = load_prompt_presets()
     workspace = campaign["workspace"]
@@ -670,6 +678,7 @@ def render_reference_crops_for_pack(pack_dir: Path) -> list[dict[str, Any]]:
     if not reference_path.exists():
         raise CliError(f"missing QA/reference-lock.json in pack directory: {pack_dir}")
     reference_lock = load_json(reference_path)
+    validate_reference_lock(reference_lock)
     master_rel = reference_lock.get("master_asset", {}).get("path")
     if not master_rel:
         raise CliError("reference lock has no master_asset.path")
@@ -1667,6 +1676,7 @@ def cmd_attach_master_image(args: argparse.Namespace) -> int:
     master_rel = target.relative_to(pack_dir).as_posix()
     reference_rel = "QA/reference-lock.json"
     reference_lock = build_reference_lock(pack_dir, manifest, master_rel, args.identity_lock)
+    validate_reference_lock(reference_lock)
     reference_path = pack_dir / reference_rel
     write_text(reference_path, json.dumps(reference_lock, ensure_ascii=False, indent=2) + "\n")
 

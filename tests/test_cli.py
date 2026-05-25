@@ -8,6 +8,7 @@ import subprocess
 import sys
 import zipfile
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "social_pack" / "cli.py"
@@ -34,6 +35,12 @@ def png_size(path: Path) -> tuple[int, int]:
         assert f.read(4) == b"IHDR"
         assert length == 13
         return struct.unpack(">II", f.read(8))
+
+
+def validate_jsonschema(instance: Any, schema: Any) -> None:
+    import jsonschema
+    jsonschema.Draft202012Validator.check_schema(schema)
+    jsonschema.validate(instance=instance, schema=schema)
 
 
 def test_github_actions_ci_workflow_runs_local_quality_gates() -> None:
@@ -1906,3 +1913,31 @@ def test_render_reference_crops_rejects_pack_without_reference_lock(tmp_path: Pa
     assert not (pack_dir / "assets" / "reference-crops").exists()
     manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
     assert "reference_crops" not in manifest
+
+
+def test_reference_lock_schema_exists_and_validates_attached_master_output(tmp_path: Path) -> None:
+    schema_path = ROOT / "QA" / "reference-lock.schema.json"
+    assert schema_path.exists(), "reference-lock schema must be committed for handoff contract validation"
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    pack_dir = generate_reference_locked_pack(tmp_path)
+    reference_lock = json.loads((pack_dir / "QA" / "reference-lock.json").read_text(encoding="utf-8"))
+    validate_jsonschema(reference_lock, schema)
+    assert schema["$id"].endswith("reference-lock.schema.json")
+    assert schema["additionalProperties"] is False
+
+
+def test_render_reference_crops_rejects_malformed_reference_lock_before_writing_crops(tmp_path: Path) -> None:
+    pack_dir = generate_reference_locked_pack(tmp_path)
+    reference_lock_path = pack_dir / "QA" / "reference-lock.json"
+    reference_lock = json.loads(reference_lock_path.read_text(encoding="utf-8"))
+    del reference_lock["qa_policy"]["same_source_required"]
+    reference_lock_path.write_text(json.dumps(reference_lock, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    result = run_cli("render-reference-crops", str(pack_dir))
+
+    assert result.returncode == 2
+    payload = json.loads(result.stderr)
+    assert payload["ok"] is False
+    assert "reference lock schema validation failed" in payload["error"]
+    assert "same_source_required" in payload["error"]
+    assert not (pack_dir / "assets" / "reference-crops").exists()

@@ -25,6 +25,16 @@ def validate_with_jsonschema(instance, schema, label: str) -> None:
     print(f"PASS jsonschema: {label}")
 
 
+def validate_schema_document(schema, label: str) -> None:
+    try:
+        import jsonschema  # type: ignore
+    except Exception as exc:  # pragma: no cover - dependency may be absent in minimal envs
+        print(f"SKIP schema document validation for {label}: {type(exc).__name__}")
+        return
+    jsonschema.Draft202012Validator.check_schema(schema)
+    print(f"PASS schema document: {label}")
+
+
 def assert_no_brand_lock(text: str, path: Path) -> None:
     former_brand_pattern = re.compile(r"e" r"z2" r"fun", re.IGNORECASE)
     if former_brand_pattern.search(text):
@@ -42,12 +52,14 @@ def main() -> None:
     platform_aliases = load_json(ROOT / "presets" / "platform-aliases.json")
     prompt_schema = load_json(ROOT / "prompts" / "prompt-presets.schema.json")
     prompt_presets = load_json(ROOT / "prompts" / "prompt-presets.json")
+    reference_lock_schema = load_json(ROOT / "QA" / "reference-lock.schema.json")
 
     validate_with_jsonschema(campaign_example, campaign_schema, "campaign example")
     validate_with_jsonschema(registry, registry_schema, "template registry")
     validate_with_jsonschema(presets, preset_schema, "campaign presets")
     validate_with_jsonschema(platform_aliases, alias_schema, "platform aliases")
     validate_with_jsonschema(prompt_presets, prompt_schema, "prompt presets")
+    validate_schema_document(reference_lock_schema, "reference lock")
 
     preset_ids = [preset["id"] for preset in presets["presets"]]
     if preset_ids != sorted(preset_ids):
