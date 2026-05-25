@@ -200,3 +200,13 @@ The localhost dashboard now includes a Phase 15A `batch-generate` control for ex
 - Status: `GET /api/batches/{batch_id}/status`
 - Execution policy: `local_batch_generate_only`
 - Non-actions: No provider calls, No social platform publishing, no credential storage, no production service changes.
+
+## Phase 15B — Batch-run full handoff
+
+The dashboard exposes `POST /api/batches/run` as a thin localhost wrapper around:
+
+```bash
+social-pack batch-run <batch.json> --output-root outputs --renderer pillow-placeholder --force
+```
+
+The endpoint returns per-campaign ZIP path, final artifact hash, and handoff readiness. It preserves `local_batch_handoff_only`, No provider calls, No social platform publishing, no credential storage, and no production changes.

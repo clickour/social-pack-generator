@@ -46,6 +46,13 @@ class BatchGenerateRequest(BaseModel):
     force: bool = False
 
 
+class BatchRunRequest(BaseModel):
+    batch_path: str
+    output_root: str = "outputs"
+    renderer: str = "pillow-placeholder"
+    force: bool = False
+
+
 class PackDirRequest(BaseModel):
     pack_dir: str
 
@@ -230,6 +237,13 @@ def create_app() -> FastAPI:
             args.append("--dry-run")
         if request.render_html:
             args.append("--render-html")
+        if request.force:
+            args.append("--force")
+        return _cli_response(args, allowed_returncodes={0, 1})
+
+    @app.post("/api/batches/run")
+    def batch_run(request: BatchRunRequest) -> dict[str, Any]:
+        args = ["batch-run", request.batch_path, "--output-root", request.output_root, "--renderer", request.renderer]
         if request.force:
             args.append("--force")
         return _cli_response(args, allowed_returncodes={0, 1})

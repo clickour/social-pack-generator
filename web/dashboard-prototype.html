@@ -149,6 +149,8 @@
     <span hidden data-step="phase-13-reference-lock"></span>
     <span hidden data-step="batch-generate"></span>
     <span hidden data-step="phase-15a-batch-generate"></span>
+    <span hidden data-step="batch-run">Phase 15B batch-run local_batch_handoff_only No provider calls</span>
+    <span hidden data-step="phase-15b-batch-run"></span>
     <header>
       <section class="hero" aria-labelledby="dashboard-title">
         <p class="eyebrow">Phase 5B · Interactive local dashboard</p>
@@ -321,7 +323,7 @@
       return `/api/packs/${encodeURIComponent(payload.campaign_id)}/artifact?output_root=${encodeURIComponent(payload.output_root)}&kind=${encodeURIComponent(kind)}`;
     }
     async function postJson(url, body) {
-      // Phase 10/13/15A endpoint inventory for static review: fetch('/api/packs/inspect-evidence'), fetch('/api/packs/export-image-prompts'), fetch('/api/packs/attach-generated-image'), fetch('/api/packs/attach-master-image'), fetch('/api/packs/render-reference-crops'), fetch('/api/packs/prepare-raster-previews'), fetch('/api/packs/render-png'), fetch('/api/packs/contact-sheet'), fetch('/api/packs/export-zip'), fetch('/api/packs/inspect'), fetch('/api/batches/generate')
+      // Phase 10/13/15A/15B endpoint inventory for static review: fetch('/api/packs/inspect-evidence'), fetch('/api/packs/export-image-prompts'), fetch('/api/packs/attach-generated-image'), fetch('/api/packs/attach-master-image'), fetch('/api/packs/render-reference-crops'), fetch('/api/packs/prepare-raster-previews'), fetch('/api/packs/render-png'), fetch('/api/packs/contact-sheet'), fetch('/api/packs/export-zip'), fetch('/api/packs/inspect'), fetch('/api/batches/generate'), fetch('/api/batches/run')
       const response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

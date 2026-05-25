@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import html
+import io
 import json
 import re
 import shutil
@@ -47,7 +49,9 @@ def load_json(path: Path) -> Any:
         return json.load(f)
 
 
-def emit(payload: dict[str, Any], *, stream=sys.stdout) -> None:
+def emit(payload: dict[str, Any], *, stream: Any | None = None) -> None:
+    if stream is None:
+        stream = sys.stdout
     print(json.dumps(payload, ensure_ascii=False, indent=2), file=stream)
 
 
@@ -1708,6 +1712,100 @@ def cmd_batch_generate(args: argparse.Namespace) -> int:
     emit(payload)
     return 0 if failed == 0 else 1
 
+
+def _silent_cli_call(func: Any, namespace: argparse.Namespace) -> int:
+    with contextlib.redirect_stdout(io.StringIO()):
+        return int(func(namespace))
+
+
+def _set_manifest_batch_policy(pack_dir: Path, batch_id: str, execution_policy: str) -> None:
+    manifest = load_manifest(pack_dir)
+    manifest["batch"] = {"batch_id": batch_id, "execution_policy": execution_policy}
+    manifest["artifacts"] = collect_artifacts(pack_dir)
+    write_manifest_and_hashes(pack_dir, manifest)
+
+
+def cmd_batch_run(args: argparse.Namespace) -> int:
+    batch_path = Path(args.batch)
+    batch = load_json(batch_path)
+    batch_id = str(batch.get("batch_id") or batch_path.stem)
+    campaigns = batch.get("campaigns")
+    if not isinstance(campaigns, list) or not campaigns:
+        raise CliError("batch file must contain a non-empty campaigns list")
+
+    output_root = Path(args.output_root)
+    report_dir = output_root / "_batches" / batch_id
+    report_dir.mkdir(parents=True, exist_ok=True)
+    pipeline = ["generate", "render-png", "gen-contact-sheet", "export-zip", "inspect"]
+    items: list[dict[str, Any]] = []
+    for index, item in enumerate(campaigns):
+        if not isinstance(item, dict) or not item.get("campaign_path"):
+            items.append({"index": index, "status": "failed", "handoff_ready": False, "error": "campaign item must include campaign_path"})
+            continue
+        campaign_path = Path(item["campaign_path"])
+        try:
+            generated = generate_pack(
+                campaign_path,
+                output_root,
+                dry_run=True,
+                render_html=True,
+                allow_publish=bool(args.allow_publish),
+                force=bool(args.force),
+                batch_id=batch_id,
+            )
+            pack_dir = Path(generated["output_dir"])
+            _set_manifest_batch_policy(pack_dir, batch_id, "local_batch_handoff_only")
+            _silent_cli_call(cmd_render_png, argparse.Namespace(pack_dir=str(pack_dir), renderer=args.renderer))
+            _silent_cli_call(cmd_gen_contact_sheet, argparse.Namespace(pack_dir=str(pack_dir)))
+            zip_path = pack_dir.with_suffix(".zip")
+            _silent_cli_call(cmd_export_zip, argparse.Namespace(pack_dir=str(pack_dir), output=None, force=True))
+            _set_manifest_batch_policy(pack_dir, batch_id, "local_batch_handoff_only")
+            inspect_payload = inspect_pack(pack_dir)
+            if not inspect_payload.get("handoff_ready"):
+                raise CliError("inspect did not reach handoff_ready")
+            manifest = load_manifest(pack_dir)
+            items.append({
+                "index": index,
+                "campaign_path": str(campaign_path),
+                "campaign_id": generated["campaign_id"],
+                "pack_dir": str(pack_dir),
+                "manifest": str(pack_dir / "manifest.json"),
+                "zip_path": str(zip_path),
+                "final_artifact_hash": manifest.get("final_artifact", {}).get("sha256"),
+                "handoff_ready": True,
+                "status": "succeeded",
+            })
+        except Exception as exc:
+            items.append({
+                "index": index,
+                "campaign_path": str(campaign_path),
+                "status": "failed",
+                "handoff_ready": False,
+                "error": str(exc),
+            })
+
+    succeeded = len([item for item in items if item["status"] == "succeeded"])
+    failed = len(items) - succeeded
+    handoff_ready = len([item for item in items if item.get("handoff_ready") is True])
+    summary = {"total": len(items), "succeeded": succeeded, "failed": failed, "handoff_ready": handoff_ready}
+    payload = {
+        "ok": failed == 0,
+        "batch_id": batch_id,
+        "batch_status": "handoff_ready" if failed == 0 else "failed",
+        "summary": summary,
+        "items": items,
+        "pipeline": pipeline,
+        "execution_policy": "local_batch_handoff_only",
+        "non_actions": NON_ACTIONS,
+    }
+    report_path = report_dir / "batch-handoff-summary.json"
+    payload["report_path"] = str(report_path)
+    write_text(report_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+    # Keep the generic status endpoint pointed at the most advanced report.
+    write_text(report_dir / "batch-summary.json", json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+    emit(payload)
+    return 0 if failed == 0 else 1
+
 def _preview_sample_data_span(preview_path: Path) -> tuple[str, int, int, dict[str, Any]]:
     text = preview_path.read_text(encoding="utf-8")
     match = re.search(r'(<script type="application/json" id="sample-data">\n)(.*?)(\n\s*</script>)', text, re.S)
@@ -2264,6 +2362,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_batch.add_argument("--allow-publish", action="store_true", help="Acknowledge publishing-like delivery modes; no actual platform calls are made.")
     p_batch.add_argument("--force", action="store_true")
     p_batch.set_defaults(func=cmd_batch_generate)
+
+    p_batch_run = sub.add_parser("batch-run", help="Run a local full handoff pipeline for every campaign in a batch JSON file.")
+    p_batch_run.add_argument("batch")
+    p_batch_run.add_argument("--output-root", default="outputs")
+    p_batch_run.add_argument("--renderer", default="pillow-placeholder", choices=["pillow-placeholder", "playwright"])
+    p_batch_run.add_argument("--allow-publish", action="store_true", help="Acknowledge publishing-like delivery modes; no actual platform calls are made.")
+    p_batch_run.add_argument("--force", action="store_true")
+    p_batch_run.set_defaults(func=cmd_batch_run)
 
     p_render_png = sub.add_parser("render-png", help="Render local PNG files from generated pack previews.")
     p_render_png.add_argument("pack_dir")

@@ -199,3 +199,7 @@ Publishing remains disabled by default and must be explicitly configured per acc
 Phase 15A adds a local-only `batch-generate` gate for operators who need to scaffold several campaign packs from an explicit batch JSON file. It writes each pack under the selected `--output-root`, annotates each generated manifest with `batch.batch_id`, and writes `_batches/<batch-id>/batch-summary.json` with per-item status.
 
 Dashboard support exposes `POST /api/batches/generate` and `GET /api/batches/{batch_id}/status` while preserving `local_batch_generate_only`, No provider calls, No social platform publishing, no credential storage, and no public hosting.
+
+## Step 15B — Batch full handoff readiness
+
+Phase 15B adds `batch-run`, a local-only full handoff pipeline for every campaign listed in a batch JSON file. It generates packs, renders PNGs, creates contact sheets, exports ZIPs, runs final inspect, and writes `batch-handoff-summary.json` plus `batch-summary.json` for dashboard status. Execution policy is `local_batch_handoff_only`; No provider calls and No social platform publishing remain mandatory.

@@ -139,3 +139,20 @@ Dashboard endpoints:
 - `GET /api/batches/{batch_id}/status` reads `outputs/_batches/<batch-id>/batch-summary.json`.
 
 Execution policy: `local_batch_generate_only`. No provider calls. No social platform publishing. No credential storage. No production service changes.
+
+## Phase 15B — Batch full handoff pipeline
+
+Phase 15B extends batch operations from scaffold generation to full local handoff readiness. Use:
+
+```bash
+social-pack batch-run batch.json \
+  --output-root outputs \
+  --renderer pillow-placeholder \
+  --force
+```
+
+Pipeline: `generate → render-png → gen-contact-sheet → export-zip → inspect`.
+
+Dashboard endpoint: `POST /api/batches/run`. Batch status continues to use `GET /api/batches/{batch_id}/status`.
+
+Execution policy: `local_batch_handoff_only`. No provider calls. No social platform publishing. No credential storage. No production service changes.
