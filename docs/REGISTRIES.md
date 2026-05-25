@@ -108,7 +108,8 @@ Rules:
 4. Prompt presets are evidence inputs only; they must not call image/video providers, store credentials, or imply platform publishing.
 5. `social-pack generate` uses the matching prompt preset to write `QA/prompt-evidence.json` before any paid generation step.
 6. Run `social-pack inspect-evidence <pack-dir-or-evidence-json>` before handing prompt evidence to DCimage Bot or future render agents; it validates required fields, prompt registry references, prompt preset ids, unresolved placeholders, must-show/must-avoid lists, and local-only non-actions.
-7. Use `social-pack export-image-prompt <pack-dir-or-evidence-json> --platform <adapter> --format dcimage` to produce a one-line `!imagine` handoff for DCimage Bot, or `--format json --output <path>` to produce a structured image API payload. This is a handoff artifact only and must not call paid image providers.
+7. Use `social-pack export-image-prompt <pack-dir-or-evidence-json> --platform <adapter> --format dcimage` to produce a one-line `!imagine` handoff for DCimage Bot, or `--format json --output <path>` to produce a structured image API payload.
+8. Use `social-pack export-image-prompts <pack-dir-or-evidence-json> --format json --output <dir>` to batch-export every verified platform packet as `image-prompt-handoff-bundle.json` plus per-platform `*.handoff.json` files. Use `--format dcimage --output <dir>` to write `dcimage-commands.txt` plus per-platform `*.imagine.txt` files. Add `--platforms instagram_carousel,x_thread` to filter the batch. This is a handoff artifact only and must not call paid image providers.
 
 ## Add or update a template entry
 
@@ -162,6 +163,7 @@ python social_pack/cli.py list-platforms --json
 python social_pack/cli.py list-prompts --json
 python social_pack/cli.py inspect-evidence /tmp/<generated-pack-dir>
 python social_pack/cli.py export-image-prompt /tmp/<generated-pack-dir> --platform instagram_carousel --format json --output /tmp/image-handoff.json
+python social_pack/cli.py export-image-prompts /tmp/<generated-pack-dir> --format json --output /tmp/image-handoff/
 python scripts/validate_templates.py
 python -m pytest tests/ -q
 ```

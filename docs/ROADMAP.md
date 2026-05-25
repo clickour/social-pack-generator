@@ -54,6 +54,7 @@ Status: completed for installable local pack scaffolding.
 - Add `prompts/prompt-presets.json` and `social-pack list-prompts` so prompt evidence uses data-backed, brand-neutral industry presets instead of hidden code defaults.
 - Add `social-pack inspect-evidence` to validate `QA/prompt-evidence.json` traceability, placeholder replacement, prompt preset resolution, must-show/must-avoid lists, and local-only non-actions before downstream image/render agents consume it.
 - Add `social-pack export-image-prompt` to convert a verified prompt evidence packet into either a DCimage Bot `!imagine` line or a structured JSON image API handoff without calling paid providers.
+- Add `social-pack export-image-prompts` to batch-export verified prompt evidence packets as a multi-platform JSON handoff bundle or a DCimage command folder, with optional platform filtering and no provider calls.
 - Guard publishing-like delivery modes behind `--allow-publish` acknowledgement.
 
 ## Step 4 — Render Pipeline

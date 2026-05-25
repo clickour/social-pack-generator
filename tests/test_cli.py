@@ -489,6 +489,106 @@ def test_export_image_prompt_dcimage_stdout_and_unknown_platform_failure(tmp_pat
     assert "missing_platform" in error_payload["error"]
 
 
+def test_export_image_prompts_batch_writes_json_bundle_and_per_platform_payloads(tmp_path: Path) -> None:
+    output_root = tmp_path / "outputs"
+    generate = run_cli("generate", str(EXAMPLE), "--output-root", str(output_root), "--dry-run")
+    assert generate.returncode == 0, generate.stderr
+    pack_dir = Path(json.loads(generate.stdout)["output_dir"])
+    handoff_dir = tmp_path / "image-handoff"
+
+    result = run_cli(
+        "export-image-prompts",
+        str(pack_dir),
+        "--format",
+        "json",
+        "--output",
+        str(handoff_dir),
+    )
+    assert result.returncode == 0, result.stderr
+    stdout_payload = json.loads(result.stdout)
+    assert stdout_payload["ok"] is True
+    assert stdout_payload["format"] == "json"
+    assert stdout_payload["handoff_count"] == 3
+    assert stdout_payload["output_dir"] == str(handoff_dir)
+    assert set(stdout_payload["platforms"]) == {"instagram_carousel", "instagram_story", "x_thread"}
+
+    bundle_path = handoff_dir / "image-prompt-handoff-bundle.json"
+    assert bundle_path.exists()
+    bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
+    assert bundle["schema_version"] == "0.1.0"
+    assert bundle["handoff_kind"] == "image_prompt_handoff_bundle"
+    assert bundle["campaign_id"] == "local-cafe-spring-launch-001"
+    assert bundle["execution_policy"] == "handoff only; no provider call performed"
+    assert bundle["non_actions"] == [
+        "no paid image/video generation",
+        "no social platform publishing",
+        "no platform credential storage",
+        "no production service changes",
+        "no archive copy",
+    ]
+    assert {item["platform"] for item in bundle["handoffs"]} == {"instagram_carousel", "instagram_story", "x_thread"}
+    for platform in ["instagram_carousel", "instagram_story", "x_thread"]:
+        platform_path = handoff_dir / f"{platform}.handoff.json"
+        assert platform_path.exists()
+        payload = json.loads(platform_path.read_text(encoding="utf-8"))
+        assert payload["handoff_kind"] == "image_prompt_handoff"
+        assert payload["platform"] == platform
+        assert payload["dcimage_command"].startswith("!imagine ")
+        assert "--negative" in payload["dcimage_command"]
+
+
+
+def test_export_image_prompts_batch_dcimage_supports_platform_filter_and_validation_failure(tmp_path: Path) -> None:
+    output_root = tmp_path / "outputs"
+    generate = run_cli("generate", str(EXAMPLE), "--output-root", str(output_root), "--dry-run")
+    assert generate.returncode == 0, generate.stderr
+    pack_dir = Path(json.loads(generate.stdout)["output_dir"])
+    dcimage_dir = tmp_path / "dcimage-handoff"
+
+    result = run_cli(
+        "export-image-prompts",
+        str(pack_dir),
+        "--platforms",
+        "instagram_carousel,x_thread",
+        "--format",
+        "dcimage",
+        "--output",
+        str(dcimage_dir),
+    )
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["format"] == "dcimage"
+    assert payload["handoff_count"] == 2
+    assert payload["platforms"] == ["instagram_carousel", "x_thread"]
+    commands_path = dcimage_dir / "dcimage-commands.txt"
+    assert commands_path.exists()
+    commands = commands_path.read_text(encoding="utf-8").splitlines()
+    assert len(commands) == 2
+    assert all(command.startswith("!imagine ") and "--negative" in command for command in commands)
+    assert (dcimage_dir / "instagram_carousel.imagine.txt").exists()
+    assert (dcimage_dir / "x_thread.imagine.txt").exists()
+    assert not (dcimage_dir / "instagram_story.imagine.txt").exists()
+
+    missing = run_cli("export-image-prompts", str(pack_dir), "--platforms", "missing_platform", "--format", "json")
+    assert missing.returncode == 1
+    error_payload = json.loads(missing.stdout)
+    assert error_payload["ok"] is False
+    assert error_payload["summary"] == "fail"
+    assert "missing_platform" in error_payload["error"]
+
+    evidence_path = pack_dir / "QA" / "prompt-evidence.json"
+    evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+    evidence["prompt_evidence_packets"][0]["alt_text"] += " [BRAND]"
+    evidence_path.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    invalid = run_cli("export-image-prompts", str(pack_dir), "--format", "json")
+    assert invalid.returncode == 1
+    invalid_payload = json.loads(invalid.stdout)
+    assert invalid_payload["ok"] is False
+    assert invalid_payload["error"] == "prompt evidence is not ready; run inspect-evidence for details"
+
+
+
 def test_ez2fun_taichung_review_campaign_exists_and_uses_travel_platforms() -> None:
     campaign_path = ROOT / "examples" / "ez2fun-taichung-weekend.json"
     assert campaign_path.exists()
