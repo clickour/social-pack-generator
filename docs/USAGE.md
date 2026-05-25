@@ -162,6 +162,14 @@ The generated crop plan is handoff metadata only. It requires same-source/refere
 
 After a reference lock exists, `export-image-prompt --format json` and `export-image-prompts --format json` include `reference_context`, `image_api_payload.reference_image`, and `image_api_payload.reference_crop_plan` so image agents can use the approved master image and the exact per-platform crop policy. DCimage command output also adds a human-readable reference note, but still performs no provider call locally.
 
+To generate local preview crops from the approved master image and recorded crop plan:
+
+```bash
+social-pack render-reference-crops outputs/local-cafe-spring-launch-001
+```
+
+This writes `assets/reference-crops/<platform>.png`, validates PNG dimensions against each crop-plan canvas, updates `manifest.json`/`sha256.txt`, and records `no_blur_padding: true`. It is a local preview/crop executor only; it does not generate new imagery or publish anything.
+
 ## 5. Render local placeholder PNGs
 
 ```bash

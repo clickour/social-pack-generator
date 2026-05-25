@@ -57,6 +57,7 @@ Status: completed for installable local pack scaffolding.
 - Add `social-pack export-image-prompts` to batch-export verified prompt evidence packets as a multi-platform JSON handoff bundle or a DCimage command folder, with optional platform filtering and no provider calls.
 - Add `social-pack attach-master-image` to copy an approved master/reference image into a pack, write `QA/reference-lock.json`, update prompt evidence with reference-lock metadata, and generate same-source product/SKU crop-plan policy without calling providers.
 - Make `social-pack export-image-prompt(s)` reference-lock aware so JSON payloads include the approved master image and per-platform crop plan, while DCimage text handoff includes a reference note and still performs no provider calls.
+- Add `social-pack render-reference-crops` to execute the recorded reference crop plan locally with Pillow, producing dimension-checked `assets/reference-crops/*.png` previews from the approved master image with `no_blur_padding: true` and no provider calls.
 - Guard publishing-like delivery modes behind `--allow-publish` acknowledgement.
 
 ## Step 4 — Render Pipeline

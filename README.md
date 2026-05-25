@@ -95,6 +95,7 @@ social-pack export-image-prompts outputs/local-cafe-spring-launch-001 \
 social-pack attach-master-image outputs/local-cafe-spring-launch-001 \
   --source /path/to/approved-master-product.png \
   --identity-lock product-sku
+social-pack render-reference-crops outputs/local-cafe-spring-launch-001
 social-pack inspect outputs/local-cafe-spring-launch-001
 ```
 
@@ -117,7 +118,7 @@ outputs/
 └── sha256.txt
 ```
 
-Current CLI intentionally creates a local scaffold, HTML previews, prompt evidence packets, dimensioned placeholder PNGs or opt-in Playwright screenshots, an HTML contact sheet with dimension QA and a safe-area overlay, a local ZIP handoff archive with a final SHA256 hash, an `inspect-evidence` traceability report for `QA/prompt-evidence.json`, `export-image-prompt` single-platform handoff output, `export-image-prompts` multi-platform JSON/DCimage handoff bundles for DCimage Bot or image API agents, `attach-master-image` reference-lock metadata for same-source product/SKU crops, reference-aware image handoff payloads that include the master image and per-platform crop plan, and an `inspect` readiness report that verifies the pack is safe to hand off. Render metadata is registry-driven from `templates/template-registry.json`; `list-platforms` shows aliases, template ids, canvas sizes, and render support; `list-prompts` shows industry prompt presets used by `QA/prompt-evidence.json`; `validate-registries` checks cross-registry consistency before generation. MP4 composition, remote archive copy, and platform publishing remain later gated steps.
+Current CLI intentionally creates a local scaffold, HTML previews, prompt evidence packets, dimensioned placeholder PNGs or opt-in Playwright screenshots, an HTML contact sheet with dimension QA and a safe-area overlay, a local ZIP handoff archive with a final SHA256 hash, an `inspect-evidence` traceability report for `QA/prompt-evidence.json`, `export-image-prompt` single-platform handoff output, `export-image-prompts` multi-platform JSON/DCimage handoff bundles for DCimage Bot or image API agents, `attach-master-image` reference-lock metadata for same-source product/SKU crops, reference-aware image handoff payloads that include the master image and per-platform crop plan, `render-reference-crops` local master-image crop previews, and an `inspect` readiness report that verifies the pack is safe to hand off. Render metadata is registry-driven from `templates/template-registry.json`; `list-platforms` shows aliases, template ids, canvas sizes, and render support; `list-prompts` shows industry prompt presets used by `QA/prompt-evidence.json`; `validate-registries` checks cross-registry consistency before generation. MP4 composition, remote archive copy, and platform publishing remain later gated steps.
 
 ## v0.1 Non-goals
 

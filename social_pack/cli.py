@@ -620,6 +620,90 @@ def update_prompt_evidence_with_reference_lock(pack_dir: Path, reference_rel: st
     return evidence
 
 
+def pillow_resampling_lanczos() -> Any:
+    try:
+        from PIL import Image
+        return Image.Resampling.LANCZOS
+    except Exception:
+        from PIL import Image
+        return Image.LANCZOS
+
+
+def image_average_rgb(image: Any) -> tuple[int, int, int]:
+    rgb = image.convert("RGB").resize((1, 1), pillow_resampling_lanczos())
+    return tuple(rgb.getpixel((0, 0)))
+
+
+def render_reference_crop_png(source: Path, output: Path, width: int, height: int, fit_strategy: str) -> None:
+    try:
+        from PIL import Image
+    except Exception as exc:
+        raise CliError("Pillow is required for render-reference-crops") from exc
+    if not source.exists():
+        raise CliError(f"reference master image is missing: {source}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with Image.open(source) as src:
+        src = src.convert("RGB")
+        src_w, src_h = src.size
+        if fit_strategy == "shrink_to_fit_complete_subject_before_crop":
+            scale = min(width / src_w, height / src_h)
+            new_size = (max(1, round(src_w * scale)), max(1, round(src_h * scale)))
+            resized = src.resize(new_size, pillow_resampling_lanczos())
+            canvas = Image.new("RGB", (width, height), image_average_rgb(src))
+            x = (width - new_size[0]) // 2
+            y = (height - new_size[1]) // 2
+            canvas.paste(resized, (x, y))
+            canvas.save(output, format="PNG", optimize=True)
+            return
+
+        scale = max(width / src_w, height / src_h)
+        new_size = (max(1, round(src_w * scale)), max(1, round(src_h * scale)))
+        resized = src.resize(new_size, pillow_resampling_lanczos())
+        left = max(0, (new_size[0] - width) // 2)
+        top = max(0, (new_size[1] - height) // 2)
+        crop = resized.crop((left, top, left + width, top + height))
+        crop.save(output, format="PNG", optimize=True)
+
+
+def render_reference_crops_for_pack(pack_dir: Path) -> list[dict[str, Any]]:
+    reference_path = pack_dir / "QA" / "reference-lock.json"
+    if not reference_path.exists():
+        raise CliError(f"missing QA/reference-lock.json in pack directory: {pack_dir}")
+    reference_lock = load_json(reference_path)
+    master_rel = reference_lock.get("master_asset", {}).get("path")
+    if not master_rel:
+        raise CliError("reference lock has no master_asset.path")
+    master_path = pack_dir / master_rel
+    crops: list[dict[str, Any]] = []
+    for item in reference_lock.get("crop_plan", []):
+        platform = item.get("platform")
+        canvas = item.get("canvas") or {}
+        width = int(canvas.get("width") or 0)
+        height = int(canvas.get("height") or 0)
+        if not platform or width <= 0 or height <= 0:
+            raise CliError(f"invalid crop plan item in reference lock: {item}")
+        fit_strategy = item.get("fit_strategy") or "subject_aware_crop_from_same_master"
+        out = pack_dir / "assets" / "reference-crops" / f"{platform}.png"
+        render_reference_crop_png(master_path, out, width, height, fit_strategy)
+        actual_width, actual_height = png_dimensions(out)
+        if (actual_width, actual_height) != (width, height):
+            raise CliError(f"reference crop produced {actual_width}x{actual_height} for {platform}; expected {width}x{height}")
+        crops.append({
+            "platform": platform,
+            "path": out.relative_to(pack_dir).as_posix(),
+            "width": width,
+            "height": height,
+            "renderer": "pillow-reference-crop",
+            "source_master_asset": master_rel,
+            "source_reference_lock": "QA/reference-lock.json",
+            "fit_strategy": fit_strategy,
+            "no_blur_padding": True,
+            "size": out.stat().st_size,
+            "sha256": sha256_file(out),
+        })
+    return crops
+
+
 def render_placeholder_png(path: Path, adapter: str, width: int, height: int, label: str) -> None:
     try:
         from PIL import Image, ImageDraw, ImageFont
@@ -1541,6 +1625,32 @@ def cmd_export_image_prompts(args: argparse.Namespace) -> int:
 
 
 
+def cmd_render_reference_crops(args: argparse.Namespace) -> int:
+    pack_dir = Path(args.pack_dir)
+    manifest = load_manifest(pack_dir)
+    crops = render_reference_crops_for_pack(pack_dir)
+    reference_lock = load_json(pack_dir / "QA" / "reference-lock.json")
+    manifest["reference_crops"] = {
+        "renderer": "pillow-reference-crop",
+        "source_reference_lock": "QA/reference-lock.json",
+        "source_master_asset": reference_lock.get("master_asset", {}).get("path"),
+        "no_blur_padding": True,
+        "crop_count": len(crops),
+        "crops": crops,
+    }
+    manifest["artifacts"] = collect_artifacts(pack_dir)
+    write_manifest_and_hashes(pack_dir, manifest)
+    emit({
+        "ok": True,
+        "pack_dir": str(pack_dir),
+        "renderer": "pillow-reference-crop",
+        "crop_count": len(crops),
+        "reference_crops": crops,
+        "non_actions": NON_ACTIONS,
+    })
+    return 0
+
+
 def cmd_attach_master_image(args: argparse.Namespace) -> int:
     pack_dir = Path(args.pack_dir)
     manifest = load_manifest(pack_dir)
@@ -1703,6 +1813,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_attach_master.add_argument("--identity-lock", default="product-sku", choices=["product-sku", "subject", "custom"], help="Reference identity gate to apply across platform variants.")
     p_attach_master.add_argument("--force", action="store_true", help="Replace an existing copied master image with the same filename.")
     p_attach_master.set_defaults(func=cmd_attach_master_image)
+
+    p_reference_crops = sub.add_parser("render-reference-crops", help="Render local PNG crop previews from QA/reference-lock.json and the approved master image.")
+    p_reference_crops.add_argument("pack_dir")
+    p_reference_crops.set_defaults(func=cmd_render_reference_crops)
     return parser
 
 

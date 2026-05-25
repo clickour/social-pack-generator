@@ -1843,3 +1843,66 @@ def test_export_image_prompts_bundle_includes_per_platform_reference_context(tmp
         assert handoff["image_api_payload"]["reference_image"]["path"] == "assets/approved-master.png"
         assert handoff["image_api_payload"]["reference_crop_plan"]["platform"] == handoff["platform"]
         assert "Reference image: assets/approved-master.png" in handoff["dcimage_command"]
+
+
+
+def test_render_reference_crops_creates_platform_pngs_from_master_and_updates_manifest(tmp_path: Path) -> None:
+    pack_dir = generate_reference_locked_pack(tmp_path)
+
+    result = run_cli("render-reference-crops", str(pack_dir))
+
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["renderer"] == "pillow-reference-crop"
+    assert payload["crop_count"] == 3
+    assert payload["non_actions"] == [
+        "no paid image/video generation",
+        "no social platform publishing",
+        "no platform credential storage",
+        "no production service changes",
+        "no archive copy",
+    ]
+
+    expected = {
+        "instagram_carousel.png": (1080, 1350),
+        "instagram_story.png": (1080, 1920),
+        "x_thread.png": (1600, 900),
+    }
+    for filename, dims in expected.items():
+        crop_path = pack_dir / "assets" / "reference-crops" / filename
+        assert crop_path.exists(), f"missing {crop_path}"
+        assert png_size(crop_path) == dims
+
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["reference_crops"]["renderer"] == "pillow-reference-crop"
+    assert manifest["reference_crops"]["source_reference_lock"] == "QA/reference-lock.json"
+    assert manifest["reference_crops"]["source_master_asset"] == "assets/approved-master.png"
+    assert manifest["reference_crops"]["no_blur_padding"] is True
+    by_platform = {item["platform"]: item for item in manifest["reference_crops"]["crops"]}
+    assert by_platform["instagram_story"]["path"] == "assets/reference-crops/instagram_story.png"
+    assert by_platform["instagram_story"]["width"] == 1080
+    assert by_platform["instagram_story"]["height"] == 1920
+    assert by_platform["instagram_story"]["fit_strategy"] == "shrink_to_fit_complete_subject_before_crop"
+    assert by_platform["x_thread"]["fit_strategy"] == "subject_aware_crop_from_same_master"
+    assert any(item["path"] == "assets/reference-crops/instagram_story.png" for item in manifest["artifacts"])
+    sha_text = (pack_dir / "sha256.txt").read_text(encoding="utf-8")
+    assert "assets/reference-crops/instagram_story.png" in sha_text
+    assert "assets/reference-crops/x_thread.png" in sha_text
+
+
+def test_render_reference_crops_rejects_pack_without_reference_lock(tmp_path: Path) -> None:
+    output_root = tmp_path / "outputs"
+    generate = run_cli("generate", str(EXAMPLE), "--output-root", str(output_root), "--dry-run")
+    assert generate.returncode == 0, generate.stderr
+    pack_dir = output_root / "local-cafe-spring-launch-001"
+
+    result = run_cli("render-reference-crops", str(pack_dir))
+
+    assert result.returncode == 2
+    payload = json.loads(result.stderr)
+    assert payload["ok"] is False
+    assert "missing QA/reference-lock.json" in payload["error"]
+    assert not (pack_dir / "assets" / "reference-crops").exists()
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert "reference_crops" not in manifest
