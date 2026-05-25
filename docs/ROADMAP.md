@@ -148,6 +148,16 @@ Status: completed for generic raster-preview preparation.
 - TDD coverage creates a temporary pack, attaches generated assets, runs `prepare-raster-previews`, verifies preview payloads and manifest state, and checks README/USAGE documentation.
 - Recommended next command remains `social-pack render-png <pack> --renderer playwright` for browser-backed final PNGs.
 
+## Step 11 — Phase 10A → 10B → 10C → 10D → 10E Connected Local Dashboard
+
+Status: completed for the localhost-only dashboard workflow expansion.
+
+- Phase 10A: document a full dashboard workflow map from campaign brief through ZIP handoff, preserving `social-pack-dashboard --host 127.0.0.1` and CLI source-of-truth boundaries.
+- Phase 10B: add FastAPI wrappers for `inspect-evidence`, `export-image-prompts`, `attach-generated-image`, `prepare-raster-previews`, `render-png`, `gen-contact-sheet`, `export-zip`, `inspect`, and local artifact serving.
+- Phase 10C: add connected frontend controls for evidence, handoff, generated-image import, raster prep, render, contact-sheet, ZIP, and inspect actions.
+- Phase 10D: add QA viewer links for contact sheet, manifest, ZIP download, and final inspect output.
+- Phase 10E: keep ZIP download and handoff manual/local-only; no provider calls, no social platform publishing, no credential storage, no production service changes, and no public hosting.
+
 ## Later — Optional Publishing Adapters
 
 - Instagram Graph API.

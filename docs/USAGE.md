@@ -2,6 +2,23 @@
 
 This guide covers the current local-operable MVP. Everything runs locally: no paid generation, no platform publishing, no credential storage, and no production service changes.
 
+## Phase 10 dashboard handoff controls
+
+Run the local dashboard:
+
+```bash
+python3 -m pip install -e '.[dashboard]'
+social-pack-dashboard --host 127.0.0.1 --port 8765
+```
+
+Phase 10 mirrors the CLI handoff workflow in the browser while staying localhost-only:
+
+```text
+Draft campaign → Generate pack → Inspect evidence → Export prompts → Attach generated image → Prepare raster previews → Render PNG → Contact sheet → Export ZIP → Inspect
+```
+
+The dashboard exposes ZIP download, manifest JSON, and contact-sheet artifact links from `GET /api/packs/{campaign_id}/artifact`. These are local file responses only; no provider calls, no social platform publishing, no credential storage, no production service changes, and no public hosting are performed.
+
 ## 1. Install
 
 From the repository root:

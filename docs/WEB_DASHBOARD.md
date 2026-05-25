@@ -116,6 +116,50 @@ The prototype now wires its form controls to the localhost backend:
 
 All browser calls are still relative localhost calls and retain the same no-provider/no-publishing/no-credential boundary.
 
+## Phase 10A → 10E connected local dashboard workflow
+
+Phase 10 turns the dashboard from a draft/generate shell into a full local operator workflow while keeping the CLI as the source of truth.
+
+### Phase 10A — workflow map
+
+The UI maps the complete handoff chain: brief draft → generate → inspect evidence → export prompts → attach generated image → `prepare-raster-previews` → render → contact sheet → `export-zip` → `inspect`. This is a workflow map only; it does not add provider calls or publishing.
+
+### Phase 10B — backend endpoints
+
+The localhost FastAPI shell exposes thin wrappers around existing CLI commands:
+
+```text
+POST /api/packs/inspect-evidence
+POST /api/packs/export-image-prompts
+POST /api/packs/attach-generated-image
+POST /api/packs/prepare-raster-previews
+POST /api/packs/render-png
+POST /api/packs/contact-sheet
+POST /api/packs/export-zip
+POST /api/packs/inspect
+GET  /api/packs/{campaign_id}/artifact?kind=contact_sheet|manifest|zip
+```
+
+### Phase 10C — connected frontend controls
+
+The prototype adds local buttons for evidence inspection, prompt export, generated-image import, raster-preview preparation, PNG render, contact-sheet generation, ZIP export, and final inspect. All calls use relative localhost paths and preserve the existing `social-pack-dashboard --host 127.0.0.1 --port 8765` launch command.
+
+### Phase 10D — QA viewer
+
+The QA panel links the local contact sheet, manifest JSON, ZIP artifact, and latest inspect result. The contact sheet can be viewed in an iframe served by the local artifact endpoint.
+
+### Phase 10E — ZIP handoff
+
+The handoff panel runs `export-zip`, then `inspect`, then exposes a ZIP download link for manual Discord/Telegram delivery. ZIP download is local only; the dashboard never uploads, publishes, or stores platform credentials.
+
+Safety boundary for every Phase 10 slice:
+
+- no provider calls
+- no social platform publishing
+- no credential storage
+- no production service changes
+- no public hosting or DNS changes
+
 ## Future implementation gates
 
 After this prototype is accepted, a later Phase 4 slice can choose one of these implementation paths:

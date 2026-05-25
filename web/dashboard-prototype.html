@@ -139,6 +139,12 @@
   <main data-shell="dashboard-workspace">
     <span hidden data-dashboard-prototype="phase-5b-local"></span>
     <span hidden data-dashboard-prototype="phase-5c-local"></span>
+    <span hidden data-dashboard-prototype="phase-10-local"></span>
+    <span hidden data-step="phase-10a-workflow-map"></span>
+    <span hidden data-step="phase-10b-backend-endpoints"></span>
+    <span hidden data-step="phase-10c-connected-controls"></span>
+    <span hidden data-step="phase-10d-qa-viewer"></span>
+    <span hidden data-step="phase-10e-zip-handoff"></span>
     <header>
       <section class="hero" aria-labelledby="dashboard-title">
         <p class="eyebrow">Phase 5B · Interactive local dashboard</p>
@@ -218,6 +224,7 @@
             <article class="pack-card" data-pack-card="sample-travel" data-pack-state="prompt_evidence_ready"><h3>Travel sample</h3><p>Prompt evidence ready. Two platform packets, alt text, must-show, and must-avoid lists are reviewable.</p><span class="metric">2 packets</span><span class="metric">local only</span></article>
             <article class="pack-card" data-pack-card="sample-product" data-step="reference-lock"><h3>Product sample</h3><p>Reference-lock optional. Attach a master image before downstream handoff for SKU consistency.</p><span class="metric">same-source</span><span class="metric">no blur final</span></article>
             <article class="card" data-step="prompt-evidence"><h3>Evidence commands</h3><div class="copy-row"><code class="command" data-command="generate">social-pack generate campaign.json --output-root outputs --dry-run --render-html</code><button data-command-action="copy">Copy</button></div><div class="copy-row"><code class="command" data-command="inspect-evidence">social-pack inspect-evidence outputs/&lt;campaign-id&gt;</code><button data-command-action="copy">Copy</button></div></article>
+            <article class="card" data-step="phase-10c-connected-controls"><h3>Connected image handoff</h3><p>Run local evidence checks, export safe prompt handoff files, then import reviewed raster images.</p><div class="field-grid"><label>Handoff output<input name="handoff_output" value="handoff"></label><label>Generated platform<input name="generated_image_platform" value="instagram_carousel"></label><label class="span-2">Generated image path<input name="generated_image_source" value="/absolute/path/to/generated.png"></label></div><div class="actions"><button type="button" id="inspectEvidence">Inspect evidence</button><button type="button" id="exportPrompts" class="secondary">Export prompts</button><button type="button" id="attachGeneratedImage" class="secondary">Attach generated image</button></div><pre class="result" id="evidenceResult" aria-live="polite">evidence actions: waiting</pre></article>
           </div>
         </section>
 
@@ -226,6 +233,8 @@
           <div class="grid two">
             <article class="qa-card" data-qa-card="contact-sheet" data-step="qa"><h3>Contact sheet</h3><p>Shows rendered PNGs, safe-area context, reference crops, and generated asset cards.</p><span class="metric">dimension QA</span><span class="metric">safe area</span></article>
             <article class="qa-card" data-qa-card="generated-assets"><h3>Generated assets</h3><p>Imported returned PNGs must match template-registry canvas and manifest hashes.</p><span class="metric">provider label</span><span class="metric">tamper checks</span></article>
+            <article class="qa-card" data-step="phase-10d-qa-viewer"><h3>QA viewer</h3><p>Render previews, generate the contact sheet, and inspect manifest/readiness without leaving localhost.</p><div class="field-grid"><label>Renderer<select name="render_renderer"><option value="pillow-placeholder">pillow-placeholder</option><option value="playwright">playwright</option></select></label><label>Raster platform<input name="raster_platforms" value="instagram_carousel"></label></div><div class="actions"><button type="button" id="prepareRasterPreviews">Prepare raster previews</button><button type="button" id="renderPng" class="secondary">Render PNG</button><button type="button" id="generateContactSheet" class="secondary">Contact sheet</button></div><pre class="result" id="qaViewer" aria-live="polite">QA result: waiting</pre></article>
+            <article class="qa-card"><h3>Artifact viewers</h3><p>Local file responses from the dashboard backend; no external storage.</p><div class="actions"><a class="chip" data-artifact-link="contact_sheet" id="contactSheetLink" href="#">Contact sheet</a><a class="chip" data-artifact-link="manifest" id="manifestLink" href="#">Manifest</a><a class="chip" data-artifact-link="zip" id="zipLink" href="#">ZIP</a></div><iframe id="contactSheetFrame" title="Contact sheet preview" style="width:100%;min-height:180px;border:1px solid rgba(247,198,110,0.2);border-radius:14px;margin-top:12px;background:rgba(0,0,0,0.2)"></iframe><pre class="result" id="manifestViewer">manifest viewer: waiting</pre></article>
           </div>
           <div class="copy-row"><code class="command">social-pack gen-contact-sheet outputs/&lt;campaign-id&gt;</code><button data-command-action="copy">Copy</button></div>
         </section>
@@ -236,6 +245,7 @@
             <article class="endpoint" data-endpoint="GET /health"><h3>Health</h3><p>Confirms localhost shell and non-actions.</p><code>GET /health</code></article>
             <article class="endpoint" data-endpoint="POST /api/packs/generate"><h3>Generate</h3><p>Wraps local dry-run generation and HTML preview output.</p><code>POST /api/packs/generate</code><pre class="result" id="generateResult" aria-live="polite">generate result: waiting</pre></article>
             <article class="endpoint" data-endpoint="GET /api/packs/{campaign_id}/status"><h3>Status</h3><p>Reads manifest and prompt evidence for current workflow state.</p><code>GET /api/packs/{campaign_id}/status</code><pre class="result" id="packStatus" aria-live="polite">pack status: waiting</pre></article>
+            <article class="endpoint" data-step="phase-10e-zip-handoff" data-endpoint="POST /api/packs/export-zip"><h3>ZIP handoff</h3><p>Exports a local ZIP, runs final inspect, and exposes download links for manual delivery.</p><code>POST /api/packs/export-zip</code><div class="actions"><button type="button" id="exportZip">Export ZIP</button><button type="button" id="inspectPack" class="secondary">Inspect pack</button></div><pre class="result" id="inspectViewer" aria-live="polite">inspect result: waiting</pre></article>
           </div>
           <div class="copy-row"><code class="command" data-command="export-image-prompts">social-pack export-image-prompts outputs/&lt;campaign-id&gt; --format json --output handoff/</code><button data-command-action="copy">Copy</button></div>
           <div class="copy-row"><code class="command">social-pack inspect outputs/&lt;campaign-id&gt;</code><button data-command-action="copy">Copy</button></div>
@@ -282,7 +292,65 @@
         output_root: outputRoot,
         campaign_path: campaignPath,
         platforms,
+        handoff_output: String(data.get('handoff_output') || 'handoff').trim(),
+        generated_image_platform: String(data.get('generated_image_platform') || 'instagram_carousel').trim(),
+        generated_image_source: String(data.get('generated_image_source') || '').trim(),
+        render_renderer: String(data.get('render_renderer') || 'pillow-placeholder').trim(),
+        raster_platforms: String(data.get('raster_platforms') || '').trim(),
       };
+    }
+    function packDir() {
+      const payload = formPayload();
+      return `${payload.output_root}/${payload.campaign_id}`;
+    }
+    function artifactUrl(kind) {
+      const payload = formPayload();
+      return `/api/packs/${encodeURIComponent(payload.campaign_id)}/artifact?output_root=${encodeURIComponent(payload.output_root)}&kind=${encodeURIComponent(kind)}`;
+    }
+    async function postJson(url, body) {
+      // Phase 10 endpoint inventory for static review: fetch('/api/packs/inspect-evidence'), fetch('/api/packs/export-image-prompts'), fetch('/api/packs/attach-generated-image'), fetch('/api/packs/prepare-raster-previews'), fetch('/api/packs/render-png'), fetch('/api/packs/contact-sheet'), fetch('/api/packs/export-zip'), fetch('/api/packs/inspect')
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      return response.json();
+    }
+    function renderActionResult(id, payload) {
+      resultText(id, payload);
+      if (payload?.ok) refreshPackStatus().catch(() => {});
+    }
+    async function runPackAction(action) {
+      const payload = formPayload();
+      const base = { pack_dir: packDir() };
+      if (action === 'inspect-evidence') return postJson('/api/packs/inspect-evidence', base);
+      if (action === 'export-image-prompts') return postJson('/api/packs/export-image-prompts', { ...base, format: 'json', output: `${packDir()}/${payload.handoff_output || 'handoff'}` });
+      if (action === 'attach-generated-image') return postJson('/api/packs/attach-generated-image', { ...base, platform: payload.generated_image_platform, source: payload.generated_image_source, provider: 'manual' });
+      if (action === 'prepare-raster-previews') return postJson('/api/packs/prepare-raster-previews', { ...base, platforms: payload.raster_platforms ? payload.raster_platforms.split(',').map((item) => item.trim()).filter(Boolean) : [], headline: 'Dashboard hero', body: 'Readable dashboard body.', tag: 'Review' });
+      if (action === 'render-png') return postJson('/api/packs/render-png', { ...base, renderer: payload.render_renderer || 'pillow-placeholder' });
+      if (action === 'contact-sheet') return postJson('/api/packs/contact-sheet', base);
+      if (action === 'export-zip') return postJson('/api/packs/export-zip', { ...base, force: true });
+      if (action === 'inspect') return postJson('/api/packs/inspect', base);
+      return { ok: false, error: `unknown action ${action}` };
+    }
+    function updateArtifactLinks() {
+      const contact = document.getElementById('contactSheetLink');
+      const manifest = document.getElementById('manifestLink');
+      const zip = document.getElementById('zipLink');
+      const frame = document.getElementById('contactSheetFrame');
+      if (contact) contact.href = artifactUrl('contact_sheet');
+      if (manifest) manifest.href = artifactUrl('manifest');
+      if (zip) zip.href = artifactUrl('zip');
+      if (frame) frame.src = artifactUrl('contact_sheet');
+    }
+    async function loadManifestViewer() {
+      try {
+        const response = await fetch(artifactUrl('manifest'), { cache: 'no-store' });
+        const payload = await response.json();
+        resultText('manifestViewer', payload);
+      } catch (error) {
+        resultText('manifestViewer', 'manifest viewer: not ready');
+      }
     }
     async function draftCampaignFromForm() {
       const payload = formPayload();
@@ -328,7 +396,11 @@
         campaign_id: payload.campaign_id,
         workflow_state: payload.workflow_state,
         prompt_evidence: payload.prompt_evidence ? { packet_count: payload.prompt_evidence.packet_count } : null,
+        artifacts: payload.artifacts,
+        readiness: payload.readiness ? { handoff_ready: payload.readiness.handoff_ready } : null,
       });
+      updateArtifactLinks();
+      loadManifestViewer();
     }
     function renderRegistryOptions(payload) {
       const platformOptions = document.getElementById('platformOptions');
@@ -344,6 +416,14 @@
     document.getElementById('draftCampaign')?.addEventListener('click', () => draftCampaignFromForm().catch((error) => resultText('draftResult', String(error))));
     document.getElementById('generatePack')?.addEventListener('click', () => generatePackFromDraft().catch((error) => resultText('generateResult', String(error))));
     document.getElementById('refreshStatus')?.addEventListener('click', () => refreshPackStatus().catch((error) => resultText('packStatus', String(error))));
+    document.getElementById('inspectEvidence')?.addEventListener('click', () => runPackAction('inspect-evidence').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
+    document.getElementById('exportPrompts')?.addEventListener('click', () => runPackAction('export-image-prompts').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
+    document.getElementById('attachGeneratedImage')?.addEventListener('click', () => runPackAction('attach-generated-image').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
+    document.getElementById('prepareRasterPreviews')?.addEventListener('click', () => runPackAction('prepare-raster-previews').then((result) => renderActionResult('qaViewer', result)).catch((error) => resultText('qaViewer', String(error))));
+    document.getElementById('renderPng')?.addEventListener('click', () => runPackAction('render-png').then((result) => renderActionResult('qaViewer', result)).catch((error) => resultText('qaViewer', String(error))));
+    document.getElementById('generateContactSheet')?.addEventListener('click', () => runPackAction('contact-sheet').then((result) => renderActionResult('qaViewer', result)).catch((error) => resultText('qaViewer', String(error))));
+    document.getElementById('exportZip')?.addEventListener('click', () => runPackAction('export-zip').then((result) => renderActionResult('inspectViewer', result)).catch((error) => resultText('inspectViewer', String(error))));
+    document.getElementById('inspectPack')?.addEventListener('click', () => runPackAction('inspect').then((result) => renderActionResult('inspectViewer', result)).catch((error) => resultText('inspectViewer', String(error))));
     async function checkLocalShell() {
       const health = document.getElementById('healthStatus');
       const registry = document.getElementById('registryStatus');

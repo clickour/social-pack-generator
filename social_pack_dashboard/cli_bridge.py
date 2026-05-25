@@ -18,7 +18,8 @@ class CliBridgeError(RuntimeError):
         self.stderr = stderr
 
 
-def run_social_pack(args: list[str]) -> dict[str, Any]:
+def run_social_pack(args: list[str], *, allowed_returncodes: set[int] | None = None) -> dict[str, Any]:
+    allowed = allowed_returncodes or {0}
     result = subprocess.run(
         [sys.executable, str(CLI), *args],
         cwd=ROOT,
@@ -27,7 +28,7 @@ def run_social_pack(args: list[str]) -> dict[str, Any]:
         stderr=subprocess.PIPE,
         check=False,
     )
-    if result.returncode != 0:
+    if result.returncode not in allowed:
         raise CliBridgeError(
             f"social-pack command failed: {' '.join(args)}",
             returncode=result.returncode,

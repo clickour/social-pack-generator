@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
 from . import __version__
@@ -36,6 +36,41 @@ class PackGenerateRequest(BaseModel):
     campaign_path: str
     output_root: str = "outputs"
     render_html: bool = True
+
+
+class PackDirRequest(BaseModel):
+    pack_dir: str
+
+
+class ExportImagePromptsRequest(PackDirRequest):
+    format: str = "json"
+    output: str | None = None
+    platforms: list[str] = Field(default_factory=list)
+
+
+class AttachGeneratedImageRequest(PackDirRequest):
+    platform: str
+    source: str
+    provider: str = "manual"
+    handoff_json: str | None = None
+    force: bool = False
+
+
+class PrepareRasterPreviewsRequest(PackDirRequest):
+    platforms: list[str] = Field(default_factory=list)
+    visual_style: str = "watercolor_illustration"
+    headline: str | None = None
+    body: str | None = None
+    tag: str | None = None
+
+
+class RenderPngRequest(PackDirRequest):
+    renderer: str = "pillow-placeholder"
+
+
+class ExportZipRequest(PackDirRequest):
+    output: str | None = None
+    force: bool = False
 
 
 def repo_head() -> str:
@@ -74,6 +109,44 @@ def _http_error(exc: CliBridgeError) -> HTTPException:
             "non_actions": DASHBOARD_NON_ACTIONS,
         },
     )
+
+
+def _cli_response(args: list[str], *, allowed_returncodes: set[int] | None = None) -> dict[str, Any]:
+    try:
+        payload = run_social_pack(args, allowed_returncodes=allowed_returncodes)
+    except CliBridgeError as exc:
+        raise _http_error(exc) from exc
+    return {"ok": True, "cli_args": args, "cli_result": payload, "non_actions": DASHBOARD_NON_ACTIONS}
+
+
+def _pack_dir_from_output_root(campaign_id: str, output_root: str) -> Path:
+    return Path(output_root) / campaign_id
+
+
+def _artifact_summary(pack_dir: Path) -> dict[str, Any]:
+    manifest_path = pack_dir / "manifest.json"
+    manifest = load_json(manifest_path) if manifest_path.exists() else {}
+    final_artifact = manifest.get("final_artifact", {}) if isinstance(manifest, dict) else {}
+    zip_path = pack_dir.with_suffix(".zip")
+    if final_artifact.get("path"):
+        candidate = Path(str(final_artifact["path"]))
+        zip_path = (pack_dir / candidate).resolve() if not candidate.is_absolute() else candidate
+    contact_sheet = pack_dir / "QA" / "contact-sheet.html"
+    return {
+        "manifest": {"path": str(manifest_path), "exists": manifest_path.exists()},
+        "contact_sheet": {"path": str(contact_sheet), "exists": contact_sheet.exists()},
+        "zip": {"path": str(zip_path), "exists": zip_path.exists()},
+    }
+
+
+def _artifact_path(pack_dir: Path, kind: str) -> Path:
+    artifacts = _artifact_summary(pack_dir)
+    if kind not in artifacts:
+        raise HTTPException(status_code=400, detail={"ok": False, "error": f"unknown artifact kind: {kind}"})
+    path = Path(artifacts[kind]["path"])
+    if not path.exists():
+        raise HTTPException(status_code=404, detail={"ok": False, "error": f"artifact not found: {kind}"})
+    return path
 
 
 def create_app() -> FastAPI:
@@ -136,9 +209,85 @@ def create_app() -> FastAPI:
             raise _http_error(exc) from exc
         return {"ok": True, "cli_result": payload, "non_actions": DASHBOARD_NON_ACTIONS}
 
+    @app.post("/api/packs/inspect-evidence")
+    def pack_inspect_evidence(request: PackDirRequest) -> dict[str, Any]:
+        return _cli_response(["inspect-evidence", request.pack_dir], allowed_returncodes={0, 1})
+
+    @app.post("/api/packs/export-image-prompts")
+    def pack_export_image_prompts(request: ExportImagePromptsRequest) -> dict[str, Any]:
+        args = ["export-image-prompts", request.pack_dir, "--format", request.format]
+        if request.output:
+            args.extend(["--output", request.output])
+        if request.platforms:
+            args.extend(["--platforms", ",".join(request.platforms)])
+        return _cli_response(args)
+
+    @app.post("/api/packs/attach-generated-image")
+    def pack_attach_generated_image(request: AttachGeneratedImageRequest) -> dict[str, Any]:
+        args = [
+            "attach-generated-image",
+            request.pack_dir,
+            "--platform",
+            request.platform,
+            "--source",
+            request.source,
+            "--provider",
+            request.provider,
+        ]
+        if request.handoff_json:
+            args.extend(["--handoff-json", request.handoff_json])
+        if request.force:
+            args.append("--force")
+        return _cli_response(args)
+
+    @app.post("/api/packs/prepare-raster-previews")
+    def pack_prepare_raster_previews(request: PrepareRasterPreviewsRequest) -> dict[str, Any]:
+        args = ["prepare-raster-previews", request.pack_dir, "--visual-style", request.visual_style]
+        if request.platforms:
+            args.extend(["--platforms", ",".join(request.platforms)])
+        if request.headline:
+            args.extend(["--headline", request.headline])
+        if request.body:
+            args.extend(["--body", request.body])
+        if request.tag:
+            args.extend(["--tag", request.tag])
+        return _cli_response(args)
+
+    @app.post("/api/packs/render-png")
+    def pack_render_png(request: RenderPngRequest) -> dict[str, Any]:
+        return _cli_response(["render-png", request.pack_dir, "--renderer", request.renderer])
+
+    @app.post("/api/packs/contact-sheet")
+    def pack_contact_sheet(request: PackDirRequest) -> dict[str, Any]:
+        return _cli_response(["gen-contact-sheet", request.pack_dir])
+
+    @app.post("/api/packs/export-zip")
+    def pack_export_zip(request: ExportZipRequest) -> dict[str, Any]:
+        args = ["export-zip", request.pack_dir]
+        if request.output:
+            args.extend(["--output", request.output])
+        if request.force:
+            args.append("--force")
+        return _cli_response(args)
+
+    @app.post("/api/packs/inspect")
+    def pack_inspect(request: PackDirRequest) -> dict[str, Any]:
+        return _cli_response(["inspect", request.pack_dir], allowed_returncodes={0, 1})
+
+    @app.get("/api/packs/{campaign_id}/artifact")
+    def pack_artifact(campaign_id: str, kind: str, output_root: str = Query(default="outputs")) -> FileResponse:
+        pack_dir = _pack_dir_from_output_root(campaign_id, output_root)
+        path = _artifact_path(pack_dir, kind)
+        media_type = {
+            "contact_sheet": "text/html",
+            "manifest": "application/json",
+            "zip": "application/zip",
+        }[kind]
+        return FileResponse(path, media_type=media_type, filename=path.name)
+
     @app.get("/api/packs/{campaign_id}/status")
     def pack_status(campaign_id: str, output_root: str = Query(default="outputs")) -> dict[str, Any]:
-        pack_dir = Path(output_root) / campaign_id
+        pack_dir = _pack_dir_from_output_root(campaign_id, output_root)
         manifest_path = pack_dir / "manifest.json"
         if not manifest_path.exists():
             raise HTTPException(status_code=404, detail={"ok": False, "error": "pack manifest not found"})
@@ -153,6 +302,20 @@ def create_app() -> FastAPI:
             state = "pack_generated"
         else:
             state = "draft"
+        artifacts = _artifact_summary(pack_dir)
+        readiness = {"handoff_ready": False, "inspect": None}
+        if artifacts["zip"]["exists"]:
+            try:
+                inspect_payload = run_social_pack(["inspect", str(pack_dir)], allowed_returncodes={0, 1})
+            except CliBridgeError:
+                inspect_payload = None
+            readiness = {"handoff_ready": bool(inspect_payload and inspect_payload.get("handoff_ready")), "inspect": inspect_payload}
+            if readiness["handoff_ready"]:
+                state = "handoff_ready"
+        elif artifacts["contact_sheet"]["exists"]:
+            state = "qa_ready"
+        elif manifest.get("rendered_pngs"):
+            state = "rendered"
         return {
             "ok": True,
             "campaign_id": campaign_id,
@@ -160,6 +323,8 @@ def create_app() -> FastAPI:
             "workflow_state": state,
             "manifest": manifest,
             "prompt_evidence": prompt_evidence,
+            "artifacts": artifacts,
+            "readiness": readiness,
             "non_actions": DASHBOARD_NON_ACTIONS,
         }
 
