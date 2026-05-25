@@ -167,6 +167,15 @@ Status: completed for the full dashboard handoff browser-smoke gate.
 - Phase 12: update dashboard runbook and acceptance evidence docs so operators can run the full dashboard handoff smoke with `python3 scripts/dashboard_browser_smoke.py --phase 11`.
 - The full dashboard handoff remains localhost-only: no provider calls, no social platform publishing, no credential storage, no production service changes, and no public hosting.
 
+## Step 13 — Phase 13 Reference-lock Dashboard Workflow
+
+Status: completed for localhost dashboard reference-lock controls.
+
+- Add dashboard endpoint wrappers for `attach-master-image` and `render-reference-crops` so product/SKU same-source workflows can be operated from the browser.
+- Extend pack status with `reference-lock` state reporting, including `reference_locked` and `reference_crops_ready` before raster/template/ZIP handoff.
+- Add frontend controls for approved master image path and identity lock while preserving relative localhost calls only.
+- Phase 13 remains local handoff metadata/crop preview only: no provider calls, no social platform publishing, no credential storage, no production service changes, and no public hosting.
+
 ## Later — Optional Publishing Adapters
 
 - Instagram Graph API.

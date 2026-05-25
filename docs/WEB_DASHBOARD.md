@@ -160,6 +160,27 @@ Safety boundary for every Phase 10 slice:
 - no production service changes
 - no public hosting or DNS changes
 
+## Phase 13 — reference-lock dashboard gate
+
+Phase 13 connects the product/SKU reference-lock workflow to the same localhost dashboard without changing the CLI source of truth.
+
+Added local endpoint wrappers:
+
+```text
+POST /api/packs/attach-master-image
+POST /api/packs/render-reference-crops
+```
+
+The UI exposes `attach-master-image` for approved master/reference images and `render-reference-crops` for local same-source crop previews. Status now reports `reference-lock` progress with `reference_locked` and `reference_crops_ready` workflow states before final raster/template/ZIP handoff.
+
+Safety boundary for Phase 13 remains:
+
+- no provider calls
+- no social platform publishing
+- no credential storage
+- no production service changes
+- no public hosting or DNS changes
+
 ## Future implementation gates
 
 After this prototype is accepted, a later Phase 4 slice can choose one of these implementation paths:

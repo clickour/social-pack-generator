@@ -145,6 +145,8 @@
     <span hidden data-step="phase-10c-connected-controls"></span>
     <span hidden data-step="phase-10d-qa-viewer"></span>
     <span hidden data-step="phase-10e-zip-handoff"></span>
+    <span hidden data-step="reference-lock"></span>
+    <span hidden data-step="phase-13-reference-lock"></span>
     <header>
       <section class="hero" aria-labelledby="dashboard-title">
         <p class="eyebrow">Phase 5B · Interactive local dashboard</p>
@@ -222,7 +224,7 @@
           <div class="panel-head"><div><p class="eyebrow">Prompt evidence preview</p><h2>Review before image handoff</h2></div><span class="metric">inspect-evidence</span></div>
           <div class="grid">
             <article class="pack-card" data-pack-card="sample-travel" data-pack-state="prompt_evidence_ready"><h3>Travel sample</h3><p>Prompt evidence ready. Two platform packets, alt text, must-show, and must-avoid lists are reviewable.</p><span class="metric">2 packets</span><span class="metric">local only</span></article>
-            <article class="pack-card" data-pack-card="sample-product" data-step="reference-lock"><h3>Product sample</h3><p>Reference-lock optional. Attach a master image before downstream handoff for SKU consistency.</p><span class="metric">same-source</span><span class="metric">no blur final</span></article>
+            <article class="pack-card" data-pack-card="sample-product" data-step="phase-13-reference-lock"><h3>Product sample</h3><p>Reference-lock optional. Attach a master image before downstream handoff for SKU consistency.</p><div class="field-grid"><label class="span-2">Master image path<input name="master_image_source" value="/absolute/path/to/approved-master.png"></label><label>Identity lock<select name="identity_lock"><option value="product-sku">product-sku</option><option value="subject">subject</option><option value="custom">custom</option></select></label></div><div class="actions"><button type="button" id="attachMasterImage">Attach master image</button><button type="button" id="renderReferenceCrops" class="secondary">Render reference crops</button></div><span class="metric">reference_lock</span><span class="metric">reference_crops_ready</span></article>
             <article class="card" data-step="prompt-evidence"><h3>Evidence commands</h3><div class="copy-row"><code class="command" data-command="generate">social-pack generate campaign.json --output-root outputs --dry-run --render-html</code><button data-command-action="copy">Copy</button></div><div class="copy-row"><code class="command" data-command="inspect-evidence">social-pack inspect-evidence outputs/&lt;campaign-id&gt;</code><button data-command-action="copy">Copy</button></div></article>
             <article class="card" data-step="phase-10c-connected-controls"><h3>Connected image handoff</h3><p>Run local evidence checks, export safe prompt handoff files, then import reviewed raster images.</p><div class="field-grid"><label>Handoff output<input name="handoff_output" value="handoff"></label><label>Generated platform<input name="generated_image_platform" value="instagram_carousel"></label><label class="span-2">Generated image path<input name="generated_image_source" value="/absolute/path/to/generated.png"></label></div><div class="actions"><button type="button" id="inspectEvidence">Inspect evidence</button><button type="button" id="exportPrompts" class="secondary">Export prompts</button><button type="button" id="attachGeneratedImage" class="secondary">Attach generated image</button></div><pre class="result" id="evidenceResult" aria-live="polite">evidence actions: waiting</pre></article>
           </div>
@@ -301,6 +303,8 @@
         generated_image_source: documentFieldValue('generated_image_source'),
         render_renderer: documentFieldValue('render_renderer', 'pillow-placeholder'),
         raster_platforms: documentFieldValue('raster_platforms'),
+        master_image_source: documentFieldValue('master_image_source'),
+        identity_lock: documentFieldValue('identity_lock', 'product-sku'),
       };
     }
     function packDir() {
@@ -312,7 +316,7 @@
       return `/api/packs/${encodeURIComponent(payload.campaign_id)}/artifact?output_root=${encodeURIComponent(payload.output_root)}&kind=${encodeURIComponent(kind)}`;
     }
     async function postJson(url, body) {
-      // Phase 10 endpoint inventory for static review: fetch('/api/packs/inspect-evidence'), fetch('/api/packs/export-image-prompts'), fetch('/api/packs/attach-generated-image'), fetch('/api/packs/prepare-raster-previews'), fetch('/api/packs/render-png'), fetch('/api/packs/contact-sheet'), fetch('/api/packs/export-zip'), fetch('/api/packs/inspect')
+      // Phase 10/13 endpoint inventory for static review: fetch('/api/packs/inspect-evidence'), fetch('/api/packs/export-image-prompts'), fetch('/api/packs/attach-generated-image'), fetch('/api/packs/attach-master-image'), fetch('/api/packs/render-reference-crops'), fetch('/api/packs/prepare-raster-previews'), fetch('/api/packs/render-png'), fetch('/api/packs/contact-sheet'), fetch('/api/packs/export-zip'), fetch('/api/packs/inspect')
       const response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -330,6 +334,8 @@
       if (action === 'inspect-evidence') return postJson('/api/packs/inspect-evidence', base);
       if (action === 'export-image-prompts') return postJson('/api/packs/export-image-prompts', { ...base, format: 'json', output: `${packDir()}/${payload.handoff_output || 'handoff'}` });
       if (action === 'attach-generated-image') return postJson('/api/packs/attach-generated-image', { ...base, platform: payload.generated_image_platform, source: payload.generated_image_source, provider: 'manual' });
+      if (action === 'attach-master-image') return postJson('/api/packs/attach-master-image', { ...base, source: payload.master_image_source, identity_lock: payload.identity_lock || 'product-sku' });
+      if (action === 'render-reference-crops') return postJson('/api/packs/render-reference-crops', base);
       if (action === 'prepare-raster-previews') return postJson('/api/packs/prepare-raster-previews', { ...base, platforms: payload.raster_platforms ? payload.raster_platforms.split(',').map((item) => item.trim()).filter(Boolean) : [], headline: 'Dashboard hero', body: 'Readable dashboard body.', tag: 'Review' });
       if (action === 'render-png') return postJson('/api/packs/render-png', { ...base, renderer: payload.render_renderer || 'pillow-placeholder' });
       if (action === 'contact-sheet') return postJson('/api/packs/contact-sheet', base);
@@ -402,6 +408,7 @@
         prompt_evidence: payload.prompt_evidence ? { packet_count: payload.prompt_evidence.packet_count } : null,
         artifacts: payload.artifacts,
         readiness: payload.readiness ? { handoff_ready: payload.readiness.handoff_ready } : null,
+        reference_lock: payload.reference_lock || null,
       });
       updateArtifactLinks();
       loadManifestViewer();
@@ -423,6 +430,8 @@
     document.getElementById('inspectEvidence')?.addEventListener('click', () => runPackAction('inspect-evidence').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
     document.getElementById('exportPrompts')?.addEventListener('click', () => runPackAction('export-image-prompts').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
     document.getElementById('attachGeneratedImage')?.addEventListener('click', () => runPackAction('attach-generated-image').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
+    document.getElementById('attachMasterImage')?.addEventListener('click', () => runPackAction('attach-master-image').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
+    document.getElementById('renderReferenceCrops')?.addEventListener('click', () => runPackAction('render-reference-crops').then((result) => renderActionResult('qaViewer', result)).catch((error) => resultText('qaViewer', String(error))));
     document.getElementById('prepareRasterPreviews')?.addEventListener('click', () => runPackAction('prepare-raster-previews').then((result) => renderActionResult('qaViewer', result)).catch((error) => resultText('qaViewer', String(error))));
     document.getElementById('renderPng')?.addEventListener('click', () => runPackAction('render-png').then((result) => renderActionResult('qaViewer', result)).catch((error) => resultText('qaViewer', String(error))));
     document.getElementById('generateContactSheet')?.addEventListener('click', () => runPackAction('contact-sheet').then((result) => renderActionResult('qaViewer', result)).catch((error) => resultText('qaViewer', String(error))));

@@ -56,6 +56,12 @@ class AttachGeneratedImageRequest(PackDirRequest):
     force: bool = False
 
 
+class AttachMasterImageRequest(PackDirRequest):
+    source: str
+    identity_lock: str = "product-sku"
+    force: bool = False
+
+
 class PrepareRasterPreviewsRequest(PackDirRequest):
     platforms: list[str] = Field(default_factory=list)
     visual_style: str = "watercolor_illustration"
@@ -240,6 +246,24 @@ def create_app() -> FastAPI:
             args.append("--force")
         return _cli_response(args)
 
+    @app.post("/api/packs/attach-master-image")
+    def pack_attach_master_image(request: AttachMasterImageRequest) -> dict[str, Any]:
+        args = [
+            "attach-master-image",
+            request.pack_dir,
+            "--source",
+            request.source,
+            "--identity-lock",
+            request.identity_lock,
+        ]
+        if request.force:
+            args.append("--force")
+        return _cli_response(args)
+
+    @app.post("/api/packs/render-reference-crops")
+    def pack_render_reference_crops(request: PackDirRequest) -> dict[str, Any]:
+        return _cli_response(["render-reference-crops", request.pack_dir])
+
     @app.post("/api/packs/prepare-raster-previews")
     def pack_prepare_raster_previews(request: PrepareRasterPreviewsRequest) -> dict[str, Any]:
         args = ["prepare-raster-previews", request.pack_dir, "--visual-style", request.visual_style]
@@ -303,6 +327,12 @@ def create_app() -> FastAPI:
         else:
             state = "draft"
         artifacts = _artifact_summary(pack_dir)
+        reference_lock_path = pack_dir / "QA" / "reference-lock.json"
+        reference_lock = {
+            "path": str(reference_lock_path),
+            "exists": reference_lock_path.exists(),
+            "crop_count": len((manifest.get("reference_crops") or {}).get("crops", [])),
+        }
         readiness = {"handoff_ready": False, "inspect": None}
         if artifacts["zip"]["exists"]:
             try:
@@ -314,6 +344,10 @@ def create_app() -> FastAPI:
                 state = "handoff_ready"
         elif artifacts["contact_sheet"]["exists"]:
             state = "qa_ready"
+        elif manifest.get("reference_crops"):
+            state = "reference_crops_ready"
+        elif manifest.get("reference_lock"):
+            state = "reference_locked"
         elif manifest.get("rendered_pngs"):
             state = "rendered"
         return {
@@ -322,6 +356,7 @@ def create_app() -> FastAPI:
             "pack_dir": str(pack_dir),
             "workflow_state": state,
             "manifest": manifest,
+            "reference_lock": reference_lock,
             "prompt_evidence": prompt_evidence,
             "artifacts": artifacts,
             "readiness": readiness,
