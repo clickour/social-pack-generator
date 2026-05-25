@@ -52,6 +52,7 @@ Status: completed for installable local pack scaffolding.
 - Add `social-pack inspect` to report handoff readiness from manifest, previews, PNGs, contact sheet, ZIP hash, non-actions, and local-only safety checks.
 - Generate `QA/prompt-evidence.json` during local pack generation so every selected platform has image prompt, negative prompt, alt text, must-show/must-avoid, and source metadata before any paid generation.
 - Add `prompts/prompt-presets.json` and `social-pack list-prompts` so prompt evidence uses data-backed, brand-neutral industry presets instead of hidden code defaults.
+- Add `social-pack inspect-evidence` to validate `QA/prompt-evidence.json` traceability, placeholder replacement, prompt preset resolution, must-show/must-avoid lists, and local-only non-actions before downstream image/render agents consume it.
 - Guard publishing-like delivery modes behind `--allow-publish` acknowledgement.
 
 ## Step 4 — Render Pipeline

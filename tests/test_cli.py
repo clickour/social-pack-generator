@@ -369,6 +369,62 @@ def test_generate_prompt_evidence_uses_matching_prompt_preset(tmp_path: Path) ->
         assert "Seasonal strawberry mille-feuille set" in packet["image_generation_prompt"]
 
 
+def test_inspect_evidence_accepts_pack_directory_and_reports_traceability(tmp_path: Path) -> None:
+    output_root = tmp_path / "outputs"
+    generate = run_cli("generate", str(EXAMPLE), "--output-root", str(output_root), "--dry-run")
+    assert generate.returncode == 0, generate.stderr
+    pack_dir = Path(json.loads(generate.stdout)["output_dir"])
+
+    result = run_cli("inspect-evidence", str(pack_dir))
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["summary"] == "pass"
+    assert payload["evidence_ready"] is True
+    assert payload["campaign_id"] == "local-cafe-spring-launch-001"
+    assert payload["packet_count"] == 3
+    assert payload["prompt_preset_ids"] == ["food_beverage"]
+    assert {check["id"] for check in payload["checks"]} >= {
+        "evidence_exists",
+        "required_top_level_fields",
+        "required_packet_fields",
+        "prompt_registry_exists",
+        "prompt_preset_ids_resolve",
+        "placeholders_replaced",
+        "must_show_must_avoid_present",
+        "non_actions_preserved",
+    }
+    assert all(check["status"] == "pass" for check in payload["checks"])
+
+    evidence_path = pack_dir / "QA" / "prompt-evidence.json"
+    path_result = run_cli("inspect-evidence", str(evidence_path))
+    assert path_result.returncode == 0, path_result.stderr
+    assert json.loads(path_result.stdout)["evidence_path"] == str(evidence_path)
+
+
+def test_inspect_evidence_rejects_unresolved_placeholder_and_unknown_preset(tmp_path: Path) -> None:
+    output_root = tmp_path / "outputs"
+    generate = run_cli("generate", str(EXAMPLE), "--output-root", str(output_root), "--dry-run")
+    assert generate.returncode == 0, generate.stderr
+    pack_dir = Path(json.loads(generate.stdout)["output_dir"])
+    evidence_path = pack_dir / "QA" / "prompt-evidence.json"
+    evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+    evidence["prompt_evidence_packets"][0]["image_generation_prompt"] += " [BRAND]"
+    evidence["prompt_evidence_packets"][0]["source_metadata"]["prompt_preset_id"] = "missing_prompt_preset"
+    evidence_path.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    result = run_cli("inspect-evidence", str(pack_dir))
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is False
+    assert payload["summary"] == "fail"
+    failed = {check["id"]: check for check in payload["checks"] if check["status"] == "fail"}
+    assert "prompt_preset_ids_resolve" in failed
+    assert "placeholders_replaced" in failed
+    assert "missing_prompt_preset" in failed["prompt_preset_ids_resolve"]["details"]
+    assert "[BRAND]" in failed["placeholders_replaced"]["details"]
+
+
 def test_ez2fun_taichung_review_campaign_exists_and_uses_travel_platforms() -> None:
     campaign_path = ROOT / "examples" / "ez2fun-taichung-weekend.json"
     assert campaign_path.exists()

@@ -693,6 +693,89 @@ def validate_adapter_contract(path: Path) -> dict[str, Any]:
     }
 
 
+def evidence_check(check_id: str, passed: bool, details: str) -> dict[str, str]:
+    return {"id": check_id, "status": "pass" if passed else "fail", "details": details}
+
+
+def resolve_evidence_path(path: Path) -> Path:
+    if path.is_dir():
+        return path / "QA" / "prompt-evidence.json"
+    return path
+
+
+def text_contains_placeholder(value: Any) -> list[str]:
+    placeholders = ["[BRAND]", "[INDUSTRY]", "[SUBJECT]", "[PLATFORM]", "[CANVAS]", "[OFFER]", "[CTA]", "[AUDIENCE]"]
+    text = json.dumps(value, ensure_ascii=False) if not isinstance(value, str) else value
+    return [placeholder for placeholder in placeholders if placeholder in text]
+
+
+def inspect_prompt_evidence(path: Path) -> dict[str, Any]:
+    evidence_path = resolve_evidence_path(path)
+    checks: list[dict[str, str]] = []
+    evidence_exists = evidence_path.exists()
+    checks.append(evidence_check("evidence_exists", evidence_exists, str(evidence_path)))
+    if not evidence_exists:
+        return {
+            "ok": False,
+            "summary": "fail",
+            "evidence_ready": False,
+            "evidence_path": str(evidence_path),
+            "campaign_id": None,
+            "packet_count": 0,
+            "prompt_preset_ids": [],
+            "checks": checks,
+        }
+
+    evidence = load_json(evidence_path)
+    required_top = {"schema_version", "campaign_id", "source_standard", "prompt_evidence_packets", "non_actions"}
+    missing_top = sorted(required_top - set(evidence.keys()))
+    checks.append(evidence_check("required_top_level_fields", not missing_top, ", ".join(missing_top) if missing_top else "all required top-level fields present"))
+
+    packets = evidence.get("prompt_evidence_packets", [])
+    packet_required = {"platform", "canvas", "image_generation_prompt", "negative_prompt", "alt_text", "must_show", "must_avoid", "source_metadata"}
+    packet_missing: list[str] = []
+    for index, packet in enumerate(packets):
+        missing = sorted(packet_required - set(packet.keys()))
+        if missing:
+            packet_missing.append(f"packet[{index}]:" + ",".join(missing))
+    checks.append(evidence_check("required_packet_fields", bool(packets) and not packet_missing, "; ".join(packet_missing) if packet_missing else f"{len(packets)} packet(s) complete"))
+
+    registry_refs = sorted({packet.get("source_metadata", {}).get("prompt_registry") for packet in packets if packet.get("source_metadata", {}).get("prompt_registry")})
+    registry_paths = [ROOT / ref for ref in registry_refs]
+    registry_ok = bool(registry_refs) and all(path.exists() for path in registry_paths)
+    checks.append(evidence_check("prompt_registry_exists", registry_ok, ", ".join(registry_refs) if registry_refs else "missing prompt_registry"))
+
+    prompt_presets = load_prompt_presets()
+    preset_ids = sorted({packet.get("source_metadata", {}).get("prompt_preset_id") for packet in packets if packet.get("source_metadata", {}).get("prompt_preset_id")})
+    unknown_preset_ids = sorted(preset_id for preset_id in preset_ids if preset_id not in prompt_presets)
+    checks.append(evidence_check("prompt_preset_ids_resolve", bool(preset_ids) and not unknown_preset_ids, ", ".join(unknown_preset_ids) if unknown_preset_ids else ", ".join(preset_ids)))
+
+    placeholder_hits: list[str] = []
+    for index, packet in enumerate(packets):
+        for field in ["image_generation_prompt", "negative_prompt", "alt_text", "must_show", "must_avoid"]:
+            for placeholder in text_contains_placeholder(packet.get(field, "")):
+                placeholder_hits.append(f"packet[{index}].{field}:{placeholder}")
+    checks.append(evidence_check("placeholders_replaced", not placeholder_hits, "; ".join(placeholder_hits) if placeholder_hits else "no unresolved placeholders"))
+
+    must_lists_ok = bool(packets) and all(isinstance(packet.get("must_show"), list) and packet.get("must_show") and isinstance(packet.get("must_avoid"), list) and packet.get("must_avoid") for packet in packets)
+    checks.append(evidence_check("must_show_must_avoid_present", must_lists_ok, f"{len(packets)} packet(s) checked"))
+
+    non_actions_ok = evidence.get("non_actions") == NON_ACTIONS
+    checks.append(evidence_check("non_actions_preserved", non_actions_ok, f"{len(evidence.get('non_actions', []))} non-action(s)"))
+
+    ready = all(check["status"] == "pass" for check in checks)
+    return {
+        "ok": ready,
+        "summary": "pass" if ready else "fail",
+        "evidence_ready": ready,
+        "evidence_path": str(evidence_path),
+        "campaign_id": evidence.get("campaign_id"),
+        "packet_count": len(packets),
+        "prompt_preset_ids": preset_ids,
+        "checks": checks,
+    }
+
+
 def inspect_pack(pack_dir: Path) -> dict[str, Any]:
     manifest_path = pack_dir / "manifest.json"
     checks: list[dict[str, str]] = []
@@ -1087,6 +1170,12 @@ def cmd_inspect(args: argparse.Namespace) -> int:
     return 0 if payload["handoff_ready"] else 1
 
 
+def cmd_inspect_evidence(args: argparse.Namespace) -> int:
+    payload = inspect_prompt_evidence(Path(args.path))
+    emit(payload)
+    return 0 if payload["evidence_ready"] else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="social-pack", description="Generate local social media asset packs from campaign briefs.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1170,6 +1259,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_inspect = sub.add_parser("inspect", help="Inspect a generated pack and report local handoff readiness.")
     p_inspect.add_argument("pack_dir")
     p_inspect.set_defaults(func=cmd_inspect)
+
+    p_inspect_evidence = sub.add_parser("inspect-evidence", help="Inspect QA/prompt-evidence.json traceability and readiness.")
+    p_inspect_evidence.add_argument("path", help="Pack directory or QA/prompt-evidence.json path.")
+    p_inspect_evidence.set_defaults(func=cmd_inspect_evidence)
     return parser
 
 

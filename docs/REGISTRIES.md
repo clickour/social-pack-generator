@@ -107,6 +107,7 @@ Rules:
 3. Use placeholders such as `[BRAND]`, `[INDUSTRY]`, `[SUBJECT]`, `[OFFER]`, and `[CTA]` instead of hard-coded client or campaign names.
 4. Prompt presets are evidence inputs only; they must not call image/video providers, store credentials, or imply platform publishing.
 5. `social-pack generate` uses the matching prompt preset to write `QA/prompt-evidence.json` before any paid generation step.
+6. Run `social-pack inspect-evidence <pack-dir-or-evidence-json>` before handing prompt evidence to DCimage Bot or future render agents; it validates required fields, prompt registry references, prompt preset ids, unresolved placeholders, must-show/must-avoid lists, and local-only non-actions.
 
 ## Add or update a template entry
 
@@ -158,6 +159,7 @@ python -m json.tool templates/template-registry.json >/tmp/template-registry.val
 python social_pack/cli.py validate-registries --json
 python social_pack/cli.py list-platforms --json
 python social_pack/cli.py list-prompts --json
+python social_pack/cli.py inspect-evidence /tmp/<generated-pack-dir>
 python scripts/validate_templates.py
 python -m pytest tests/ -q
 ```
