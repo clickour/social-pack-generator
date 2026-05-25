@@ -2245,3 +2245,60 @@ def test_validate_adapters_rejects_missing_media_requirement_for_supported_adapt
     checks = {item["id"]: item for item in payload["checks"]}
     assert checks["media_requirements_cover_supported_campaign_adapters"]["status"] == "fail"
     assert "instagram:instagram_story" in checks["media_requirements_cover_supported_campaign_adapters"]["detail"]
+
+
+def test_web_dashboard_plan_documents_contract_first_local_ui() -> None:
+    doc_path = ROOT / "docs" / "WEB_DASHBOARD.md"
+    assert doc_path.exists()
+    text = doc_path.read_text(encoding="utf-8")
+    required = [
+        "# Web Dashboard Phase 4 Plan",
+        "Contract-first local UI",
+        "Campaign brief form",
+        "Platform selection from registries",
+        "Prompt evidence preview",
+        "Reference image attach workflow",
+        "QA contact sheet viewer",
+        "Export handoff controls",
+        "No provider calls",
+        "No social platform publishing",
+        "No credential storage",
+    ]
+    for snippet in required:
+        assert snippet in text
+
+
+def test_static_dashboard_prototype_is_local_only_and_maps_cli_workflow() -> None:
+    prototype = ROOT / "web" / "dashboard-prototype.html"
+    assert prototype.exists()
+    html = prototype.read_text(encoding="utf-8")
+    required_markers = [
+        'data-dashboard-prototype="phase-4-local"',
+        'data-step="brief"',
+        'data-step="platforms"',
+        'data-step="prompt-evidence"',
+        'data-step="reference-lock"',
+        'data-step="qa"',
+        'data-step="handoff"',
+        "social-pack new-campaign",
+        "social-pack generate",
+        "social-pack inspect-evidence",
+        "social-pack export-image-prompts",
+        "social-pack inspect",
+    ]
+    for marker in required_markers:
+        assert marker in html
+    forbidden = ["https://", "http://", "cdn.", "analytics", "publish", "api_key", "secret"]
+    lowered = html.lower()
+    for token in forbidden:
+        assert token not in lowered
+
+
+def test_readme_and_roadmap_link_phase_4_dashboard_prototype() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    roadmap = (ROOT / "docs" / "ROADMAP.md").read_text(encoding="utf-8")
+    assert "docs/WEB_DASHBOARD.md" in readme
+    assert "web/dashboard-prototype.html" in readme
+    assert "Step 6 — Web Dashboard" in roadmap
+    assert "web/dashboard-prototype.html" in roadmap
+    assert "no provider calls" in roadmap.lower()

@@ -50,7 +50,7 @@ python3 -m pip install -e .
 For development and tests, install optional validation/test tools with `python3 -m pip install -e '.[dev,validate]'`.
 For browser-accurate screenshots, install optional Playwright support with `python3 -m pip install -e '.[render]' && python3 -m playwright install chromium`.
 
-Full usage instructions are in [`docs/USAGE.md`](docs/USAGE.md). Registry extension rules are in [`docs/REGISTRIES.md`](docs/REGISTRIES.md). Brand-neutral prompt/copy/QA standards are in [`docs/SOCIAL_PROMPT_STANDARDS.md`](docs/SOCIAL_PROMPT_STANDARDS.md). CI troubleshooting is in [`docs/CI.md`](docs/CI.md). The local quality-gate workflow is [`.github/workflows/ci.yml`](.github/workflows/ci.yml); branch protection policy/evidence is in [`.github/BRANCH_PROTECTION.md`](.github/BRANCH_PROTECTION.md).
+Full usage instructions are in [`docs/USAGE.md`](docs/USAGE.md). Registry extension rules are in [`docs/REGISTRIES.md`](docs/REGISTRIES.md). Brand-neutral prompt/copy/QA standards are in [`docs/SOCIAL_PROMPT_STANDARDS.md`](docs/SOCIAL_PROMPT_STANDARDS.md). Phase 4 dashboard planning is in [`docs/WEB_DASHBOARD.md`](docs/WEB_DASHBOARD.md), with a local static prototype at [`web/dashboard-prototype.html`](web/dashboard-prototype.html). CI troubleshooting is in [`docs/CI.md`](docs/CI.md). The local quality-gate workflow is [`.github/workflows/ci.yml`](.github/workflows/ci.yml); branch protection policy/evidence is in [`.github/BRANCH_PROTECTION.md`](.github/BRANCH_PROTECTION.md).
 
 Then run:
 

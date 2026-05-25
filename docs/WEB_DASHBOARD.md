@@ -1,0 +1,72 @@
+# Web Dashboard Phase 4 Plan
+
+## Contract-first local UI
+
+Phase 4 starts with a local, static dashboard prototype before any service, account, or network integration. The dashboard must mirror the existing CLI workflow and registry contracts rather than inventing a separate product model.
+
+The first slice is intentionally documentation plus a static HTML prototype:
+
+- keep campaign and platform choices registry-driven;
+- preview commands and handoff artifacts that already exist in the CLI;
+- show QA state and local safety boundaries before any future backend;
+- avoid platform account actions, credential fields, provider calls, or public hosting.
+
+## Primary workflow panels
+
+1. **Campaign brief form**
+   - captures campaign id, brand/workspace name, industry/preset, topic, audience, offer, CTA, language, and tone;
+   - maps to `social-pack new-campaign` and `campaign.schema.json`;
+   - keeps brands as data, not template logic.
+
+2. **Platform selection from registries**
+   - displays platform aliases, adapters, canvases, and template ids from `presets/platform-aliases.json` and `templates/template-registry.json`;
+   - reserves adapter media requirements from `contracts/platform-adapters.json` for future UI validation;
+   - does not hard-code platform canvas metadata in frontend code.
+
+3. **Prompt evidence preview**
+   - reads the shape produced by `QA/prompt-evidence.json`;
+   - surfaces image generation prompt, negative prompt, alt text, must-show, must-avoid, and source metadata;
+   - mirrors `social-pack inspect-evidence` before handoff.
+
+4. **Reference image attach workflow**
+   - models the product/SKU same-source path before provider handoff;
+   - maps to `social-pack attach-master-image` and `social-pack render-reference-crops`;
+   - shows crop policy, platform-native final requirement, and no-blur-padding final gate.
+
+5. **QA contact sheet viewer**
+   - links rendered PNGs, reference crops, generated assets, dimensions, SHA256 snippets, and contact-sheet status;
+   - mirrors `social-pack gen-contact-sheet` and `social-pack inspect` output.
+
+6. **Export handoff controls**
+   - exposes safe artifact handoff actions only: JSON/DCimage command export, ZIP export, and local inspection;
+   - maps to `social-pack export-image-prompts`, `social-pack export-zip`, and `social-pack inspect`;
+   - requires later approval before any service-backed action is implemented.
+
+## Safety non-actions
+
+- No provider calls.
+- No social platform publishing.
+- No credential storage.
+- No production service changes.
+- No public hosting or DNS changes.
+- No paid image/video generation.
+
+## Prototype artifact
+
+The initial static prototype is:
+
+```text
+web/dashboard-prototype.html
+```
+
+It is a local review artifact only. It contains inline HTML/CSS, no external scripts, no CDN references, no analytics, no network calls, and no secret-like fields. It should be opened directly from disk for design and workflow review.
+
+## Future implementation gates
+
+After this prototype is accepted, a later Phase 4 slice can choose one of these implementation paths:
+
+1. **Static dashboard shell** — read local fixture JSON files and preview pack artifacts.
+2. **Local FastAPI/Flask wrapper** — call existing CLI commands behind localhost-only endpoints.
+3. **Desktop/Tauri wrapper** — package the local workflow without public exposure.
+
+All paths must continue to preserve the existing CLI as the source of truth and keep provider/platform actions behind explicit future gates.
