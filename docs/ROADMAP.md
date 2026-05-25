@@ -130,7 +130,7 @@ Status: completed for platform-native premium visual assets after Phase 6 pipeli
 
 ## Step 9 — Phase 8A → 8B → 8C → 8D Raster-backed Template Review
 
-Status: in progress for recomposing generated rasters into deterministic HTML/CSS template renders.
+Status: completed for recomposing generated rasters into deterministic HTML/CSS template renders.
 
 - Phase 8A: add raster-backed template review harness, runbook, and acceptance evidence docs.
 - Phase 8B: rewrite preview payloads to use `assets/generated/<platform>.png`, run `render-png --renderer playwright`, and validate rendered platform PNGs.
