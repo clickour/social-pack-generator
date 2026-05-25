@@ -107,6 +107,16 @@ Status: completed through Phase 5F end-state freeze: contract-first local UI pla
 - Preserve local-only non-actions: no provider calls, no social platform publishing, no credential storage, no production service changes, and no public hosting or DNS changes.
 - Keep the CLI and JSON registries as the source of truth before any public server/dashboard implementation.
 
+## Step 7 — Phase 6A → 6B → 6C Real Campaign Acceptance
+
+Status: in progress for a real local review pack after the Phase 5F dashboard freeze.
+
+- Phase 6A: run a real Tainan slow-travel campaign pack through campaign creation, validation, local generation, PNG rendering, contact sheet QA, and prompt-evidence inspection.
+- Phase 6B: export image prompt handoff JSON files and import one manual image-agent return trial with `attach-generated-image`, preserving no-provider-call boundaries.
+- Phase 6C: export a ZIP review package, inspect handoff readiness, prepare Discord `MEDIA:/absolute/path` attachments, and copy/verify a Mac Pro M5 4TSSD backup.
+- Canonical operator script: `scripts/phase6_real_campaign_trial.py`.
+- Runbook/evidence: `docs/PHASE6_REAL_CAMPAIGN_RUNBOOK.md` and `docs/PHASE6_ACCEPTANCE_EVIDENCE.md`.
+
 ## Later — Optional Publishing Adapters
 
 - Instagram Graph API.
