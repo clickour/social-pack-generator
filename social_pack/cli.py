@@ -532,6 +532,94 @@ def load_manifest(pack_dir: Path) -> dict[str, Any]:
     return load_json(manifest_path)
 
 
+def canvas_for_crop_plan(adapter: str, template_by_adapter: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    template = template_by_adapter.get(adapter, {})
+    canvas = template.get("canvas", {})
+    return {
+        "width": canvas.get("width"),
+        "height": canvas.get("height"),
+        "format": canvas.get("format"),
+    }
+
+
+def crop_fit_strategy(adapter: str) -> str:
+    if adapter in {"instagram_story", "facebook_story", "instagram_reels", "tiktok_video", "youtube_shorts"}:
+        return "shrink_to_fit_complete_subject_before_crop"
+    return "subject_aware_crop_from_same_master"
+
+
+def build_reference_lock(pack_dir: Path, manifest: dict[str, Any], master_rel: str, identity_lock: str) -> dict[str, Any]:
+    registry = load_registry()
+    template_by_adapter = templates_by_adapter(registry)
+    master_path = pack_dir / master_rel
+    crop_plan = []
+    for adapter in manifest.get("selected_platforms", []):
+        crop_plan.append({
+            "platform": adapter,
+            "canvas": canvas_for_crop_plan(adapter, template_by_adapter),
+            "source": master_rel,
+            "identity_lock": identity_lock,
+            "fit_strategy": crop_fit_strategy(adapter),
+            "must_show": [
+                "complete approved master subject/product identity",
+                "same ingredient, topping, decoration, shape, packaging, and SKU marks across platform variants",
+                "natural platform-native composition without changing the master product identity",
+            ],
+            "must_avoid": [
+                "blur padding in final output",
+                "independent product redesigns that change ingredient, topping, decoration, shape, packaging, or SKU marks",
+                "cropping that removes the primary subject or turns props/background into the hero",
+            ],
+        })
+    return {
+        "schema_version": "0.1.0",
+        "campaign_id": manifest.get("campaign_id"),
+        "identity_lock": identity_lock,
+        "master_asset": {
+            "path": master_rel,
+            "role": "product_reference_master" if identity_lock == "product-sku" else "reference_master",
+            "size": master_path.stat().st_size,
+            "sha256": sha256_file(master_path),
+        },
+        "crop_plan": crop_plan,
+        "qa_policy": {
+            "same_source_required": True,
+            "platform_native_final_required": True,
+            "blur_padding_policy": "fallback_or_draft_only",
+            "story_product_scaling": "shrink_to_fit_complete_product_before_crop",
+            "product_identity_gate": "preserve visible cross-section, filling, ingredients, decoration, shape, packaging, and SKU marks",
+        },
+        "execution_policy": "handoff metadata only; no provider call performed",
+        "non_actions": NON_ACTIONS,
+    }
+
+
+def update_prompt_evidence_with_reference_lock(pack_dir: Path, reference_rel: str, master_rel: str, identity_lock: str) -> dict[str, Any] | None:
+    evidence_path = pack_dir / "QA" / "prompt-evidence.json"
+    if not evidence_path.exists():
+        return None
+    evidence = load_json(evidence_path)
+    reference_metadata = {
+        "path": reference_rel,
+        "master_asset": master_rel,
+        "identity_lock": identity_lock,
+    }
+    for packet in evidence.get("prompt_evidence_packets", []):
+        packet.setdefault("source_metadata", {})["reference_lock"] = reference_metadata
+        must_show = packet.setdefault("must_show", [])
+        if "use the approved master product image as the source reference" not in must_show:
+            must_show.append("use the approved master product image as the source reference")
+        must_avoid = packet.setdefault("must_avoid", [])
+        avoid = "independent product redesigns that change ingredient, topping, decoration, shape, packaging, or SKU marks"
+        if avoid not in must_avoid:
+            must_avoid.append(avoid)
+        negative_prompt = packet.get("negative_prompt", "")
+        if avoid not in negative_prompt:
+            packet["negative_prompt"] = ", ".join(item for item in [negative_prompt, avoid] if item)
+    write_text(evidence_path, json.dumps(evidence, ensure_ascii=False, indent=2) + "\n")
+    return evidence
+
+
 def render_placeholder_png(path: Path, adapter: str, width: int, height: int, label: str) -> None:
     try:
         from PIL import Image, ImageDraw, ImageFont
@@ -1400,6 +1488,60 @@ def cmd_export_image_prompts(args: argparse.Namespace) -> int:
 
 
 
+def cmd_attach_master_image(args: argparse.Namespace) -> int:
+    pack_dir = Path(args.pack_dir)
+    manifest = load_manifest(pack_dir)
+    source = Path(args.source)
+    if not source.exists() or not source.is_file():
+        raise CliError(f"master image source does not exist: {source}")
+    assets_dir = pack_dir / "assets"
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    target = assets_dir / source.name
+    if target.exists() and not args.force:
+        raise CliError(f"master image already exists in pack; use --force to replace: {target}")
+    if source.resolve() != target.resolve():
+        shutil.copy2(source, target)
+    master_rel = target.relative_to(pack_dir).as_posix()
+    reference_rel = "QA/reference-lock.json"
+    reference_lock = build_reference_lock(pack_dir, manifest, master_rel, args.identity_lock)
+    reference_path = pack_dir / reference_rel
+    write_text(reference_path, json.dumps(reference_lock, ensure_ascii=False, indent=2) + "\n")
+
+    update_prompt_evidence_with_reference_lock(pack_dir, reference_rel, master_rel, args.identity_lock)
+    evidence_path = pack_dir / "QA" / "prompt-evidence.json"
+    if evidence_path.exists():
+        manifest["prompt_evidence"] = {
+            "path": evidence_path.relative_to(pack_dir).as_posix(),
+            "packet_count": len(load_json(evidence_path).get("prompt_evidence_packets", [])),
+            "sha256": sha256_file(evidence_path),
+        }
+
+    reference_lock_summary = {
+        "path": master_rel,
+        "sha256": reference_lock["master_asset"]["sha256"],
+        "size": reference_lock["master_asset"]["size"],
+    }
+    manifest["reference_lock"] = {
+        "path": reference_rel,
+        "identity_lock": args.identity_lock,
+        "master_asset": reference_lock["master_asset"],
+        "crop_plan_count": len(reference_lock["crop_plan"]),
+        "sha256": sha256_file(reference_path),
+    }
+    manifest["artifacts"] = collect_artifacts(pack_dir)
+    write_manifest_and_hashes(pack_dir, manifest)
+    emit({
+        "ok": True,
+        "pack_dir": str(pack_dir),
+        "identity_lock": args.identity_lock,
+        "reference_lock": reference_lock_summary,
+        "reference_lock_path": reference_rel,
+        "crop_plan_count": len(reference_lock["crop_plan"]),
+        "non_actions": NON_ACTIONS,
+    })
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="social-pack", description="Generate local social media asset packs from campaign briefs.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1501,6 +1643,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_export_prompts.add_argument("--format", choices=["dcimage", "json"], default="json")
     p_export_prompts.add_argument("--output", help="Optional output directory for batch handoff artifacts.")
     p_export_prompts.set_defaults(func=cmd_export_image_prompts)
+
+    p_attach_master = sub.add_parser("attach-master-image", help="Attach an approved master/reference image and create a same-source crop/QA plan.")
+    p_attach_master.add_argument("pack_dir")
+    p_attach_master.add_argument("--source", required=True, help="Approved master image path to copy into the pack assets directory.")
+    p_attach_master.add_argument("--identity-lock", default="product-sku", choices=["product-sku", "subject", "custom"], help="Reference identity gate to apply across platform variants.")
+    p_attach_master.add_argument("--force", action="store_true", help="Replace an existing copied master image with the same filename.")
+    p_attach_master.set_defaults(func=cmd_attach_master_image)
     return parser
 
 

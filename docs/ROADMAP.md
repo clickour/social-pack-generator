@@ -55,6 +55,7 @@ Status: completed for installable local pack scaffolding.
 - Add `social-pack inspect-evidence` to validate `QA/prompt-evidence.json` traceability, placeholder replacement, prompt preset resolution, must-show/must-avoid lists, and local-only non-actions before downstream image/render agents consume it.
 - Add `social-pack export-image-prompt` to convert a verified prompt evidence packet into either a DCimage Bot `!imagine` line or a structured JSON image API handoff without calling paid providers.
 - Add `social-pack export-image-prompts` to batch-export verified prompt evidence packets as a multi-platform JSON handoff bundle or a DCimage command folder, with optional platform filtering and no provider calls.
+- Add `social-pack attach-master-image` to copy an approved master/reference image into a pack, write `QA/reference-lock.json`, update prompt evidence with reference-lock metadata, and generate same-source product/SKU crop-plan policy without calling providers.
 - Guard publishing-like delivery modes behind `--allow-publish` acknowledgement.
 
 ## Step 4 — Render Pipeline

@@ -148,7 +148,19 @@ outputs/local-cafe-spring-launch-001/
 
 Use `--force` only when you intentionally want to replace an existing output folder.
 
-## 4. Render local placeholder PNGs
+## 4. Attach an approved master/reference image for product consistency
+
+For product/SKU campaigns, attach one approved master image before exporting image prompts or rendering final-quality assets. This writes `QA/reference-lock.json`, copies the source into `assets/`, updates `manifest.json`/`sha256.txt`, and injects reference-lock metadata into `QA/prompt-evidence.json`.
+
+```bash
+social-pack attach-master-image outputs/local-cafe-spring-launch-001 \
+  --source /path/to/approved-master-product.png \
+  --identity-lock product-sku
+```
+
+The generated crop plan is handoff metadata only. It requires same-source/reference-locked adaptation across platforms, Story-safe complete-product scaling, subject-aware crops for landscape platforms, and explicitly bans blur padding as a final output fix. It does **not** call image providers, social platforms, or archives.
+
+## 5. Render local placeholder PNGs
 
 ```bash
 social-pack render-png outputs/local-cafe-spring-launch-001 \
@@ -176,7 +188,7 @@ python3 -m venv /tmp/social-pack-render-smoke
 /tmp/social-pack-render-smoke/bin/social-pack render-png /tmp/spg-outputs/local-cafe-spring-launch-001 --renderer playwright
 ```
 
-## 5. Generate contact sheet QA
+## 6. Generate contact sheet QA
 
 ```bash
 social-pack gen-contact-sheet outputs/local-cafe-spring-launch-001
@@ -190,7 +202,7 @@ outputs/local-cafe-spring-launch-001/QA/contact-sheet.html
 
 The contact sheet includes safe-area overlay and dimension QA.
 
-## 6. Export a handoff ZIP
+## 7. Export a handoff ZIP
 
 ```bash
 social-pack export-zip outputs/local-cafe-spring-launch-001
@@ -204,7 +216,7 @@ outputs/local-cafe-spring-launch-001.zip
 
 The final ZIP SHA256 is written back into the pack manifest.
 
-## 7. Inspect handoff readiness
+## 8. Inspect handoff readiness
 
 ```bash
 social-pack inspect outputs/local-cafe-spring-launch-001
@@ -221,20 +233,22 @@ A handoff-ready pack returns `handoff_ready: true` and verifies:
 - no publish side-effect keys are present
 - no credential-like artifacts are present
 
-## 8. One-shot smoke command
+## 9. One-shot smoke command
 
 ```bash
 rm -rf outputs/local-cafe-spring-launch-001 outputs/local-cafe-spring-launch-001.zip
 social-pack validate examples/campaign.example.json
 social-pack validate-adapters contracts/platform-adapters.json
 social-pack generate examples/campaign.example.json --output-root outputs --dry-run --render-html
+# Optional for product/SKU packs after human approval of the master image:
+# social-pack attach-master-image outputs/local-cafe-spring-launch-001 --source /path/to/approved-master-product.png --identity-lock product-sku
 social-pack render-png outputs/local-cafe-spring-launch-001 --renderer pillow-placeholder
 social-pack gen-contact-sheet outputs/local-cafe-spring-launch-001
 social-pack export-zip outputs/local-cafe-spring-launch-001
 social-pack inspect outputs/local-cafe-spring-launch-001
 ```
 
-## 9. Safety boundaries
+## 10. Safety boundaries
 
 Current MVP non-actions:
 
@@ -251,7 +265,7 @@ Reserved adapter contract non-actions:
 - no outbound platform API calls
 - no production service changes
 
-## 10. Editing a campaign
+## 11. Editing a campaign
 
 Copy the example campaign and update campaign data:
 

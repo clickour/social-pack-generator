@@ -1656,3 +1656,112 @@ def test_inspect_reports_handoff_ready_after_full_local_pipeline(tmp_path: Path)
         "no production service changes",
         "no archive copy",
     ]
+
+
+
+def write_tiny_png(path: Path) -> None:
+    from PIL import Image
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (64, 48), "#d83b5c").save(path, format="PNG")
+
+
+def test_attach_master_image_creates_reference_lock_plan_and_updates_evidence(tmp_path: Path) -> None:
+    campaign_path = tmp_path / "bakery.json"
+    create = run_cli(
+        "new-campaign",
+        "--campaign-id",
+        "bakery-reference-lock-001",
+        "--brand-name",
+        "Bakery Reference Brand",
+        "--topic",
+        "Strawberry mille-feuille spring feature",
+        "--preset",
+        "food_beverage",
+        "--platforms",
+        "ig-carousel,ig-story,x-thread",
+        "--output",
+        str(campaign_path),
+    )
+    assert create.returncode == 0, create.stderr
+    output_root = tmp_path / "outputs"
+    generate = run_cli("generate", str(campaign_path), "--output-root", str(output_root), "--dry-run", "--render-html")
+    assert generate.returncode == 0, generate.stderr
+    pack_dir = output_root / "bakery-reference-lock-001"
+    master = tmp_path / "master-product.png"
+    write_tiny_png(master)
+
+    result = run_cli(
+        "attach-master-image",
+        str(pack_dir),
+        "--source",
+        str(master),
+        "--identity-lock",
+        "product-sku",
+    )
+
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["identity_lock"] == "product-sku"
+    assert payload["reference_lock"]["path"] == "assets/master-product.png"
+    assert payload["reference_lock"]["sha256"] == hashlib.sha256(master.read_bytes()).hexdigest()
+
+    copied = pack_dir / "assets" / "master-product.png"
+    assert copied.exists()
+    assert copied.read_bytes() == master.read_bytes()
+    reference_lock = json.loads((pack_dir / "QA" / "reference-lock.json").read_text(encoding="utf-8"))
+    assert reference_lock["identity_lock"] == "product-sku"
+    assert reference_lock["master_asset"]["path"] == "assets/master-product.png"
+    assert reference_lock["non_actions"] == [
+        "no paid image/video generation",
+        "no social platform publishing",
+        "no platform credential storage",
+        "no production service changes",
+        "no archive copy",
+    ]
+    crop_by_platform = {item["platform"]: item for item in reference_lock["crop_plan"]}
+    assert crop_by_platform["instagram_story"]["canvas"] == {"width": 1080, "height": 1920, "format": "png"}
+    assert crop_by_platform["instagram_story"]["fit_strategy"] == "shrink_to_fit_complete_subject_before_crop"
+    assert crop_by_platform["x_thread"]["fit_strategy"] == "subject_aware_crop_from_same_master"
+    assert "blur padding" in ", ".join(crop_by_platform["x_thread"]["must_avoid"])
+
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["reference_lock"]["path"] == "QA/reference-lock.json"
+    assert manifest["reference_lock"]["master_asset"]["path"] == "assets/master-product.png"
+    assert manifest["reference_lock"]["identity_lock"] == "product-sku"
+    assert any(item["path"] == "QA/reference-lock.json" for item in manifest["artifacts"])
+    assert "QA/reference-lock.json" in (pack_dir / "sha256.txt").read_text(encoding="utf-8")
+
+    evidence = json.loads((pack_dir / "QA" / "prompt-evidence.json").read_text(encoding="utf-8"))
+    for packet in evidence["prompt_evidence_packets"]:
+        assert packet["source_metadata"]["reference_lock"] == {
+            "path": "QA/reference-lock.json",
+            "master_asset": "assets/master-product.png",
+            "identity_lock": "product-sku",
+        }
+        assert "use the approved master product image as the source reference" in packet["must_show"]
+        assert "independent product redesigns that change ingredient, topping, decoration, shape, packaging, or SKU marks" in packet["must_avoid"]
+
+
+def test_attach_master_image_rejects_missing_source_without_mutating_pack(tmp_path: Path) -> None:
+    output_root = tmp_path / "outputs"
+    generate = run_cli("generate", str(EXAMPLE), "--output-root", str(output_root), "--dry-run")
+    assert generate.returncode == 0, generate.stderr
+    pack_dir = output_root / "local-cafe-spring-launch-001"
+
+    result = run_cli(
+        "attach-master-image",
+        str(pack_dir),
+        "--source",
+        str(tmp_path / "missing.png"),
+        "--identity-lock",
+        "product-sku",
+    )
+
+    assert result.returncode == 2
+    payload = json.loads(result.stderr)
+    assert payload["ok"] is False
+    assert "master image source does not exist" in payload["error"]
+    assert not (pack_dir / "QA" / "reference-lock.json").exists()
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert "reference_lock" not in manifest
