@@ -425,6 +425,70 @@ def test_inspect_evidence_rejects_unresolved_placeholder_and_unknown_preset(tmp_
     assert "[BRAND]" in failed["placeholders_replaced"]["details"]
 
 
+def test_export_image_prompt_writes_dcimage_command_and_json_payload(tmp_path: Path) -> None:
+    output_root = tmp_path / "outputs"
+    generate = run_cli("generate", str(EXAMPLE), "--output-root", str(output_root), "--dry-run")
+    assert generate.returncode == 0, generate.stderr
+    pack_dir = Path(json.loads(generate.stdout)["output_dir"])
+    handoff_path = tmp_path / "instagram-carousel-handoff.json"
+
+    result = run_cli(
+        "export-image-prompt",
+        str(pack_dir),
+        "--platform",
+        "instagram_carousel",
+        "--format",
+        "json",
+        "--output",
+        str(handoff_path),
+    )
+    assert result.returncode == 0, result.stderr
+    stdout_payload = json.loads(result.stdout)
+    assert stdout_payload["ok"] is True
+    assert stdout_payload["format"] == "json"
+    assert stdout_payload["output"] == str(handoff_path)
+    assert handoff_path.exists()
+
+    payload = json.loads(handoff_path.read_text(encoding="utf-8"))
+    assert payload["schema_version"] == "0.1.0"
+    assert payload["handoff_kind"] == "image_prompt_handoff"
+    assert payload["platform"] == "instagram_carousel"
+    assert payload["dcimage_command"].startswith("!imagine ")
+    assert "Seasonal strawberry mille-feuille set" in payload["dcimage_command"]
+    assert "--negative" in payload["dcimage_command"]
+    assert payload["image_api_payload"]["prompt"] == payload["source_packet"]["image_generation_prompt"]
+    assert payload["image_api_payload"]["negative_prompt"] == payload["source_packet"]["negative_prompt"]
+    assert payload["non_actions"] == [
+        "no paid image/video generation",
+        "no social platform publishing",
+        "no platform credential storage",
+        "no production service changes",
+        "no archive copy",
+    ]
+    assert payload["execution_policy"] == "handoff only; no provider call performed"
+
+
+def test_export_image_prompt_dcimage_stdout_and_unknown_platform_failure(tmp_path: Path) -> None:
+    output_root = tmp_path / "outputs"
+    generate = run_cli("generate", str(EXAMPLE), "--output-root", str(output_root), "--dry-run")
+    assert generate.returncode == 0, generate.stderr
+    pack_dir = Path(json.loads(generate.stdout)["output_dir"])
+
+    result = run_cli("export-image-prompt", str(pack_dir), "--platform", "x_thread", "--format", "dcimage")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.startswith("!imagine ")
+    assert "x_thread" in result.stdout
+    assert "--negative" in result.stdout
+    assert "[BRAND]" not in result.stdout
+
+    missing = run_cli("export-image-prompt", str(pack_dir), "--platform", "missing_platform", "--format", "json")
+    assert missing.returncode == 1
+    error_payload = json.loads(missing.stdout)
+    assert error_payload["ok"] is False
+    assert error_payload["summary"] == "fail"
+    assert "missing_platform" in error_payload["error"]
+
+
 def test_ez2fun_taichung_review_campaign_exists_and_uses_travel_platforms() -> None:
     campaign_path = ROOT / "examples" / "ez2fun-taichung-weekend.json"
     assert campaign_path.exists()

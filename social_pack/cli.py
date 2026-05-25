@@ -776,6 +776,59 @@ def inspect_prompt_evidence(path: Path) -> dict[str, Any]:
     }
 
 
+def one_line(value: str) -> str:
+    return " ".join(str(value).split())
+
+
+def dcimage_command_for_packet(packet: dict[str, Any]) -> str:
+    prompt = one_line(packet["image_generation_prompt"])
+    negative = one_line(packet["negative_prompt"])
+    platform = packet["platform"]
+    return f"!imagine {prompt} Platform: {platform}. --negative {negative}"
+
+
+def image_prompt_handoff(path: Path, platform: str) -> tuple[dict[str, Any], dict[str, Any] | None]:
+    inspection = inspect_prompt_evidence(path)
+    if not inspection["evidence_ready"]:
+        return {
+            "ok": False,
+            "summary": "fail",
+            "error": "prompt evidence is not ready; run inspect-evidence for details",
+            "inspection": inspection,
+        }, None
+    evidence = load_json(Path(inspection["evidence_path"]))
+    packets = evidence.get("prompt_evidence_packets", [])
+    packet = next((item for item in packets if item.get("platform") == platform), None)
+    if packet is None:
+        available = sorted(item.get("platform") for item in packets if item.get("platform"))
+        return {
+            "ok": False,
+            "summary": "fail",
+            "error": f"platform {platform} not found in prompt evidence; available: {', '.join(available)}",
+        }, None
+    handoff = {
+        "schema_version": "0.1.0",
+        "handoff_kind": "image_prompt_handoff",
+        "campaign_id": evidence["campaign_id"],
+        "platform": platform,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "dcimage_command": dcimage_command_for_packet(packet),
+        "image_api_payload": {
+            "prompt": packet["image_generation_prompt"],
+            "negative_prompt": packet["negative_prompt"],
+            "alt_text": packet["alt_text"],
+            "must_show": packet["must_show"],
+            "must_avoid": packet["must_avoid"],
+            "source_metadata": packet["source_metadata"],
+        },
+        "source_packet": packet,
+        "source_evidence": inspection["evidence_path"],
+        "execution_policy": "handoff only; no provider call performed",
+        "non_actions": evidence.get("non_actions", NON_ACTIONS),
+    }
+    return {"ok": True, "summary": "pass", "platform": platform, "handoff": handoff}, handoff
+
+
 def inspect_pack(pack_dir: Path) -> dict[str, Any]:
     manifest_path = pack_dir / "manifest.json"
     checks: list[dict[str, str]] = []
@@ -1176,6 +1229,23 @@ def cmd_inspect_evidence(args: argparse.Namespace) -> int:
     return 0 if payload["evidence_ready"] else 1
 
 
+def cmd_export_image_prompt(args: argparse.Namespace) -> int:
+    result, handoff = image_prompt_handoff(Path(args.path), args.platform)
+    if handoff is None:
+        emit(result)
+        return 1
+    if args.format == "dcimage":
+        print(handoff["dcimage_command"])
+        return 0
+    if args.output:
+        output_path = Path(args.output)
+        write_text(output_path, json.dumps(handoff, ensure_ascii=False, indent=2) + "\n")
+        emit({"ok": True, "summary": "pass", "format": "json", "output": str(output_path), "platform": args.platform})
+    else:
+        emit(handoff)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="social-pack", description="Generate local social media asset packs from campaign briefs.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1263,6 +1333,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_inspect_evidence = sub.add_parser("inspect-evidence", help="Inspect QA/prompt-evidence.json traceability and readiness.")
     p_inspect_evidence.add_argument("path", help="Pack directory or QA/prompt-evidence.json path.")
     p_inspect_evidence.set_defaults(func=cmd_inspect_evidence)
+
+    p_export_prompt = sub.add_parser("export-image-prompt", help="Export a DCimage command or JSON image prompt payload from prompt evidence.")
+    p_export_prompt.add_argument("path", help="Pack directory or QA/prompt-evidence.json path.")
+    p_export_prompt.add_argument("--platform", required=True, help="Platform adapter id from prompt evidence, e.g. instagram_carousel.")
+    p_export_prompt.add_argument("--format", choices=["dcimage", "json"], default="dcimage")
+    p_export_prompt.add_argument("--output", help="Optional JSON output path when --format json is used.")
+    p_export_prompt.set_defaults(func=cmd_export_image_prompt)
     return parser
 
 
