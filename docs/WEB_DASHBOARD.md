@@ -90,6 +90,20 @@ Safety boundary remains unchanged:
 - No production service changes.
 - No public hosting or DNS changes.
 
+## Phase 5B static UI polish
+
+The static prototype now has an interactive workspace shell:
+
+- left-side section navigation for Brief, Platforms, Evidence, QA, and Handoff;
+- pack status timeline from draft through final inspect;
+- endpoint cards for the localhost backend shell;
+- copyable CLI commands for users who stay in terminal mode;
+- sample pack cards for travel and product/reference-lock workflows;
+- QA cards for contact sheet and generated asset review;
+- relative `fetch('/health')` and `fetch('/api/registries')` checks that gracefully fall back to static review mode when opened directly from disk.
+
+It still contains no external network references and should not be treated as a public web app.
+
 ## Future implementation gates
 
 After this prototype is accepted, a later Phase 4 slice can choose one of these implementation paths:

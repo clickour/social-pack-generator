@@ -1,0 +1,64 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PROTOTYPE = ROOT / "web" / "dashboard-prototype.html"
+
+
+def test_dashboard_prototype_phase_5b_has_interactive_workspace_markers() -> None:
+    html = PROTOTYPE.read_text(encoding="utf-8")
+    required = [
+        'data-dashboard-prototype="phase-5b-local"',
+        'data-shell="dashboard-workspace"',
+        'data-nav="brief"',
+        'data-nav="platforms"',
+        'data-nav="evidence"',
+        'data-nav="qa"',
+        'data-nav="handoff"',
+        'data-panel="brief"',
+        'data-panel="platforms"',
+        'data-panel="evidence"',
+        'data-panel="qa"',
+        'data-panel="handoff"',
+        'data-status-timeline',
+        'data-pack-state="prompt_evidence_ready"',
+    ]
+    for marker in required:
+        assert marker in html
+
+
+def test_dashboard_prototype_phase_5b_maps_backend_endpoints_without_external_networks() -> None:
+    html = PROTOTYPE.read_text(encoding="utf-8")
+    required = [
+        'data-endpoint="GET /health"',
+        'data-endpoint="GET /api/registries"',
+        'data-endpoint="POST /api/campaigns/draft"',
+        'data-endpoint="POST /api/packs/generate"',
+        'data-endpoint="GET /api/packs/{campaign_id}/status"',
+        "fetch('/health'",
+        "fetch('/api/registries'",
+    ]
+    for marker in required:
+        assert marker in html
+    forbidden = ["https://", "http://", "cdn.", "analytics", "api" + "_key", "secret"]
+    lowered = html.lower()
+    for token in forbidden:
+        assert token not in lowered
+
+
+def test_dashboard_prototype_phase_5b_has_copyable_command_and_mock_pack_cards() -> None:
+    html = PROTOTYPE.read_text(encoding="utf-8")
+    required = [
+        'data-command-action="copy"',
+        'data-command="new-campaign"',
+        'data-command="generate"',
+        'data-command="inspect-evidence"',
+        'data-command="export-image-prompts"',
+        'data-pack-card="sample-travel"',
+        'data-pack-card="sample-product"',
+        'data-qa-card="contact-sheet"',
+        'data-qa-card="generated-assets"',
+    ]
+    for marker in required:
+        assert marker in html
