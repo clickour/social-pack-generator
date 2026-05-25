@@ -117,6 +117,17 @@ Status: completed for the first real local review pack after the Phase 5F dashbo
 - Canonical operator script: `scripts/phase6_real_campaign_trial.py`.
 - Runbook/evidence: `docs/PHASE6_REAL_CAMPAIGN_RUNBOOK.md` and `docs/PHASE6_ACCEPTANCE_EVIDENCE.md`.
 
+## Step 8 — Phase 7A → 7B → 7C → 7D Premium Visual Review Pack
+
+Status: in progress for platform-native premium visual assets after Phase 6 pipeline acceptance.
+
+- Phase 7A: write platform-native visual prompt handoff files and visual QA criteria for Instagram carousel, Instagram story, and X thread.
+- Phase 7B: import real/generated platform-native PNG assets with `attach-generated-image`, validating exact canvas dimensions and no publishing side effects.
+- Phase 7C: regenerate contact sheet, export ZIP, prepare Discord `MEDIA:/absolute/path` review artifacts, and archive to Mac Pro M5 4TSSD.
+- Phase 7D: run final gates, record evidence, commit, push, and update reusable workflow memory.
+- Canonical operator script: `scripts/phase7_premium_visual_pack.py`.
+- Runbook/evidence: `docs/PHASE7_PREMIUM_VISUAL_RUNBOOK.md` and `docs/PHASE7_ACCEPTANCE_EVIDENCE.md`.
+
 ## Later — Optional Publishing Adapters
 
 - Instagram Graph API.
