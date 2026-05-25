@@ -94,13 +94,15 @@ Status: partially completed for local QA and handoff artifacts; contact sheet, P
 
 ## Step 6 — Web Dashboard
 
-Status: started with a contract-first local UI plan, static prototype, localhost-only FastAPI backend shell, Phase 5B interactive static dashboard polish, and Phase 5C live local operation wiring.
+Status: completed through Phase 5F end-state freeze: contract-first local UI plan, static prototype, localhost-only FastAPI backend shell, Phase 5B interactive static dashboard polish, Phase 5C live local operation wiring, Phase 5D browser smoke evidence, Phase 5E operator runbook, and Phase 5F acceptance evidence.
 
 - Add `docs/WEB_DASHBOARD.md` to define the Phase 4/5 dashboard workflow, safety boundaries, and implementation gates.
 - Add `web/dashboard-prototype.html` as a local-only static review artifact mapping the existing CLI workflow into dashboard panels.
 - Upgrade the prototype with Phase 5B workspace navigation, backend endpoint cards, status timeline, copyable commands, mock pack cards, QA cards, and relative localhost health/registry checks.
 - Wire the prototype's form controls to the localhost backend for draft campaign, generate pack, refresh status, and registry-driven preset/platform controls; the FastAPI shell serves the prototype at `GET /`.
 - Add `social_pack_dashboard` with `social-pack-dashboard --host 127.0.0.1 --port 8765` for local health, registry inspection, campaign draft generation, pack generation, and pack status reads.
+- Add `scripts/dashboard_browser_smoke.py` for Phase 5D browser smoke and screenshot/hash evidence.
+- Add `docs/DASHBOARD_OPERATOR_RUNBOOK.md` and `docs/DASHBOARD_ACCEPTANCE_EVIDENCE.md` for Phase 5E/Phase 5F local operator handoff and end-state evidence.
 - Cover campaign brief form, registry-backed platform selection, prompt evidence preview, reference-lock workflow, QA contact sheet viewer, and export handoff controls.
 - Preserve local-only non-actions: no provider calls, no social platform publishing, no credential storage, no production service changes, and no public hosting or DNS changes.
 - Keep the CLI and JSON registries as the source of truth before any public server/dashboard implementation.
