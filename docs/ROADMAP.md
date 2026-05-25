@@ -128,6 +128,17 @@ Status: completed for platform-native premium visual assets after Phase 6 pipeli
 - Canonical operator script: `scripts/phase7_premium_visual_pack.py`.
 - Runbook/evidence: `docs/PHASE7_PREMIUM_VISUAL_RUNBOOK.md` and `docs/PHASE7_ACCEPTANCE_EVIDENCE.md`.
 
+## Step 9 — Phase 8A → 8B → 8C → 8D Raster-backed Template Review
+
+Status: in progress for recomposing generated rasters into deterministic HTML/CSS template renders.
+
+- Phase 8A: add raster-backed template review harness, runbook, and acceptance evidence docs.
+- Phase 8B: rewrite preview payloads to use `assets/generated/<platform>.png`, run `render-png --renderer playwright`, and validate rendered platform PNGs.
+- Phase 8C: regenerate contact sheet, export ZIP, prepare Discord `MEDIA:/absolute/path` artifacts, and archive to Mac Pro M5 4TSSD.
+- Phase 8D: run final gates, record evidence, commit, push, and update reusable workflow memory.
+- Canonical operator script: `scripts/phase8_raster_template_review.py`.
+- Runbook/evidence: `docs/PHASE8_RASTER_TEMPLATE_RUNBOOK.md` and `docs/PHASE8_ACCEPTANCE_EVIDENCE.md`.
+
 ## Later — Optional Publishing Adapters
 
 - Instagram Graph API.
