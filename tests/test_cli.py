@@ -1985,3 +1985,46 @@ def test_inspect_fails_when_reference_crop_hash_does_not_match_manifest(tmp_path
     checks = {check["id"]: check for check in payload["checks"]}
     assert checks["reference_crops_ready"]["status"] == "fail"
     assert "sha256 mismatch" in checks["reference_crops_ready"]["detail"]
+
+
+def test_gen_contact_sheet_includes_reference_crop_cards_when_available(tmp_path: Path) -> None:
+    pack_dir = generate_reference_locked_pack(tmp_path)
+    render = run_cli("render-png", str(pack_dir), "--renderer", "pillow-placeholder")
+    assert render.returncode == 0, render.stderr
+    reference_crops = run_cli("render-reference-crops", str(pack_dir))
+    assert reference_crops.returncode == 0, reference_crops.stderr
+
+    contact = run_cli("gen-contact-sheet", str(pack_dir))
+
+    assert contact.returncode == 0, contact.stderr
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    contact_sheet = manifest["contact_sheet"]
+    assert contact_sheet["dimension_qa"] == "pass"
+    assert contact_sheet["reference_crop_count"] == 3
+    assert len(contact_sheet["reference_crops"]) == 3
+    html = (pack_dir / "QA" / "contact-sheet.html").read_text(encoding="utf-8")
+    assert "Reference Crops" in html
+    assert "reference crop preview" in html
+    assert "assets/reference-crops/instagram_story.png" in html
+    assert "no blur padding" in html
+
+
+def test_gen_contact_sheet_marks_reference_crop_hash_mismatch_as_failed(tmp_path: Path) -> None:
+    pack_dir = generate_reference_locked_pack(tmp_path)
+    render = run_cli("render-png", str(pack_dir), "--renderer", "pillow-placeholder")
+    assert render.returncode == 0, render.stderr
+    reference_crops = run_cli("render-reference-crops", str(pack_dir))
+    assert reference_crops.returncode == 0, reference_crops.stderr
+    crop_path = pack_dir / "assets" / "reference-crops" / "x_thread.png"
+    crop_path.write_bytes(crop_path.read_bytes() + b"tamper")
+
+    contact = run_cli("gen-contact-sheet", str(pack_dir))
+
+    assert contact.returncode == 0, contact.stderr
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["contact_sheet"]["dimension_qa"] == "fail"
+    x_thread = next(item for item in manifest["contact_sheet"]["reference_crops"] if item["adapter"] == "x_thread")
+    assert x_thread["status"] == "fail"
+    assert "sha256 mismatch" in x_thread["failure_reason"]
+    html = (pack_dir / "QA" / "contact-sheet.html").read_text(encoding="utf-8")
+    assert "sha256 mismatch" in html

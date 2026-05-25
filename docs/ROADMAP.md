@@ -60,6 +60,7 @@ Status: completed for installable local pack scaffolding.
 - Add `social-pack render-reference-crops` to execute the recorded reference crop plan locally with Pillow, producing dimension-checked `assets/reference-crops/*.png` previews from the approved master image with `no_blur_padding: true` and no provider calls.
 - Formalize `QA/reference-lock.schema.json` and validate reference locks before local crop rendering so corrupted same-source policies fail before artifact mutation.
 - Extend `social-pack inspect` to validate reference-lock schema plus manifest-recorded reference crop dimensions and SHA256 hashes, blocking handoff readiness on tampered or missing crops.
+- Extend `social-pack gen-contact-sheet` to include manifest-recorded reference crop thumbnails and hash/dimension QA so manual review sees same-source crop previews alongside normal renders.
 - Guard publishing-like delivery modes behind `--allow-publish` acknowledgement.
 
 ## Step 4 — Render Pipeline

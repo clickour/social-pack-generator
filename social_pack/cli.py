@@ -785,19 +785,26 @@ def render_contact_sheet_html(campaign_id: str, checked_pngs: list[dict[str, Any
         status_class = "pass" if item["status"] == "pass" else "fail"
         rel = html.escape(item["path"])
         adapter = html.escape(item["adapter"])
+        kind = html.escape(item.get("kind", "render"))
+        title_suffix = " reference crop preview" if item.get("kind") == "reference_crop" else " render"
+        card_note = "<p><strong>Reference Crops</strong> · no blur padding</p>" if item.get("kind") == "reference_crop" else ""
+        failure = html.escape(item.get("failure_reason", ""))
+        failure_html = f"<p>Failure: <strong>{failure}</strong></p>" if failure else ""
         actual = item["actual"]
         expected = item["expected"]
         digest = html.escape(item["sha256"][:16])
         cards.append(f"""
-      <article class="card {status_class}">
+      <article class="card {status_class}" data-kind="{kind}">
         <div class="thumb-wrap">
-          <img src="../{rel}" alt="{adapter} render">
+          <img src="../{rel}" alt="{adapter}{title_suffix}">
           <div class="safe-area" title="safe-area overlay"></div>
         </div>
         <h2>{adapter}</h2>
+        {card_note}
         <p>Actual: {actual['width']}×{actual['height']}</p>
         <p>Expected: {expected['width']}×{expected['height']}</p>
         <p>Status: <strong>{item['status']}</strong></p>
+        {failure_html}
         <p>sha256: <code>{digest}…</code></p>
       </article>""")
     return f"""<!doctype html>
@@ -820,7 +827,7 @@ def render_contact_sheet_html(campaign_id: str, checked_pngs: list[dict[str, Any
 </head>
 <body>
   <h1>Contact Sheet</h1>
-  <p class="note">Campaign: {html.escape(campaign_id)} · includes safe-area overlay and dimension QA.</p>
+  <p class="note">Campaign: {html.escape(campaign_id)} · includes safe-area overlay, Reference Crops, and dimension/hash QA.</p>
   <section class="grid">
 {''.join(cards)}
   </section>
@@ -1546,11 +1553,52 @@ def cmd_gen_contact_sheet(args: argparse.Namespace) -> int:
         checked_pngs.append({
             "path": rel_path,
             "adapter": adapter,
+            "kind": "render",
             "actual": {"width": actual_width, "height": actual_height},
             "expected": {"width": expected_width, "height": expected_height},
             "status": status,
             "sha256": sha256_file(path),
         })
+
+    checked_reference_crops: list[dict[str, Any]] = []
+    reference_crops = manifest.get("reference_crops") or {}
+    for item in reference_crops.get("crops", []):
+        rel_path = item["path"]
+        path = pack_dir / rel_path
+        adapter = item.get("platform") or Path(rel_path).stem
+        expected_width = item.get("width")
+        expected_height = item.get("height")
+        failure_reasons: list[str] = []
+        actual_width = 0
+        actual_height = 0
+        actual_sha = ""
+        if not path.exists():
+            failure_reasons.append("missing reference crop")
+        else:
+            try:
+                actual_width, actual_height = png_dimensions(path)
+            except CliError as exc:
+                failure_reasons.append(f"invalid png: {exc}")
+            actual_sha = sha256_file(path)
+            if actual_width != expected_width or actual_height != expected_height:
+                failure_reasons.append(f"dimension mismatch: {actual_width}x{actual_height} != {expected_width}x{expected_height}")
+            if actual_sha != item.get("sha256"):
+                failure_reasons.append("sha256 mismatch")
+        status = "pass" if not failure_reasons and reference_crops.get("no_blur_padding") is True else "fail"
+        if reference_crops.get("no_blur_padding") is not True:
+            failure_reasons.append("no_blur_padding is not true")
+        checked_reference_crops.append({
+            "path": rel_path,
+            "adapter": adapter,
+            "kind": "reference_crop",
+            "actual": {"width": actual_width, "height": actual_height},
+            "expected": {"width": expected_width, "height": expected_height},
+            "status": status,
+            "sha256": actual_sha,
+            "manifest_sha256": item.get("sha256"),
+            "failure_reason": "; ".join(failure_reasons),
+        })
+    checked_pngs.extend(checked_reference_crops)
 
     dimension_qa = "pass" if all(item["status"] == "pass" for item in checked_pngs) else "fail"
     sheet_rel = "QA/contact-sheet.html"
@@ -1561,6 +1609,8 @@ def cmd_gen_contact_sheet(args: argparse.Namespace) -> int:
         "dimension_qa": dimension_qa,
         "safe_area_overlay": True,
         "checked_pngs": checked_pngs,
+        "reference_crop_count": len(checked_reference_crops),
+        "reference_crops": checked_reference_crops,
         "size": sheet_path.stat().st_size,
         "sha256": sha256_file(sheet_path),
     }
