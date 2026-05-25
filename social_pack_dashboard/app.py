@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from . import __version__
@@ -79,6 +80,11 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Social Pack Dashboard", version=__version__)
     app.state.bind_host = DEFAULT_HOST
     app.state.public_exposure_enabled = False
+
+    @app.get("/", response_class=HTMLResponse)
+    def dashboard_index() -> HTMLResponse:
+        prototype = ROOT / "web" / "dashboard-prototype.html"
+        return HTMLResponse(prototype.read_text(encoding="utf-8"))
 
     @app.get("/health")
     def health() -> dict[str, Any]:

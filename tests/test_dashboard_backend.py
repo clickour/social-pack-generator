@@ -154,3 +154,16 @@ def test_dashboard_console_script_and_docs_are_registered() -> None:
     assert "social-pack-dashboard" in readme
     assert "social-pack-dashboard --host 127.0.0.1" in dashboard_doc
     assert "localhost-only FastAPI shell" in dashboard_doc
+
+
+def test_dashboard_root_serves_static_prototype_for_local_operations() -> None:
+    from social_pack_dashboard.app import create_app
+
+    client = TestClient(create_app())
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert 'data-dashboard-prototype="phase-5c-local"' in response.text
+    assert "campaignForm" in response.text
+    assert "fetch('/api/campaigns/draft'" in response.text

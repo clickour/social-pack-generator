@@ -104,6 +104,18 @@ The static prototype now has an interactive workspace shell:
 
 It still contains no external network references and should not be treated as a public web app.
 
+## Phase 5C live local operation flow
+
+The prototype now wires its form controls to the localhost backend:
+
+- `Draft campaign` posts the form payload to `POST /api/campaigns/draft`;
+- `Generate pack` posts the drafted campaign path to `POST /api/packs/generate`;
+- `Refresh status` reads `GET /api/packs/{campaign_id}/status` and renders `workflow_state` plus prompt-evidence packet count;
+- registry load calls `GET /api/registries` and fills preset/platform controls from repo JSON data;
+- `GET /` in the FastAPI shell serves the same static prototype, so the dashboard can be opened through the local backend without a separate frontend server.
+
+All browser calls are still relative localhost calls and retain the same no-provider/no-publishing/no-credential boundary.
+
 ## Future implementation gates
 
 After this prototype is accepted, a later Phase 4 slice can choose one of these implementation paths:

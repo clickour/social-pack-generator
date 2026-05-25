@@ -104,7 +104,12 @@
     .card, .endpoint, .pack-card, .qa-card { border-radius: 22px; padding: 18px; min-height: 170px; position: relative; overflow: hidden; }
     .card::before { content: attr(data-index); position: absolute; top: 8px; right: 14px; color: rgba(247,198,110,0.12); font-size: 54px; font-weight: 900; }
     .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 12px; }
-    .fake-field { border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); padding: 11px; color: var(--muted); background: rgba(255,255,255,0.035); font-size: 12px; }
+    .fake-field, input, select, textarea { border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); padding: 11px; color: var(--ink); background: rgba(255,255,255,0.035); font: inherit; font-size: 12px; width: 100%; }
+    textarea { min-height: 86px; resize: vertical; }
+    label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+    .actions button { border: 0; border-radius: 14px; background: var(--gold); color: #241405; padding: 11px 14px; font-weight: 700; cursor: pointer; }
+    .actions button.secondary { background: rgba(255,255,255,0.08); color: var(--ink); border: 1px solid rgba(247,198,110,0.22); }
     .span-2 { grid-column: span 2; }
     .command { display: block; margin-top: 12px; padding: 12px; border-radius: 14px; background: rgba(0,0,0,0.30); color: #ffe6ad; font-family: "Courier New", monospace; font-size: 12px; white-space: pre-wrap; border: 1px solid rgba(247,198,110,0.18); }
     .copy-row { display: flex; gap: 8px; align-items: stretch; margin-top: 10px; }
@@ -117,6 +122,10 @@
     .pack-card[data-pack-state="prompt_evidence_ready"] { border-color: rgba(159,189,131,0.58); }
     .metric { display: inline-block; margin: 5px 5px 0 0; padding: 6px 9px; border-radius: 999px; background: rgba(255,255,255,0.055); color: var(--ink); font-size: 12px; }
     .status-line { color: var(--aqua); font-family: "Courier New", monospace; font-size: 12px; margin-top: 10px; }
+    pre.result { border: 1px solid rgba(131,212,199,0.22); border-radius: 16px; background: rgba(0,0,0,0.24); color: var(--aqua); padding: 12px; min-height: 74px; overflow: auto; white-space: pre-wrap; font-size: 12px; }
+    .option-list { display: grid; gap: 8px; margin-top: 10px; }
+    .option-list label { grid-template-columns: auto 1fr; display: grid; align-items: center; }
+    .option-list input { width: auto; }
     footer { margin-top: 18px; text-align: center; color: var(--muted); font-size: 13px; }
     @media (max-width: 960px) {
       header, .workspace { grid-template-columns: 1fr; }
@@ -129,6 +138,7 @@
 <body>
   <main data-shell="dashboard-workspace">
     <span hidden data-dashboard-prototype="phase-5b-local"></span>
+    <span hidden data-dashboard-prototype="phase-5c-local"></span>
     <header>
       <section class="hero" aria-labelledby="dashboard-title">
         <p class="eyebrow">Phase 5B · Interactive local dashboard</p>
@@ -171,10 +181,25 @@
           <div class="grid">
             <article class="card" data-index="01" data-step="brief">
               <h3>Brief fields</h3>
-              <p>Collect campaign id, workspace brand, preset, topic, audience, offer, CTA, language, and tone. Brand stays data.</p>
-              <div class="field-grid" aria-hidden="true"><div class="fake-field">campaign_id</div><div class="fake-field">brand_name</div><div class="fake-field">preset</div><div class="fake-field">platforms</div><div class="fake-field span-2">topic / audience / CTA</div></div>
+              <p>Fill this form when the dashboard shell is running. It posts to the local backend and writes a schema-valid campaign draft.</p>
+              <form id="campaignForm" data-live-region="dashboard-result">
+                <div class="field-grid">
+                  <label>Campaign ID<input name="campaign_id" value="dashboard-live-001" required></label>
+                  <label>Brand name<input name="brand_name" value="Dashboard Brand" required></label>
+                  <label>Preset<select name="preset" id="presetSelect"><option value="travel_tourism">travel_tourism</option><option value="b2b_saas">b2b_saas</option><option value="food_beverage">food_beverage</option></select></label>
+                  <label>Output root<input name="output_root" value="outputs"></label>
+                  <label class="span-2">Topic<textarea name="topic" required>Launch a local social pack dashboard</textarea></label>
+                  <label class="span-2">Campaign path<input name="campaign_path" value="outputs/dashboard-live-001.campaign.json"></label>
+                </div>
+                <div class="option-list" id="platformOptions"><label><input type="checkbox" name="platforms" value="ig-carousel" checked> ig-carousel → instagram_carousel</label><label><input type="checkbox" name="platforms" value="x-thread" checked> x-thread → x_thread</label></div>
+                <div class="actions">
+                  <button type="button" id="draftCampaign">Draft campaign</button>
+                  <button type="button" id="generatePack" class="secondary">Generate pack</button>
+                  <button type="button" id="refreshStatus" class="secondary">Refresh status</button>
+                </div>
+              </form>
             </article>
-            <article class="endpoint" data-endpoint="POST /api/campaigns/draft"><h3>Draft endpoint</h3><p>Wraps the CLI and writes a local campaign JSON draft.</p><code>POST /api/campaigns/draft</code></article>
+            <article class="endpoint" data-endpoint="POST /api/campaigns/draft"><h3>Draft endpoint</h3><p>Wraps the CLI and writes a local campaign JSON draft.</p><code>POST /api/campaigns/draft</code><pre class="result" id="draftResult" aria-live="polite">draft result: waiting for local action</pre></article>
             <article class="card"><h3>Copy command</h3><p>Use this when running without the backend shell.</p><div class="copy-row"><code class="command" data-command="new-campaign">social-pack new-campaign --preset travel_tourism --platforms ig-carousel,x-thread --output campaign.json</code><button data-command-action="copy">Copy</button></div></article>
           </div>
         </section>
@@ -209,8 +234,8 @@
           <div class="panel-head"><div><p class="eyebrow">Export handoff controls</p><h2>Bundle, ZIP, inspect, deliver manually</h2></div><span class="metric">human approval</span></div>
           <div class="grid">
             <article class="endpoint" data-endpoint="GET /health"><h3>Health</h3><p>Confirms localhost shell and non-actions.</p><code>GET /health</code></article>
-            <article class="endpoint" data-endpoint="POST /api/packs/generate"><h3>Generate</h3><p>Wraps local dry-run generation and HTML preview output.</p><code>POST /api/packs/generate</code></article>
-            <article class="endpoint" data-endpoint="GET /api/packs/{campaign_id}/status"><h3>Status</h3><p>Reads manifest and prompt evidence for current workflow state.</p><code>GET /api/packs/{campaign_id}/status</code></article>
+            <article class="endpoint" data-endpoint="POST /api/packs/generate"><h3>Generate</h3><p>Wraps local dry-run generation and HTML preview output.</p><code>POST /api/packs/generate</code><pre class="result" id="generateResult" aria-live="polite">generate result: waiting</pre></article>
+            <article class="endpoint" data-endpoint="GET /api/packs/{campaign_id}/status"><h3>Status</h3><p>Reads manifest and prompt evidence for current workflow state.</p><code>GET /api/packs/{campaign_id}/status</code><pre class="result" id="packStatus" aria-live="polite">pack status: waiting</pre></article>
           </div>
           <div class="copy-row"><code class="command" data-command="export-image-prompts">social-pack export-image-prompts outputs/&lt;campaign-id&gt; --format json --output handoff/</code><button data-command-action="copy">Copy</button></div>
           <div class="copy-row"><code class="command">social-pack inspect outputs/&lt;campaign-id&gt;</code><button data-command-action="copy">Copy</button></div>
@@ -238,6 +263,87 @@
         setTimeout(() => { button.textContent = 'Copy'; }, 900);
       });
     });
+    const resultText = (id, payload) => {
+      const node = document.getElementById(id);
+      if (node) node.textContent = typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2);
+    };
+    function formPayload() {
+      const form = document.getElementById('campaignForm');
+      const data = new FormData(form);
+      const campaignId = String(data.get('campaign_id') || '').trim();
+      const outputRoot = String(data.get('output_root') || 'outputs').trim();
+      const campaignPath = String(data.get('campaign_path') || `${outputRoot}/${campaignId}.campaign.json`).trim();
+      const platforms = [...form.querySelectorAll('input[name="platforms"]:checked')].map((item) => item.value);
+      return {
+        campaign_id: campaignId,
+        brand_name: String(data.get('brand_name') || '').trim(),
+        topic: String(data.get('topic') || '').trim(),
+        preset: String(data.get('preset') || 'custom').trim(),
+        output_root: outputRoot,
+        campaign_path: campaignPath,
+        platforms,
+      };
+    }
+    async function draftCampaignFromForm() {
+      const payload = formPayload();
+      const response = await fetch('/api/campaigns/draft', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          campaign_id: payload.campaign_id,
+          brand_name: payload.brand_name,
+          topic: payload.topic,
+          preset: payload.preset,
+          platforms: payload.platforms,
+          output: payload.campaign_path,
+        }),
+      });
+      const result = await response.json();
+      resultText('draftResult', result);
+      return result;
+    }
+    async function generatePackFromDraft() {
+      const payload = formPayload();
+      const response = await fetch('/api/packs/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ campaign_path: payload.campaign_path, output_root: payload.output_root, render_html: true }),
+      });
+      const result = await response.json();
+      resultText('generateResult', result);
+      if (result.ok) await refreshPackStatus();
+      return result;
+    }
+    async function refreshPackStatus() {
+      const payload = formPayload();
+      const campaignId = payload.campaign_id;
+      const response = await fetch(`/api/packs/${encodeURIComponent(campaignId)}/status`, { cache: 'no-store' });
+      const result = await response.json();
+      renderPackStatus(result);
+      return result;
+    }
+    function renderPackStatus(payload) {
+      resultText('packStatus', {
+        ok: payload.ok,
+        campaign_id: payload.campaign_id,
+        workflow_state: payload.workflow_state,
+        prompt_evidence: payload.prompt_evidence ? { packet_count: payload.prompt_evidence.packet_count } : null,
+      });
+    }
+    function renderRegistryOptions(payload) {
+      const platformOptions = document.getElementById('platformOptions');
+      const presetSelect = document.getElementById('presetSelect');
+      if (payload.platform_aliases?.aliases?.length) {
+        platformOptions.innerHTML = payload.platform_aliases.aliases.slice(0, 8).map((item, index) => `<label><input type="checkbox" name="platforms" value="${item.alias}" ${index < 2 ? 'checked' : ''}> ${item.alias} → ${item.adapter}</label>`).join('');
+      }
+      if (payload.campaign_presets?.presets?.length) {
+        presetSelect.innerHTML = payload.campaign_presets.presets.map((item) => `<option value="${item.id}">${item.id}</option>`).join('');
+        presetSelect.value = 'travel_tourism';
+      }
+    }
+    document.getElementById('draftCampaign')?.addEventListener('click', () => draftCampaignFromForm().catch((error) => resultText('draftResult', String(error))));
+    document.getElementById('generatePack')?.addEventListener('click', () => generatePackFromDraft().catch((error) => resultText('generateResult', String(error))));
+    document.getElementById('refreshStatus')?.addEventListener('click', () => refreshPackStatus().catch((error) => resultText('packStatus', String(error))));
     async function checkLocalShell() {
       const health = document.getElementById('healthStatus');
       const registry = document.getElementById('registryStatus');
@@ -253,6 +359,7 @@
         const registryPayload = await registryResponse.json();
         const count = registryPayload.platform_aliases?.aliases?.length || 0;
         registry.textContent = `registries: ${count} aliases`;
+        renderRegistryOptions(registryPayload);
       } catch (error) {
         registry.textContent = 'registries: static fixture mode';
       }

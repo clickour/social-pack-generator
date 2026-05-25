@@ -62,3 +62,48 @@ def test_dashboard_prototype_phase_5b_has_copyable_command_and_mock_pack_cards()
     ]
     for marker in required:
         assert marker in html
+
+
+def test_dashboard_prototype_phase_5c_wires_form_to_backend_operations() -> None:
+    html = PROTOTYPE.read_text(encoding="utf-8")
+    required = [
+        'data-dashboard-prototype="phase-5c-local"',
+        'id="campaignForm"',
+        'name="campaign_id"',
+        'name="brand_name"',
+        'name="topic"',
+        'name="preset"',
+        'name="platforms"',
+        'name="output_root"',
+        'id="draftCampaign"',
+        'id="generatePack"',
+        'id="refreshStatus"',
+        'id="draftResult"',
+        'id="packStatus"',
+        'data-live-region="dashboard-result"',
+        'async function draftCampaignFromForm',
+        'async function generatePackFromDraft',
+        'async function refreshPackStatus',
+    ]
+    for marker in required:
+        assert marker in html
+
+
+def test_dashboard_prototype_phase_5c_uses_relative_backend_posts_and_renders_live_results() -> None:
+    html = PROTOTYPE.read_text(encoding="utf-8")
+    required = [
+        "fetch('/api/campaigns/draft'",
+        "fetch('/api/packs/generate'",
+        "fetch(`/api/packs/${encodeURIComponent(campaignId)}/status`",
+        "method: 'POST'",
+        "renderRegistryOptions",
+        "renderPackStatus",
+        "prompt_evidence",
+        "workflow_state",
+    ]
+    for marker in required:
+        assert marker in html
+    forbidden = ["https://", "http://", "cdn.", "analytics", "api" + "_key", "secret"]
+    lowered = html.lower()
+    for token in forbidden:
+        assert token not in lowered
