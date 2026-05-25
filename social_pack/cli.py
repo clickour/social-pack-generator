@@ -385,6 +385,37 @@ def fill_prompt_template(template: str, campaign: dict[str, Any]) -> str:
     return template
 
 
+PRODUCT_IDENTITY_INDUSTRIES = {
+    "food_beverage",
+    "retail_ecommerce",
+}
+
+
+def visual_generation_policy_for_campaign(campaign: dict[str, Any]) -> dict[str, Any]:
+    industry = campaign["workspace"]["industry"]
+    is_product_campaign = industry in PRODUCT_IDENTITY_INDUSTRIES
+    policy = {
+        "platform_native_final_required": True,
+        "blur_padding_policy": "fallback_or_draft_only",
+        "subject_preservation_gate": "required",
+        "story_product_scaling": "shrink_to_fit_complete_product_before_crop",
+        "product_identity_lock": "same_source_or_reference_locked_required" if is_product_campaign else "not_required_for_scenario_campaigns",
+        "qa_notes": [
+            "final outputs must present the intended subject, not secondary props or empty space",
+            "blur padding may be used only for draft/fallback review, not final-quality assets",
+        ],
+    }
+    if is_product_campaign:
+        policy["qa_notes"].append(
+            "product/SKU variants must preserve ingredient, topping, decoration, shape, and packaging identity"
+        )
+    else:
+        policy["qa_notes"].append(
+            "scenario variants may use platform-native compositions when the activity/people/context remain on-brief"
+        )
+    return policy
+
+
 def prompt_evidence_packet(campaign: dict[str, Any], platform: dict[str, Any], template: dict[str, Any] | None, prompt_preset: dict[str, Any] | None) -> dict[str, Any]:
     workspace = campaign["workspace"]
     brief = campaign["brief"]
@@ -412,6 +443,13 @@ def prompt_evidence_packet(campaign: dict[str, Any], platform: dict[str, Any], t
     ]
     if brief.get("offer"):
         must_show.append(f"offer/value: {brief['offer']}")
+    policy = visual_generation_policy_for_campaign(campaign)
+    if policy["product_identity_lock"] == "same_source_or_reference_locked_required":
+        must_show.append("same product identity across platform variants")
+        negative_constraints.append("Do not independently generate per-platform product variants that change SKU identity.")
+    must_avoid = list(dict.fromkeys(negative_constraints + preset_must_avoid))
+    if "blur padding in final output" not in must_avoid:
+        must_avoid.append("blur padding in final output")
     industry_label = workspace["industry"].replace("_", " ")
     base_prompt = fill_prompt_template(prompt_preset["prompt_template"], campaign) if prompt_preset else ""
     fallback_prompt = (
@@ -426,10 +464,11 @@ def prompt_evidence_packet(campaign: dict[str, Any], platform: dict[str, Any], t
         "platform": adapter,
         "canvas": canvas,
         "image_generation_prompt": f"{base_prompt or fallback_prompt} Platform: {adapter}. Canvas: {canvas_text}. Campaign anchors: {keyword_text}.",
-        "negative_prompt": ", ".join(negative_constraints + preset_must_avoid),
+        "negative_prompt": ", ".join(must_avoid),
         "alt_text": f"{workspace['brand_name']} {industry_label} campaign visual about {brief['topic']} for {adapter}.",
         "must_show": must_show,
-        "must_avoid": list(dict.fromkeys(negative_constraints + preset_must_avoid)),
+        "must_avoid": must_avoid,
+        "visual_generation_policy": policy,
         "source_metadata": {
             "standard_doc": "docs/SOCIAL_PROMPT_STANDARDS.md",
             "prompt_registry": "prompts/prompt-presets.json",

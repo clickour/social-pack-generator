@@ -369,6 +369,40 @@ def test_generate_prompt_evidence_uses_matching_prompt_preset(tmp_path: Path) ->
         assert "Seasonal strawberry mille-feuille set" in packet["image_generation_prompt"]
 
 
+def test_prompt_evidence_encodes_product_visual_consistency_policy(tmp_path: Path) -> None:
+    output_root = tmp_path / "outputs"
+    result = run_cli("generate", str(EXAMPLE), "--output-root", str(output_root), "--dry-run")
+    assert result.returncode == 0, result.stderr
+    pack_dir = Path(json.loads(result.stdout)["output_dir"])
+    evidence = json.loads((pack_dir / "QA" / "prompt-evidence.json").read_text(encoding="utf-8"))
+
+    for packet in evidence["prompt_evidence_packets"]:
+        policy = packet["visual_generation_policy"]
+        assert policy["platform_native_final_required"] is True
+        assert policy["blur_padding_policy"] == "fallback_or_draft_only"
+        assert policy["subject_preservation_gate"] == "required"
+        assert policy["story_product_scaling"] == "shrink_to_fit_complete_product_before_crop"
+        assert policy["product_identity_lock"] == "same_source_or_reference_locked_required"
+        assert "product/SKU variants must preserve ingredient, topping, decoration, shape, and packaging identity" in policy["qa_notes"]
+        assert "Do not independently generate per-platform product variants that change SKU identity." in packet["negative_prompt"]
+        assert "same product identity across platform variants" in packet["must_show"]
+        assert "blur padding in final output" in packet["must_avoid"]
+
+
+def test_social_prompt_standards_document_product_consistency_and_no_blur_padding() -> None:
+    text = (ROOT / "docs" / "SOCIAL_PROMPT_STANDARDS.md").read_text(encoding="utf-8")
+    required = [
+        "Product / SKU consistency gate",
+        "same-source or reference-locked master product image",
+        "ingredient, topping, decoration, shape, and packaging identity",
+        "Blur padding is fallback/draft only",
+        "Story / vertical product canvases may shrink the product to keep it complete",
+        "platform-native scenario generation is acceptable for non-SKU campaigns",
+    ]
+    for snippet in required:
+        assert snippet in text
+
+
 def test_inspect_evidence_accepts_pack_directory_and_reports_traceability(tmp_path: Path) -> None:
     output_root = tmp_path / "outputs"
     generate = run_cli("generate", str(EXAMPLE), "--output-root", str(output_root), "--dry-run")

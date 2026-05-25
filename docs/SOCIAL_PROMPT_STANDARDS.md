@@ -58,6 +58,61 @@ Start with this universal negative prompt and add industry-specific exclusions:
 no vector icon, no flat geometric illustration, no simplified template card, no reused composition, no generic background, no large flat color blocks, no unapproved logo, no UI mockup unless requested, no poster border, no readable text unless exact text is requested, no gibberish lettering, no 3D render unless requested, no corporate stock illustration, no short-video-style oversized caption card, no white boxed text blocking the artwork, no SVG-like shapes, no abstract template pattern, no fake brand marks, no unsafe or misleading scene details
 ```
 
+
+## Product / SKU consistency gate
+
+Use this gate for food, beverage, retail, ecommerce, packaging, menu-item, merchandise, or any campaign where the asset represents a specific product/SKU rather than a loose scene or mood.
+
+Final product/SKU outputs must use a **same-source or reference-locked master product image**. Platform variants may adapt framing, safe-area placement, and text overlay, but they must preserve the product identity:
+
+```text
+same product/SKU across platforms
+same ingredient, topping, decoration, shape, and packaging identity
+same visible filling/layer structure when the product cross-section is part of the sellable item
+same count of defining decorations or markers when specified by the campaign
+```
+
+Failure examples:
+
+```text
+one platform shows strawberry filling while another shows only cream
+one platform changes the topping count or garnish placement
+one platform turns a slice into a different whole product
+one platform crops the product so only secondary props remain
+```
+
+For product/SKU campaigns, do **not** independently generate per-platform product variants that change SKU identity. Prefer:
+
+```text
+approved master product image -> platform adaptation/crop/layout
+reference-locked edit/outpaint -> preserve the product, extend only environment
+```
+
+## Subject-first platform adaptation
+
+Correct dimensions are not enough. A platform adaptation fails if the visual keeps only secondary props, sky, wall, head tops, or empty space while losing the intended subject.
+
+Final/premium assets should be platform-native and subject-first:
+
+```text
+landscape platforms: keep the subject complete and dominant in a natural landscape composition
+vertical platforms: keep the subject complete; shrink the subject if needed before cropping it incomplete
+Story / vertical product canvases may shrink the product to keep it complete
+scenario campaigns: platform-native scenario generation is acceptable for non-SKU campaigns when people/activity/context stay on brief
+```
+
+## Blur padding is fallback/draft only
+
+Blur padding is fallback/draft only. It can be used to quickly review a subject without cropping it, but final-quality assets should not rely on visible blurred side/top/bottom bands, border extension artifacts, or a small foreground image pasted onto a blurred background.
+
+Final outputs should prefer:
+
+```text
+platform-native target-ratio generation
+same-source/reference-locked product adaptation
+true subject-aware crop windows
+```
+
 ## Platform canvas recipes
 
 ### X / Twitter thread card
