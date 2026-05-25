@@ -147,6 +147,8 @@
     <span hidden data-step="phase-10e-zip-handoff"></span>
     <span hidden data-step="reference-lock"></span>
     <span hidden data-step="phase-13-reference-lock"></span>
+    <span hidden data-step="batch-generate"></span>
+    <span hidden data-step="phase-15a-batch-generate"></span>
     <header>
       <section class="hero" aria-labelledby="dashboard-title">
         <p class="eyebrow">Phase 5B · Interactive local dashboard</p>
@@ -247,6 +249,7 @@
             <article class="endpoint" data-endpoint="GET /health"><h3>Health</h3><p>Confirms localhost shell and non-actions.</p><code>GET /health</code></article>
             <article class="endpoint" data-endpoint="POST /api/packs/generate"><h3>Generate</h3><p>Wraps local dry-run generation and HTML preview output.</p><code>POST /api/packs/generate</code><pre class="result" id="generateResult" aria-live="polite">generate result: waiting</pre></article>
             <article class="endpoint" data-endpoint="GET /api/packs/{campaign_id}/status"><h3>Status</h3><p>Reads manifest and prompt evidence for current workflow state.</p><code>GET /api/packs/{campaign_id}/status</code><pre class="result" id="packStatus" aria-live="polite">pack status: waiting</pre></article>
+            <article class="endpoint" data-step="batch-generate" data-endpoint="POST /api/batches/generate"><h3>Phase 15A batch-generate</h3><p>Runs local_batch_generate_only for a batch JSON file. No provider calls. No social platform posting.</p><div class="field-grid"><label class="span-2">Batch file path<input name="batch_path" value="outputs/phase15-batch.json"></label><label>Batch ID<input name="batch_id" value="phase15-local-batch-001"></label></div><div class="actions"><button type="button" id="generateBatch">Generate batch</button><button type="button" id="refreshBatchStatus" class="secondary">Batch status</button></div><code>POST /api/batches/generate</code><pre class="result" id="batchResult" aria-live="polite">batch result: waiting</pre></article>
             <article class="endpoint" data-step="phase-10e-zip-handoff" data-endpoint="POST /api/packs/export-zip"><h3>ZIP handoff</h3><p>Exports a local ZIP, runs final inspect, and exposes download links for manual delivery.</p><code>POST /api/packs/export-zip</code><div class="actions"><button type="button" id="exportZip">Export ZIP</button><button type="button" id="inspectPack" class="secondary">Inspect pack</button></div><pre class="result" id="inspectViewer" aria-live="polite">inspect result: waiting</pre></article>
           </div>
           <div class="copy-row"><code class="command" data-command="export-image-prompts">social-pack export-image-prompts outputs/&lt;campaign-id&gt; --format json --output handoff/</code><button data-command-action="copy">Copy</button></div>
@@ -305,6 +308,8 @@
         raster_platforms: documentFieldValue('raster_platforms'),
         master_image_source: documentFieldValue('master_image_source'),
         identity_lock: documentFieldValue('identity_lock', 'product-sku'),
+        batch_path: documentFieldValue('batch_path', 'outputs/phase15-batch.json'),
+        batch_id: documentFieldValue('batch_id', 'phase15-local-batch-001'),
       };
     }
     function packDir() {
@@ -316,7 +321,7 @@
       return `/api/packs/${encodeURIComponent(payload.campaign_id)}/artifact?output_root=${encodeURIComponent(payload.output_root)}&kind=${encodeURIComponent(kind)}`;
     }
     async function postJson(url, body) {
-      // Phase 10/13 endpoint inventory for static review: fetch('/api/packs/inspect-evidence'), fetch('/api/packs/export-image-prompts'), fetch('/api/packs/attach-generated-image'), fetch('/api/packs/attach-master-image'), fetch('/api/packs/render-reference-crops'), fetch('/api/packs/prepare-raster-previews'), fetch('/api/packs/render-png'), fetch('/api/packs/contact-sheet'), fetch('/api/packs/export-zip'), fetch('/api/packs/inspect')
+      // Phase 10/13/15A endpoint inventory for static review: fetch('/api/packs/inspect-evidence'), fetch('/api/packs/export-image-prompts'), fetch('/api/packs/attach-generated-image'), fetch('/api/packs/attach-master-image'), fetch('/api/packs/render-reference-crops'), fetch('/api/packs/prepare-raster-previews'), fetch('/api/packs/render-png'), fetch('/api/packs/contact-sheet'), fetch('/api/packs/export-zip'), fetch('/api/packs/inspect'), fetch('/api/batches/generate')
       const response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -400,6 +405,24 @@
       renderPackStatus(result);
       return result;
     }
+    async function generateBatchFromFile() {
+      const payload = formPayload();
+      const result = await postJson('/api/batches/generate', {
+        batch_path: payload.batch_path,
+        output_root: payload.output_root,
+        render_html: true,
+        dry_run: true,
+      });
+      resultText('batchResult', result);
+      return result;
+    }
+    async function refreshBatchStatus() {
+      const payload = formPayload();
+      const response = await fetch(`/api/batches/${encodeURIComponent(payload.batch_id)}/status?output_root=${encodeURIComponent(payload.output_root)}`, { cache: 'no-store' });
+      const result = await response.json();
+      resultText('batchResult', result);
+      return result;
+    }
     function renderPackStatus(payload) {
       resultText('packStatus', {
         ok: payload.ok,
@@ -427,6 +450,8 @@
     document.getElementById('draftCampaign')?.addEventListener('click', () => draftCampaignFromForm().catch((error) => resultText('draftResult', String(error))));
     document.getElementById('generatePack')?.addEventListener('click', () => generatePackFromDraft().catch((error) => resultText('generateResult', String(error))));
     document.getElementById('refreshStatus')?.addEventListener('click', () => refreshPackStatus().catch((error) => resultText('packStatus', String(error))));
+    document.getElementById('generateBatch')?.addEventListener('click', () => generateBatchFromFile().catch((error) => resultText('batchResult', String(error))));
+    document.getElementById('refreshBatchStatus')?.addEventListener('click', () => refreshBatchStatus().catch((error) => resultText('batchResult', String(error))));
     document.getElementById('inspectEvidence')?.addEventListener('click', () => runPackAction('inspect-evidence').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
     document.getElementById('exportPrompts')?.addEventListener('click', () => runPackAction('export-image-prompts').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
     document.getElementById('attachGeneratedImage')?.addEventListener('click', () => runPackAction('attach-generated-image').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));

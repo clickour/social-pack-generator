@@ -193,3 +193,9 @@ Status: completed for the reference-lock browser-smoke gate.
 - Facebook Pages.
 
 Publishing remains disabled by default and must be explicitly configured per account/platform.
+
+## Step 15A — Batch campaign operations
+
+Phase 15A adds a local-only `batch-generate` gate for operators who need to scaffold several campaign packs from an explicit batch JSON file. It writes each pack under the selected `--output-root`, annotates each generated manifest with `batch.batch_id`, and writes `_batches/<batch-id>/batch-summary.json` with per-item status.
+
+Dashboard support exposes `POST /api/batches/generate` and `GET /api/batches/{batch_id}/status` while preserving `local_batch_generate_only`, No provider calls, No social platform publishing, no credential storage, and no public hosting.

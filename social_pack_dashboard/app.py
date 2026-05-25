@@ -38,6 +38,14 @@ class PackGenerateRequest(BaseModel):
     render_html: bool = True
 
 
+class BatchGenerateRequest(BaseModel):
+    batch_path: str
+    output_root: str = "outputs"
+    render_html: bool = True
+    dry_run: bool = True
+    force: bool = False
+
+
 class PackDirRequest(BaseModel):
     pack_dir: str
 
@@ -214,6 +222,34 @@ def create_app() -> FastAPI:
         except CliBridgeError as exc:
             raise _http_error(exc) from exc
         return {"ok": True, "cli_result": payload, "non_actions": DASHBOARD_NON_ACTIONS}
+
+    @app.post("/api/batches/generate")
+    def batch_generate(request: BatchGenerateRequest) -> dict[str, Any]:
+        args = ["batch-generate", request.batch_path, "--output-root", request.output_root]
+        if request.dry_run:
+            args.append("--dry-run")
+        if request.render_html:
+            args.append("--render-html")
+        if request.force:
+            args.append("--force")
+        return _cli_response(args, allowed_returncodes={0, 1})
+
+    @app.get("/api/batches/{batch_id}/status")
+    def batch_status(batch_id: str, output_root: str = Query(default="outputs")) -> dict[str, Any]:
+        report_path = Path(output_root) / "_batches" / batch_id / "batch-summary.json"
+        if not report_path.exists():
+            raise HTTPException(status_code=404, detail={"ok": False, "error": "batch report not found"})
+        report = load_json(report_path)
+        return {
+            "ok": True,
+            "batch_id": batch_id,
+            "batch_status": report.get("batch_status"),
+            "summary": report.get("summary"),
+            "items": report.get("items", []),
+            "report": {"path": str(report_path), "exists": True},
+            "execution_policy": report.get("execution_policy", "local_batch_generate_only"),
+            "non_actions": DASHBOARD_NON_ACTIONS,
+        }
 
     @app.post("/api/packs/inspect-evidence")
     def pack_inspect_evidence(request: PackDirRequest) -> dict[str, Any]:

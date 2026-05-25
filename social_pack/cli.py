@@ -1560,18 +1560,26 @@ def cmd_new_campaign(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_generate(args: argparse.Namespace) -> int:
-    campaign = validate_campaign(Path(args.campaign))
+def generate_pack(
+    campaign_path: Path,
+    output_root: Path,
+    *,
+    dry_run: bool,
+    render_html: bool,
+    allow_publish: bool,
+    force: bool,
+    batch_id: str | None = None,
+) -> dict[str, Any]:
+    campaign = validate_campaign(campaign_path)
     registry = load_registry()
     enabled_platforms = [p for p in campaign["platforms"] if p.get("enabled")]
     blocked = [p for p in enabled_platforms if p["delivery_mode"] in PUBLISH_MODES]
-    if blocked and not args.allow_publish:
+    if blocked and not allow_publish:
         modes = ", ".join(f"{p['adapter']}:{p['delivery_mode']}" for p in blocked)
         raise CliError(f"publishing-like delivery modes require --allow-publish: {modes}")
 
-    output_root = Path(args.output_root)
     pack_dir = output_root / campaign["campaign_id"]
-    if pack_dir.exists() and not args.force:
+    if pack_dir.exists() and not force:
         raise CliError(f"output directory already exists; use --force to replace: {pack_dir}")
     if pack_dir.exists():
         shutil.rmtree(pack_dir)
@@ -1587,7 +1595,7 @@ def cmd_generate(args: argparse.Namespace) -> int:
     prompt_evidence = render_prompt_evidence(campaign, enabled_platforms, template_by_adapter)
     prompt_evidence_path = pack_dir / "QA" / "prompt-evidence.json"
     write_text(prompt_evidence_path, json.dumps(prompt_evidence, ensure_ascii=False, indent=2) + "\n")
-    if args.render_html:
+    if render_html:
         for platform in enabled_platforms:
             adapter = platform["adapter"]
             template = template_by_adapter.get(adapter)
@@ -1606,8 +1614,8 @@ def cmd_generate(args: argparse.Namespace) -> int:
         "created_at": datetime.now(timezone.utc).isoformat(),
         "campaign_id": campaign["campaign_id"],
         "client_brand": campaign["workspace"]["brand_name"],
-        "dry_run": bool(args.dry_run),
-        "render_html": bool(args.render_html),
+        "dry_run": bool(dry_run),
+        "render_html": bool(render_html),
         "selected_platforms": [p["adapter"] for p in enabled_platforms],
         "selected_templates": selected_templates,
         "rendered_previews": rendered_previews,
@@ -1618,11 +1626,87 @@ def cmd_generate(args: argparse.Namespace) -> int:
         },
         "non_actions": NON_ACTIONS,
     }
+    if batch_id:
+        manifest["batch"] = {"batch_id": batch_id, "execution_policy": "local_batch_generate_only"}
     manifest["artifacts"] = collect_artifacts(pack_dir)
     write_manifest_and_hashes(pack_dir, manifest)
-    emit({"ok": True, "campaign_id": campaign["campaign_id"], "output_dir": str(pack_dir), "manifest": str(pack_dir / "manifest.json")})
+    return {"ok": True, "campaign_id": campaign["campaign_id"], "output_dir": str(pack_dir), "manifest": str(pack_dir / "manifest.json")}
+
+
+def cmd_generate(args: argparse.Namespace) -> int:
+    payload = generate_pack(
+        Path(args.campaign),
+        Path(args.output_root),
+        dry_run=bool(args.dry_run),
+        render_html=bool(args.render_html),
+        allow_publish=bool(args.allow_publish),
+        force=bool(args.force),
+    )
+    emit(payload)
     return 0
 
+
+def cmd_batch_generate(args: argparse.Namespace) -> int:
+    batch_path = Path(args.batch)
+    batch = load_json(batch_path)
+    batch_id = batch.get("batch_id") or batch_path.stem
+    campaigns = batch.get("campaigns")
+    if not isinstance(campaigns, list) or not campaigns:
+        raise CliError("batch file must contain a non-empty campaigns list")
+
+    output_root = Path(args.output_root)
+    report_dir = output_root / "_batches" / str(batch_id)
+    report_dir.mkdir(parents=True, exist_ok=True)
+    items: list[dict[str, Any]] = []
+    for index, item in enumerate(campaigns):
+        if not isinstance(item, dict) or not item.get("campaign_path"):
+            items.append({"index": index, "status": "failed", "error": "campaign item must include campaign_path"})
+            continue
+        campaign_path = Path(item["campaign_path"])
+        try:
+            generated = generate_pack(
+                campaign_path,
+                output_root,
+                dry_run=bool(args.dry_run),
+                render_html=bool(args.render_html),
+                allow_publish=bool(args.allow_publish),
+                force=bool(args.force),
+                batch_id=str(batch_id),
+            )
+        except Exception as exc:
+            items.append({
+                "index": index,
+                "campaign_path": str(campaign_path),
+                "status": "failed",
+                "error": str(exc),
+            })
+            continue
+        items.append({
+            "index": index,
+            "campaign_path": str(campaign_path),
+            "campaign_id": generated["campaign_id"],
+            "pack_dir": generated["output_dir"],
+            "manifest": generated["manifest"],
+            "status": "succeeded",
+        })
+
+    succeeded = len([item for item in items if item["status"] == "succeeded"])
+    failed = len(items) - succeeded
+    summary = {"total": len(items), "succeeded": succeeded, "failed": failed}
+    payload = {
+        "ok": failed == 0,
+        "batch_id": str(batch_id),
+        "batch_status": "complete" if failed == 0 else "failed",
+        "summary": summary,
+        "items": items,
+        "execution_policy": "local_batch_generate_only",
+        "non_actions": NON_ACTIONS,
+    }
+    report_path = report_dir / "batch-summary.json"
+    payload["report_path"] = str(report_path)
+    write_text(report_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+    emit(payload)
+    return 0 if failed == 0 else 1
 
 def _preview_sample_data_span(preview_path: Path) -> tuple[str, int, int, dict[str, Any]]:
     text = preview_path.read_text(encoding="utf-8")
@@ -2171,6 +2255,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_generate.add_argument("--allow-publish", action="store_true", help="Acknowledge publishing-like delivery modes; no actual platform calls are made.")
     p_generate.add_argument("--force", action="store_true")
     p_generate.set_defaults(func=cmd_generate)
+
+    p_batch = sub.add_parser("batch-generate", help="Generate multiple local packs from a batch JSON file and write a summary report.")
+    p_batch.add_argument("batch")
+    p_batch.add_argument("--output-root", default="outputs")
+    p_batch.add_argument("--dry-run", action="store_true")
+    p_batch.add_argument("--render-html", action="store_true")
+    p_batch.add_argument("--allow-publish", action="store_true", help="Acknowledge publishing-like delivery modes; no actual platform calls are made.")
+    p_batch.add_argument("--force", action="store_true")
+    p_batch.set_defaults(func=cmd_batch_generate)
 
     p_render_png = sub.add_parser("render-png", help="Render local PNG files from generated pack previews.")
     p_render_png.add_argument("pack_dir")

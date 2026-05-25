@@ -190,3 +190,13 @@ After this prototype is accepted, a later Phase 4 slice can choose one of these 
 3. **Desktop/Tauri wrapper** — package the local workflow without public exposure.
 
 All paths must continue to preserve the existing CLI as the source of truth and keep provider/platform actions behind explicit future gates.
+
+## Phase 15A — Batch-generate panel
+
+The localhost dashboard now includes a Phase 15A `batch-generate` control for explicit batch JSON files. The UI remains a thin client over the CLI and never creates provider calls or platform publishing side effects.
+
+- CLI: `social-pack batch-generate <batch.json> --output-root outputs --dry-run --render-html`
+- API: `POST /api/batches/generate`
+- Status: `GET /api/batches/{batch_id}/status`
+- Execution policy: `local_batch_generate_only`
+- Non-actions: No provider calls, No social platform publishing, no credential storage, no production service changes.

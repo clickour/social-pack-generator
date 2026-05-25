@@ -108,3 +108,34 @@ This dashboard preserves the same non-actions as the CLI handoff pipeline:
 - If `Draft campaign` fails, remove any stale `outputs/<campaign-id>.campaign.json` or choose a new campaign id.
 - If `Generate pack` fails, run the CLI command shown in the dashboard command card directly to see the underlying CLI error.
 - If status is missing, verify `outputs/<campaign-id>/manifest.json` and `outputs/<campaign-id>/QA/prompt-evidence.json` exist.
+
+## Phase 15A — Batch campaign operations
+
+Use this slice when an operator needs to generate multiple local packs from reviewed campaign JSON files in one pass. The CLI source of truth is:
+
+```bash
+social-pack batch-generate batch.json \
+  --output-root outputs \
+  --dry-run \
+  --render-html
+```
+
+Batch file shape:
+
+```json
+{
+  "schema_version": "0.1.0",
+  "batch_id": "phase15-local-batch-001",
+  "campaigns": [
+    {"campaign_path": "campaigns/one.json"},
+    {"campaign_path": "campaigns/two.json"}
+  ]
+}
+```
+
+Dashboard endpoints:
+
+- `POST /api/batches/generate` wraps `social-pack batch-generate`.
+- `GET /api/batches/{batch_id}/status` reads `outputs/_batches/<batch-id>/batch-summary.json`.
+
+Execution policy: `local_batch_generate_only`. No provider calls. No social platform publishing. No credential storage. No production service changes.
