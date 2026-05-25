@@ -70,15 +70,39 @@ steps
 
 ## Final evidence snapshot
 
-To be updated after the live local run in this phase:
+Live local run completed on `2026-05-25T13:05:40Z`.
 
 ```text
-Status: pending live run in current Phase 6 execution
+Status: PASS
 Campaign: phase6-ez2fun-tainan-slow-travel-001
-Real campaign trial pack: pending
-Image handoff trial: pending
-Discord review delivery package: pending
-Mac Pro M5 4TSSD backup: pending
+Real campaign trial pack: PASS
+Image handoff trial: PASS
+Discord review delivery package: PASS
+Mac Pro M5 4TSSD backup: PASS
+```
+
+Artifacts:
+
+```text
+Pack directory: /data/projects/social-pack-generator/outputs/phase6-real-campaign-trial/packs/phase6-ez2fun-tainan-slow-travel-001
+Contact sheet HTML: /data/projects/social-pack-generator/outputs/phase6-real-campaign-trial/packs/phase6-ez2fun-tainan-slow-travel-001/QA/contact-sheet.html
+Contact sheet PNG: /data/projects/social-pack-generator/outputs/phase6-real-campaign-trial/packs/phase6-ez2fun-tainan-slow-travel-001/QA/contact-sheet.png
+ZIP: /data/projects/social-pack-generator/outputs/phase6-real-campaign-trial/packs/phase6-ez2fun-tainan-slow-travel-001.zip
+Summary JSON: /data/projects/social-pack-generator/outputs/phase6-real-campaign-trial/phase6-acceptance-summary.json
+Handoff dir: /data/projects/social-pack-generator/outputs/phase6-real-campaign-trial/handoff/phase6-ez2fun-tainan-slow-travel-001
+Mac Pro M5 4TSSD backup: /Volumes/4TSSD/AI/social-pack-generator/evaluations/20260525-130540-UTC-phase6-real-campaign-trial
+```
+
+Hashes and readiness:
+
+```text
+ZIP SHA256: a5ef93cc091b648384c4cc5d187c588982b481c355e996e0c2df84777871a774
+Contact sheet PNG SHA256: 73bf10732b26e9d07f64beab82735f12a4a31f9147ff8aa6f594cd6c00a42cef
+Mac 4TSSD SHA256SUMS SHA256: 1c9a077f109db9c37a34b28c3a13f755700f35ed786ae3f72daa9100913d0456
+Prompt evidence packets: 3
+Generated asset imports: 1
+inspect-evidence evidence_ready: true
+inspect handoff_ready: true
 ```
 
 ## Non-actions

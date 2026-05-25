@@ -109,7 +109,7 @@ Status: completed through Phase 5F end-state freeze: contract-first local UI pla
 
 ## Step 7 — Phase 6A → 6B → 6C Real Campaign Acceptance
 
-Status: in progress for a real local review pack after the Phase 5F dashboard freeze.
+Status: completed for the first real local review pack after the Phase 5F dashboard freeze.
 
 - Phase 6A: run a real Tainan slow-travel campaign pack through campaign creation, validation, local generation, PNG rendering, contact sheet QA, and prompt-evidence inspection.
 - Phase 6B: export image prompt handoff JSON files and import one manual image-agent return trial with `attach-generated-image`, preserving no-provider-call boundaries.
