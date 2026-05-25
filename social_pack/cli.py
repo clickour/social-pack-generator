@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import html
 import json
+import re
 import shutil
 import struct
 import sys
@@ -27,6 +28,13 @@ ADAPTER_NON_ACTIONS = [
     "no platform credential storage",
     "no outbound platform API calls",
     "no production service changes",
+]
+RASTER_PREVIEW_NON_ACTIONS = [
+    "no image generation",
+    "no social platform publishing",
+    "no platform credential storage",
+    "no production service changes",
+    "no public hosting",
 ]
 ADAPTER_INTERFACE_METHODS = {"validate_pack", "prepare_payload", "dry_run", "publish"}
 READ_ONLY_ADAPTER_METHODS = ["validate_pack", "prepare_payload", "dry_run"]
@@ -1616,6 +1624,102 @@ def cmd_generate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _preview_sample_data_span(preview_path: Path) -> tuple[str, int, int, dict[str, Any]]:
+    text = preview_path.read_text(encoding="utf-8")
+    match = re.search(r'(<script type="application/json" id="sample-data">\n)(.*?)(\n\s*</script>)', text, re.S)
+    if not match:
+        raise CliError(f"preview does not contain sample-data JSON: {preview_path}")
+    try:
+        payload = json.loads(match.group(2))
+    except json.JSONDecodeError as exc:
+        raise CliError(f"preview sample-data is invalid JSON: {preview_path}: {exc}") from exc
+    return text, match.start(2), match.end(2), payload
+
+
+def prepare_raster_previews(
+    pack_dir: Path,
+    platforms_text: str | None = None,
+    visual_style: str = "watercolor_illustration",
+    headline: str | None = None,
+    body: str | None = None,
+    tag: str | None = None,
+) -> list[dict[str, Any]]:
+    manifest = load_manifest(pack_dir)
+    generated_assets = manifest.get("generated_assets", {}).get("assets", [])
+    asset_by_platform = {asset.get("platform"): asset for asset in generated_assets}
+    available_platforms = [platform for platform in asset_by_platform if platform]
+    if platforms_text:
+        platforms = [item.strip() for item in platforms_text.split(",") if item.strip()]
+    else:
+        platforms = available_platforms
+    if not platforms:
+        raise CliError("no generated asset platforms found; attach generated images first")
+    missing = [platform for platform in platforms if platform not in asset_by_platform]
+    if missing:
+        raise CliError(f"generated asset missing for platform(s): {', '.join(missing)}")
+
+    prepared: list[dict[str, Any]] = []
+    for platform in platforms:
+        asset = asset_by_platform[platform]
+        asset_rel = asset["path"]
+        asset_path = pack_dir / asset_rel
+        if not asset_path.exists():
+            raise CliError(f"generated asset file missing for {platform}: {asset_rel}")
+        preview_path = pack_dir / "previews" / f"{platform}.html"
+        if not preview_path.exists():
+            raise CliError(f"preview file missing for {platform}: {preview_path}")
+        text, start, end, payload = _preview_sample_data_span(preview_path)
+        payload["image"] = f"../{asset_rel}"
+        payload["visual_style"] = visual_style
+        if headline is not None:
+            payload["headline"] = headline
+        if body is not None:
+            payload["body"] = body
+        if tag is not None:
+            payload["tag"] = tag
+        preview_path.write_text(text[:start] + json.dumps(payload, ensure_ascii=False) + text[end:], encoding="utf-8")
+        prepared.append({
+            "platform": platform,
+            "preview": preview_path.relative_to(pack_dir).as_posix(),
+            "image": payload["image"],
+            "visual_style": visual_style,
+            "source_asset_sha256": asset.get("sha256"),
+        })
+
+    manifest["raster_preview_preparation"] = {
+        "prepared_at": datetime.now(timezone.utc).isoformat(),
+        "prepared_count": len(prepared),
+        "platforms": [item["platform"] for item in prepared],
+        "visual_style": visual_style,
+        "previews": prepared,
+        "non_actions": RASTER_PREVIEW_NON_ACTIONS,
+    }
+    manifest["artifacts"] = collect_artifacts(pack_dir)
+    write_manifest_and_hashes(pack_dir, manifest)
+    return prepared
+
+
+def cmd_prepare_raster_previews(args: argparse.Namespace) -> int:
+    pack_dir = Path(args.pack_dir)
+    prepared = prepare_raster_previews(
+        pack_dir,
+        args.platforms,
+        args.visual_style,
+        args.headline,
+        args.body,
+        args.tag,
+    )
+    emit({
+        "ok": True,
+        "pack_dir": str(pack_dir),
+        "prepared_count": len(prepared),
+        "prepared_previews": prepared,
+        "next_recommended_command": f"social-pack render-png {pack_dir} --renderer playwright",
+        "non_actions": RASTER_PREVIEW_NON_ACTIONS,
+    })
+    return 0
+
+
 def cmd_render_png(args: argparse.Namespace) -> int:
     pack_dir = Path(args.pack_dir)
     manifest = load_manifest(pack_dir)
@@ -2072,6 +2176,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_render_png.add_argument("pack_dir")
     p_render_png.add_argument("--renderer", default="pillow-placeholder", choices=["pillow-placeholder", "playwright"])
     p_render_png.set_defaults(func=cmd_render_png)
+
+    p_prepare_raster = sub.add_parser("prepare-raster-previews", help="Rewrite preview payloads to use attached generated raster assets before browser rendering.")
+    p_prepare_raster.add_argument("pack_dir")
+    p_prepare_raster.add_argument("--platforms", help="Optional comma-separated platform adapter ids. Defaults to all generated assets in the manifest.")
+    p_prepare_raster.add_argument("--visual-style", default="watercolor_illustration", help="Preview visual_style value that selects the raster-visible template path.")
+    p_prepare_raster.add_argument("--headline", help="Optional shorter headline for rendered cards.")
+    p_prepare_raster.add_argument("--body", help="Optional shorter body copy for rendered cards.")
+    p_prepare_raster.add_argument("--tag", help="Optional CTA/tag copy for rendered cards.")
+    p_prepare_raster.set_defaults(func=cmd_prepare_raster_previews)
 
     p_contact_sheet = sub.add_parser("gen-contact-sheet", help="Generate an HTML contact sheet and dimension QA from rendered PNGs.")
     p_contact_sheet.add_argument("pack_dir")

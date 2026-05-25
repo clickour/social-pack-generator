@@ -174,6 +174,20 @@ social-pack attach-generated-image outputs/local-cafe-spring-launch-001 \
 
 `attach-generated-image` validates that the PNG canvas matches the selected platform's template-registry dimensions before copying anything. It writes `assets/generated/<platform>.png`, updates `manifest.json` and `sha256.txt`, records the optional handoff JSON path for traceability, and keeps the same local-only non-actions: no provider calls, no publishing, no credential storage, and no production changes. After generated assets are attached, `gen-contact-sheet` includes them as “Generated Assets” QA cards and `inspect` validates their file presence, dimensions, SHA256 hashes, and non-actions before reporting handoff readiness.
 
+To make deterministic HTML previews use attached generated rasters before browser rendering, run:
+
+```bash
+social-pack prepare-raster-previews outputs/local-cafe-spring-launch-001 \
+  --platforms instagram_carousel,x_thread \
+  --headline "Short route" \
+  --body "Readable one-line body copy." \
+  --tag "Save this"
+social-pack render-png outputs/local-cafe-spring-launch-001 \
+  --renderer playwright
+```
+
+`prepare-raster-previews` rewrites `previews/<platform>.html` sample-data so `image` points to `../assets/generated/<platform>.png`, sets the raster-visible `visual_style`, records `raster_preview_preparation` in the manifest, and performs no image generation or publishing. Continue with `render-png --renderer playwright` for browser-backed final PNGs.
+
 To generate local preview crops from the approved master image and recorded crop plan:
 
 ```bash

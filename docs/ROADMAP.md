@@ -139,6 +139,15 @@ Status: completed for recomposing generated rasters into deterministic HTML/CSS 
 - Canonical operator script: `scripts/phase8_raster_template_review.py`.
 - Runbook/evidence: `docs/PHASE8_RASTER_TEMPLATE_RUNBOOK.md` and `docs/PHASE8_ACCEPTANCE_EVIDENCE.md`.
 
+## Step 10 — Phase 9 Productized Raster Preview CLI
+
+Status: completed for generic raster-preview preparation.
+
+- Promote the Phase 8 campaign-specific preview rewrite pattern into `social-pack prepare-raster-previews`.
+- Command rewrites preview sample-data to use attached `assets/generated/<platform>.png` rasters, optionally shortens headline/body/tag copy, records `raster_preview_preparation` in the manifest, and preserves no-generation/no-publish boundaries.
+- TDD coverage creates a temporary pack, attaches generated assets, runs `prepare-raster-previews`, verifies preview payloads and manifest state, and checks README/USAGE documentation.
+- Recommended next command remains `social-pack render-png <pack> --renderer playwright` for browser-backed final PNGs.
+
 ## Later — Optional Publishing Adapters
 
 - Instagram Graph API.
