@@ -38,13 +38,36 @@ outputs/dashboard-final-smoke-001.campaign.json
 
 ## Browser smoke evidence
 
-Run:
+Run the original Phase 5D draft/generate/status smoke:
 
 ```bash
-python3 scripts/dashboard_browser_smoke.py --port 8765 --evidence-dir outputs/dashboard-browser-smoke
+python3 scripts/dashboard_browser_smoke.py --phase 5d --port 8765 --evidence-dir outputs/dashboard-browser-smoke
 ```
 
 The smoke starts a localhost backend, opens the browser, clicks Draft campaign / Generate pack / Refresh status, writes a screenshot, and records JSON evidence with `screenshot_sha256`, `pack_manifest_sha256`, and `prompt_evidence_packet_count`.
+
+## Phase 11 full dashboard handoff smoke
+
+Run the full Phase 10/11 local handoff smoke:
+
+```bash
+python3 scripts/dashboard_browser_smoke.py --phase 11 --port 8765 --evidence-dir outputs/dashboard-browser-smoke-phase11
+```
+
+The Phase 11 smoke clicks the complete dashboard path:
+
+1. Draft campaign
+2. Generate pack
+3. Inspect evidence
+4. Export prompts
+5. Attach generated image
+6. Prepare raster previews
+7. Render PNG
+8. Generate contact sheet
+9. Export ZIP
+10. Inspect pack
+
+It writes `phase11-dashboard-full-smoke.png` and `phase11-dashboard-full-smoke.json`, including `zip_sha256`, `contact_sheet_sha256`, `manifest_sha256`, `generated_image_sha256`, `handoff_ready_visible`, and `artifact_links_visible`.
 
 ## Safety boundary
 

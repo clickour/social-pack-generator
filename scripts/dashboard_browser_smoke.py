@@ -48,14 +48,8 @@ def clean_smoke_outputs(campaign_id: str) -> None:
             path.unlink()
 
 
-def phase_5d_browser_smoke(port: int, evidence_dir: Path) -> dict:
-    from playwright.sync_api import sync_playwright as async_playwright
-
-    campaign_id = "dashboard-final-smoke-001"
-    clean_smoke_outputs(campaign_id)
-    evidence_dir.mkdir(parents=True, exist_ok=True)
-    base_url = f"http://127.0.0.1:{port}/"
-    process = subprocess.Popen(
+def start_dashboard_process(port: int) -> subprocess.Popen[str]:
+    return subprocess.Popen(
         [
             sys.executable,
             "-m",
@@ -72,6 +66,38 @@ def phase_5d_browser_smoke(port: int, evidence_dir: Path) -> dict:
         stderr=subprocess.PIPE,
         text=True,
     )
+
+
+def stop_dashboard_process(process: subprocess.Popen[str]) -> None:
+    process.terminate()
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:  # pragma: no cover - defensive cleanup
+        process.kill()
+        process.wait(timeout=5)
+
+
+def create_smoke_png(path: Path, size: tuple[int, int] = (1080, 1350)) -> None:
+    from PIL import Image, ImageDraw
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    image = Image.new("RGB", size, color=(240, 224, 194))
+    draw = ImageDraw.Draw(image)
+    width, height = size
+    draw.rectangle((40, 40, width - 40, height - 40), outline=(92, 64, 38), width=8)
+    draw.ellipse((width // 2 - 190, height // 2 - 230, width // 2 + 190, height // 2 + 150), fill=(126, 169, 132), outline=(58, 84, 61), width=6)
+    draw.text((90, 100), "Phase 11 dashboard smoke", fill=(54, 38, 24))
+    image.save(path)
+
+
+def phase_5d_browser_smoke(port: int, evidence_dir: Path) -> dict:
+    from playwright.sync_api import sync_playwright as async_playwright
+
+    campaign_id = "dashboard-final-smoke-001"
+    clean_smoke_outputs(campaign_id)
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    base_url = f"http://127.0.0.1:{port}/"
+    process = start_dashboard_process(port)
     try:
         health = wait_for_health(base_url)
         with async_playwright() as playwright:
@@ -124,20 +150,124 @@ def phase_5d_browser_smoke(port: int, evidence_dir: Path) -> dict:
         result["evidence_json"] = str(evidence_json)
         return result
     finally:
-        process.terminate()
-        try:
-            process.wait(timeout=5)
-        except subprocess.TimeoutExpired:  # pragma: no cover - defensive cleanup
-            process.kill()
-            process.wait(timeout=5)
+        stop_dashboard_process(process)
+
+
+def phase_11_full_dashboard_handoff_smoke(port: int, evidence_dir: Path) -> dict:
+    from playwright.sync_api import sync_playwright as async_playwright
+
+    campaign_id = "dashboard-phase11-smoke-001"
+    clean_smoke_outputs(campaign_id)
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    generated_image = evidence_dir / "phase11-generated-instagram-carousel.png"
+    create_smoke_png(generated_image)
+    base_url = f"http://127.0.0.1:{port}/"
+    process = start_dashboard_process(port)
+    try:
+        health = wait_for_health(base_url)
+        with async_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(viewport={"width": 1500, "height": 1250})
+            page.goto(base_url)
+            page.fill('input[name="campaign_id"]', campaign_id)
+            page.fill('input[name="brand_name"]', "Dashboard Phase 11 Brand")
+            page.fill('textarea[name="topic"]', "Complete full dashboard handoff smoke")
+            page.fill('input[name="output_root"]', "outputs")
+            page.fill('input[name="campaign_path"]', f"outputs/{campaign_id}.campaign.json")
+            page.wait_for_selector('input[name="platforms"][value="ig-carousel"]')
+            page.evaluate("""
+                () => document.querySelectorAll('input[name="platforms"]').forEach((item) => { item.checked = false; })
+            """)
+            page.check('input[name="platforms"][value="ig-carousel"]')
+            page.click("#draftCampaign")
+            page.wait_for_function("document.querySelector('#draftResult').textContent.includes('campaign_path')")
+            page.click("#generatePack")
+            page.wait_for_function("document.querySelector('#packStatus').textContent.includes('prompt_evidence_ready')")
+
+            page.click('[data-nav="evidence"]')
+            page.fill('input[name="handoff_output"]', "handoff")
+            page.fill('input[name="generated_image_platform"]', "instagram_carousel")
+            page.fill('input[name="generated_image_source"]', str(generated_image))
+            page.click("#inspectEvidence")
+            page.wait_for_function("document.querySelector('#evidenceResult').textContent.includes('evidence_ready')")
+            page.click("#exportPrompts")
+            page.wait_for_function("document.querySelector('#evidenceResult').textContent.includes('handoff_count')")
+            page.click("#attachGeneratedImage")
+            page.wait_for_function("document.querySelector('#evidenceResult').textContent.includes('generated_asset')")
+
+            page.click('[data-nav="qa"]')
+            page.fill('input[name="raster_platforms"]', "instagram_carousel")
+            page.select_option('select[name="render_renderer"]', "pillow-placeholder")
+            page.click("#prepareRasterPreviews")
+            page.wait_for_function("document.querySelector('#qaViewer').textContent.includes('prepared_count')")
+            page.click("#renderPng")
+            page.wait_for_function("document.querySelector('#qaViewer').textContent.includes('rendered_pngs')")
+            page.click("#generateContactSheet")
+            page.wait_for_function("document.querySelector('#qaViewer').textContent.includes('contact-sheet.html')")
+
+            page.click('[data-nav="handoff"]')
+            page.click("#exportZip")
+            page.wait_for_function("document.querySelector('#inspectViewer').textContent.includes('final_artifact_hash')")
+            page.click("#inspectPack")
+            page.wait_for_function("document.querySelector('#inspectViewer').textContent.includes('handoff_ready')")
+            page.wait_for_function("document.querySelector('#packStatus').textContent.includes('handoff_ready')")
+            screenshot_path = evidence_dir / "phase11-dashboard-full-smoke.png"
+            page.screenshot(path=str(screenshot_path), full_page=True)
+            status_text = page.locator("#packStatus").inner_text()
+            inspect_text = page.locator("#inspectViewer").inner_text()
+            artifact_links_visible = all(
+                page.locator(selector).count() == 1
+                for selector in ['[data-artifact-link="contact_sheet"]', '[data-artifact-link="manifest"]', '[data-artifact-link="zip"]']
+            )
+            browser.close()
+
+        pack_dir = ROOT / "outputs" / campaign_id
+        manifest_path = pack_dir / "manifest.json"
+        contact_sheet = pack_dir / "QA" / "contact-sheet.html"
+        zip_path = ROOT / "outputs" / f"{campaign_id}.zip"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        result = {
+            "ok": True,
+            "phase": "Phase 11 full dashboard handoff smoke",
+            "base_url": base_url,
+            "health": health,
+            "campaign_id": campaign_id,
+            "pack_dir": str(pack_dir),
+            "screenshot": str(screenshot_path),
+            "screenshot_sha256": sha256_file(screenshot_path),
+            "manifest": str(manifest_path),
+            "manifest_sha256": sha256_file(manifest_path),
+            "contact_sheet": str(contact_sheet),
+            "contact_sheet_sha256": sha256_file(contact_sheet),
+            "zip": str(zip_path),
+            "zip_sha256": sha256_file(zip_path),
+            "generated_image": str(generated_image),
+            "generated_image_sha256": sha256_file(generated_image),
+            "handoff_ready_visible": "handoff_ready" in status_text and "true" in inspect_text.lower(),
+            "artifact_links_visible": artifact_links_visible,
+            "workflow_state_visible": "handoff_ready" in status_text,
+            "manifest_non_actions": manifest.get("non_actions", []),
+            "non_actions": NON_ACTIONS,
+        }
+        evidence_json = evidence_dir / "phase11-dashboard-full-smoke.json"
+        evidence_json.write_text(json.dumps(result, indent=2, sort_keys=True), encoding="utf-8")
+        result["evidence_json"] = str(evidence_json)
+        return result
+    finally:
+        stop_dashboard_process(process)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run Phase 5D localhost dashboard browser smoke.")
+    parser = argparse.ArgumentParser(description="Run Phase 5D or Phase 11 localhost dashboard browser smoke.")
+    parser.add_argument("--phase", choices=["5d", "11"], default="5d")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--evidence-dir", default="outputs/dashboard-browser-smoke")
     args = parser.parse_args()
-    result = phase_5d_browser_smoke(args.port, ROOT / args.evidence_dir)
+    evidence_dir = ROOT / args.evidence_dir
+    if args.phase == "11":
+        result = phase_11_full_dashboard_handoff_smoke(args.port, evidence_dir)
+    else:
+        result = phase_5d_browser_smoke(args.port, evidence_dir)
     print(json.dumps(result, indent=2, sort_keys=True))
 
 

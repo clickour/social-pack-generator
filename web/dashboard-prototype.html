@@ -277,6 +277,10 @@
       const node = document.getElementById(id);
       if (node) node.textContent = typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2);
     };
+    function documentFieldValue(name, fallback = '') {
+      const field = document.querySelector(`[name="${name}"]`);
+      return String(field?.value || fallback).trim();
+    }
     function formPayload() {
       const form = document.getElementById('campaignForm');
       const data = new FormData(form);
@@ -292,11 +296,11 @@
         output_root: outputRoot,
         campaign_path: campaignPath,
         platforms,
-        handoff_output: String(data.get('handoff_output') || 'handoff').trim(),
-        generated_image_platform: String(data.get('generated_image_platform') || 'instagram_carousel').trim(),
-        generated_image_source: String(data.get('generated_image_source') || '').trim(),
-        render_renderer: String(data.get('render_renderer') || 'pillow-placeholder').trim(),
-        raster_platforms: String(data.get('raster_platforms') || '').trim(),
+        handoff_output: documentFieldValue('handoff_output', 'handoff'),
+        generated_image_platform: documentFieldValue('generated_image_platform', 'instagram_carousel'),
+        generated_image_source: documentFieldValue('generated_image_source'),
+        render_renderer: documentFieldValue('render_renderer', 'pillow-placeholder'),
+        raster_platforms: documentFieldValue('raster_platforms'),
       };
     }
     function packDir() {

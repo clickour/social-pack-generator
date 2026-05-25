@@ -69,6 +69,7 @@ def test_phase10c_ui_calls_relative_backend_endpoints_for_full_workflow() -> Non
         "runPackAction",
         "renderActionResult",
         "renderPackStatus",
+        "documentFieldValue",
     ]
     for marker in required:
         assert marker in html

@@ -158,6 +158,15 @@ Status: completed for the localhost-only dashboard workflow expansion.
 - Phase 10D: add QA viewer links for contact sheet, manifest, ZIP download, and final inspect output.
 - Phase 10E: keep ZIP download and handoff manual/local-only; no provider calls, no social platform publishing, no credential storage, no production service changes, and no public hosting.
 
+## Step 12 — Phase 11 → Phase 12 Dashboard Full Handoff Smoke and Evidence Freeze
+
+Status: completed for the full dashboard handoff browser-smoke gate.
+
+- Phase 11: extend `scripts/dashboard_browser_smoke.py` with `--phase 11`, driving the browser through Draft campaign, Generate pack, Inspect evidence, Export prompts, Attach generated image, Prepare raster previews, Render PNG, Generate contact sheet, Export ZIP, and Inspect pack.
+- Phase 11 evidence records `phase11-dashboard-full-smoke.json`, `phase11-dashboard-full-smoke.png`, `zip_sha256`, `contact_sheet_sha256`, `manifest_sha256`, `generated_image_sha256`, `handoff_ready_visible`, and local artifact link visibility.
+- Phase 12: update dashboard runbook and acceptance evidence docs so operators can run the full dashboard handoff smoke with `python3 scripts/dashboard_browser_smoke.py --phase 11`.
+- The full dashboard handoff remains localhost-only: no provider calls, no social platform publishing, no credential storage, no production service changes, and no public hosting.
+
 ## Later — Optional Publishing Adapters
 
 - Instagram Graph API.
