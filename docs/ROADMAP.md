@@ -119,7 +119,7 @@ Status: completed for the first real local review pack after the Phase 5F dashbo
 
 ## Step 8 — Phase 7A → 7B → 7C → 7D Premium Visual Review Pack
 
-Status: in progress for platform-native premium visual assets after Phase 6 pipeline acceptance.
+Status: completed for platform-native premium visual assets after Phase 6 pipeline acceptance.
 
 - Phase 7A: write platform-native visual prompt handoff files and visual QA criteria for Instagram carousel, Instagram story, and X thread.
 - Phase 7B: import real/generated platform-native PNG assets with `attach-generated-image`, validating exact canvas dimensions and no publishing side effects.
