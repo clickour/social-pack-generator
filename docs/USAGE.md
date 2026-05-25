@@ -168,7 +168,7 @@ To generate local preview crops from the approved master image and recorded crop
 social-pack render-reference-crops outputs/local-cafe-spring-launch-001
 ```
 
-This writes `assets/reference-crops/<platform>.png`, validates PNG dimensions against each crop-plan canvas, updates `manifest.json`/`sha256.txt`, and records `no_blur_padding: true`. It validates `QA/reference-lock.json` against `QA/reference-lock.schema.json` before writing crops, so corrupted same-source policies fail before artifact mutation. It is a local preview/crop executor only; it does not generate new imagery or publish anything.
+This writes `assets/reference-crops/<platform>.png`, validates PNG dimensions against each crop-plan canvas, updates `manifest.json`/`sha256.txt`, and records `no_blur_padding: true`. It validates `QA/reference-lock.json` against `QA/reference-lock.schema.json` before writing crops, so corrupted same-source policies fail before artifact mutation. `social-pack inspect` also validates the reference-lock schema and each manifest-recorded crop's PNG dimensions and SHA256 hash, so tampered or missing reference crops block handoff readiness. It is a local preview/crop executor only; it does not generate new imagery or publish anything.
 
 ## 5. Render local placeholder PNGs
 

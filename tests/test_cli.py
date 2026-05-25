@@ -1941,3 +1941,47 @@ def test_render_reference_crops_rejects_malformed_reference_lock_before_writing_
     assert "reference lock schema validation failed" in payload["error"]
     assert "same_source_required" in payload["error"]
     assert not (pack_dir / "assets" / "reference-crops").exists()
+
+
+def prepare_reference_crops_handoff_pack(tmp_path: Path) -> Path:
+    pack_dir = generate_reference_locked_pack(tmp_path)
+    render = run_cli("render-png", str(pack_dir), "--renderer", "pillow-placeholder")
+    assert render.returncode == 0, render.stderr
+    contact = run_cli("gen-contact-sheet", str(pack_dir))
+    assert contact.returncode == 0, contact.stderr
+    export = run_cli("export-zip", str(pack_dir))
+    assert export.returncode == 0, export.stderr
+    reference_crops = run_cli("render-reference-crops", str(pack_dir))
+    assert reference_crops.returncode == 0, reference_crops.stderr
+    return pack_dir
+
+
+def test_inspect_validates_reference_crops_when_manifest_records_them(tmp_path: Path) -> None:
+    pack_dir = prepare_reference_crops_handoff_pack(tmp_path)
+
+    result = run_cli("inspect", str(pack_dir))
+
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["handoff_ready"] is True
+    checks = {check["id"]: check for check in payload["checks"]}
+    assert checks["reference_lock_schema_valid"]["status"] == "pass"
+    assert checks["reference_crops_ready"]["status"] == "pass"
+    assert payload["reference_crops"]["crop_count"] == 3
+    assert payload["reference_crops"]["no_blur_padding"] is True
+    assert {item["platform"] for item in payload["reference_crops"]["crops"]} == {"instagram_carousel", "instagram_story", "x_thread"}
+
+
+def test_inspect_fails_when_reference_crop_hash_does_not_match_manifest(tmp_path: Path) -> None:
+    pack_dir = prepare_reference_crops_handoff_pack(tmp_path)
+    crop_path = pack_dir / "assets" / "reference-crops" / "instagram_story.png"
+    crop_path.write_bytes(crop_path.read_bytes() + b"tamper")
+
+    result = run_cli("inspect", str(pack_dir))
+
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    assert payload["handoff_ready"] is False
+    checks = {check["id"]: check for check in payload["checks"]}
+    assert checks["reference_crops_ready"]["status"] == "fail"
+    assert "sha256 mismatch" in checks["reference_crops_ready"]["detail"]

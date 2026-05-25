@@ -1210,6 +1210,55 @@ def inspect_pack(pack_dir: Path) -> dict[str, Any]:
     credential_ok = not credential_hits
     checks.append(check_result("no_credential_artifacts", credential_ok, ", ".join(credential_hits) if credential_hits else "none"))
 
+    reference_crops_summary: dict[str, Any] | None = None
+    reference_lock_meta = manifest.get("reference_lock") or {}
+    reference_crops = manifest.get("reference_crops") or {}
+    if reference_lock_meta or reference_crops:
+        reference_lock_path_text = reference_lock_meta.get("path") or reference_crops.get("source_reference_lock") or "QA/reference-lock.json"
+        reference_lock_path = pack_dir / reference_lock_path_text
+        reference_lock_ok = False
+        reference_lock_detail = reference_lock_path_text
+        if reference_lock_path.exists():
+            try:
+                validate_reference_lock(load_json(reference_lock_path))
+                reference_lock_ok = True
+            except CliError as exc:
+                reference_lock_detail = str(exc)
+        else:
+            reference_lock_detail = f"missing {reference_lock_path_text}"
+        checks.append(check_result("reference_lock_schema_valid", reference_lock_ok, reference_lock_detail))
+
+    if reference_crops:
+        crop_items = reference_crops.get("crops", [])
+        crop_failures: list[str] = []
+        no_blur_padding_ok = reference_crops.get("no_blur_padding") is True
+        if not no_blur_padding_ok:
+            crop_failures.append("no_blur_padding is not true")
+        for item in crop_items:
+            rel = item.get("path", "")
+            crop_path = pack_dir / rel
+            platform = item.get("platform", rel or "unknown")
+            if not crop_path.exists():
+                crop_failures.append(f"missing {platform}:{rel}")
+                continue
+            try:
+                actual_width, actual_height = png_dimensions(crop_path)
+            except CliError as exc:
+                crop_failures.append(f"invalid png {platform}:{exc}")
+                continue
+            if actual_width != item.get("width") or actual_height != item.get("height"):
+                crop_failures.append(f"dimension mismatch {platform}: {actual_width}x{actual_height} != {item.get('width')}x{item.get('height')}")
+            actual_crop_hash = sha256_file(crop_path)
+            if actual_crop_hash != item.get("sha256"):
+                crop_failures.append(f"sha256 mismatch {platform}:{rel}")
+        crops_ok = bool(crop_items) and not crop_failures
+        checks.append(check_result("reference_crops_ready", crops_ok, "; ".join(crop_failures) if crop_failures else f"{len(crop_items)} reference crop(s)"))
+        reference_crops_summary = {
+            "crop_count": len(crop_items),
+            "no_blur_padding": no_blur_padding_ok,
+            "crops": crop_items,
+        }
+
     handoff_ready = all(item["status"] == "pass" for item in checks)
     return {
         "ok": True,
@@ -1225,6 +1274,7 @@ def inspect_pack(pack_dir: Path) -> dict[str, Any]:
             "sha256": expected_hash,
             "sha256_match": zip_ok,
         },
+        "reference_crops": reference_crops_summary,
     }
 
 
