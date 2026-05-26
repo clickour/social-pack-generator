@@ -214,3 +214,6 @@ Phase 17A adds `publish-dry-run`, a test-mode-only planner for reserved publishi
 ## Step 17B — Product/SKU consistency validation
 
 Phase 17B adds `validate-sku-consistency` for product identity QA across generated packs. `single-sku` blocks when multiple packs use different approved master SHA256 values; `multi-sku` groups by identity key/SKU and verifies each group stays stable. Passing output marks `product_identity_ready: true` and preserves local-only non-actions.
+## Step 17C — Batch scale/performance smoke
+
+Phase 17C adds `scripts/batch_scale_smoke.py --count 10 --min-count 10` to generate and run 10+ deterministic campaigns through `batch-run`, recording `elapsed_seconds`, `campaigns_per_second`, handoff-ready counts, ZIP hashes, and local-only non-actions.

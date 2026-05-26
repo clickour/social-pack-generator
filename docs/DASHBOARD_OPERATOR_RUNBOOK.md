@@ -188,3 +188,14 @@ python3 social_pack/cli.py validate-sku-consistency outputs/pack-a outputs/pack-
 ```
 
 `single-sku` requires every referenced pack to share the same approved master image SHA256. `multi-sku` groups packs by `reference_lock.identity_key` / `sku_id` and requires each identity group to remain stable. The gate reports `product_identity_ready: true` only when reference locks are present and product identity is consistent.
+## Phase 17C — Batch scale/performance smoke
+
+Run a deterministic local scale smoke before relying on batch handoff for larger campaign sets:
+
+```bash
+python3 scripts/batch_scale_smoke.py --count 10 --min-count 10 \
+  --output-root outputs/phase17c-batch-scale \
+  --evidence-dir outputs/phase17c-batch-scale-evidence
+```
+
+Evidence includes `elapsed_seconds`, `campaigns_per_second`, summary handoff counts, ZIP hashes, and `local_batch_handoff_only`. The smoke uses `batch-run` with the local Pillow renderer and preserves no provider/platform side effects.
