@@ -221,3 +221,7 @@ Phase 17C adds `scripts/batch_scale_smoke.py --count 10 --min-count 10` to gener
 ## Step 17D — Operator handoff finalization
 
 Phase 17D consolidates local operator usage into `docs/OPERATOR_HANDOFF.md`, linking the localhost dashboard, single campaign handoff, reference-lock product/SKU workflow, batch handoff, `publish-dry-run`, `validate-sku-consistency`, batch scale smoke, troubleshooting, and non-actions.
+
+## Step 17E — Production deployment prep
+
+Phase 17E adds `docs/PRODUCTION_DEPLOYMENT_PREP.md` as a no-deploy readiness checklist for localhost binding, health check expectations, Mac Pro M5 / 4TSSD archive strategy, rollback planning, and preflight gates. It does not perform public hosting, DNS changes, provider calls, social platform publishing, or credential storage.

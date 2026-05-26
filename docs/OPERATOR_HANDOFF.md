@@ -185,3 +185,7 @@ That is expected. `publish-dry-run` must remain blocked until a future explicitl
 - ZIP hash and manifest hash are recorded.
 - Mac/4TSSD or configured archive backup is written when required.
 - Non-actions remain intact.
+
+## Production preparation reference
+
+Phase 17E production readiness planning is documented in `docs/PRODUCTION_DEPLOYMENT_PREP.md`. It is preparation only: no deploy, no public hosting, no DNS changes, no provider calls, no social platform publishing, and no credential storage.
