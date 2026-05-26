@@ -217,3 +217,7 @@ Phase 17B adds `validate-sku-consistency` for product identity QA across generat
 ## Step 17C — Batch scale/performance smoke
 
 Phase 17C adds `scripts/batch_scale_smoke.py --count 10 --min-count 10` to generate and run 10+ deterministic campaigns through `batch-run`, recording `elapsed_seconds`, `campaigns_per_second`, handoff-ready counts, ZIP hashes, and local-only non-actions.
+
+## Step 17D — Operator handoff finalization
+
+Phase 17D consolidates local operator usage into `docs/OPERATOR_HANDOFF.md`, linking the localhost dashboard, single campaign handoff, reference-lock product/SKU workflow, batch handoff, `publish-dry-run`, `validate-sku-consistency`, batch scale smoke, troubleshooting, and non-actions.
