@@ -256,3 +256,31 @@ Policy:
 - No social platform publishing.
 - No credential storage.
 - Delete/apply-like query parameters are rejected.
+
+## Phase 24 explicit outputs cleanup apply gate
+
+Use a separate explicit approval command for real deletion. Do not add deletion behavior to the report-only command.
+
+Dry-run candidates first:
+
+```bash
+cd /data/projects/social-pack-generator
+python3 scripts/internal_outputs_cleanup.py --output-root outputs --max-age-days 30 --dry-run --json
+```
+
+Apply only with explicit approval, explicit `--candidate-ids`, and evidence output:
+
+```bash
+python3 scripts/internal_outputs_cleanup.py --output-root outputs --max-age-days 30 --apply --candidate-ids candidate-001 --evidence-output outputs/_cleanup/cleanup-evidence.json --json
+```
+
+Policy:
+
+- explicit approval is required
+- `--candidate-ids` must come from dry-run output
+- `--evidence-output` is required
+- `rollback_notes` must be recorded with the delete evidence
+- No public hosting
+- No provider calls
+- No social platform publishing
+- No credential storage
