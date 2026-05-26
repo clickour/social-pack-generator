@@ -168,3 +168,13 @@ python3 scripts/dashboard_browser_smoke.py --phase 16 \
 ```
 
 The smoke creates two deterministic campaign drafts, writes a batch JSON, drives the dashboard batch-run controls, confirms `local_batch_handoff_only`, records `batch_summary_sha256`, screenshots, ZIP hashes, and preserves No provider calls / no platform side effects.
+
+## Phase 17A — Publishing adapter skeleton dry-run
+
+Phase 17A introduces a publishing-adapter skeleton without enabling publishing. Operators can run:
+
+```bash
+python3 social_pack/cli.py publish-dry-run outputs/<campaign-id> --platforms instagram,x,linkedin
+```
+
+Expected result: `mode: test_mode_only`, `publish_ready: false`, reserved adapter plans, `network_calls: []`, `credential_fields: []`, `no outbound platform API calls`, and `no platform credential storage`. This is a planning/readiness contract only; it does not store credentials, contact platform APIs, schedule posts, or publish.

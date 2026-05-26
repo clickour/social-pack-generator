@@ -1028,6 +1028,63 @@ def validate_adapter_contract(path: Path) -> dict[str, Any]:
     }
 
 
+
+def load_adapter_contract() -> dict[str, Any]:
+    return load_json(ROOT / "contracts" / "platform-adapters.json")
+
+
+def publishing_adapter_map() -> dict[str, dict[str, Any]]:
+    contract = load_adapter_contract()
+    validate_adapter_contract(ROOT / "contracts" / "platform-adapters.json")
+    return {adapter["id"]: adapter for adapter in contract.get("adapters", [])}
+
+
+def publish_dry_run_plan(pack_dir: Path, platform_ids: list[str] | None = None) -> dict[str, Any]:
+    manifest = load_manifest(pack_dir)
+    adapters = publishing_adapter_map()
+    requested = platform_ids or sorted(adapters)
+    unknown = [adapter_id for adapter_id in requested if adapter_id not in adapters]
+    if unknown:
+        raise CliError("unknown publishing adapter(s): " + ", ".join(unknown))
+    selected_platforms = set(manifest.get("selected_platforms", manifest.get("platforms", [])))
+    plans: list[dict[str, Any]] = []
+    for adapter_id in requested:
+        adapter = adapters[adapter_id]
+        supported = adapter.get("supported_campaign_adapters", [])
+        matched = [platform for platform in supported if platform in selected_platforms]
+        plans.append({
+            "adapter_id": adapter_id,
+            "display_name": adapter.get("display_name"),
+            "status": "blocked_reserved_only",
+            "mode": "test_mode_only",
+            "publish_enabled": adapter.get("publish_enabled"),
+            "implementation": adapter.get("implementation"),
+            "requires_explicit_approval": adapter.get("requires_explicit_approval"),
+            "credential_source": "external_runtime_only",
+            "supported_campaign_adapters": supported,
+            "matched_pack_platforms": matched,
+            "reserved_outputs": adapter.get("reserved_outputs", []),
+            "would_call_endpoints": [],
+            "network_calls": [],
+            "credential_fields": [],
+            "blockers": [
+                "adapter implementation is reserved/not_implemented",
+                "publish_enabled is false",
+                "future publish requires explicit approval and external runtime credentials",
+            ],
+        })
+    return {
+        "ok": True,
+        "pack_dir": str(pack_dir),
+        "campaign_id": manifest.get("campaign_id"),
+        "mode": "test_mode_only",
+        "publish_ready": False,
+        "plans": plans,
+        "network_calls": [],
+        "credential_fields": [],
+        "non_actions": ADAPTER_NON_ACTIONS,
+    }
+
 def evidence_check(check_id: str, passed: bool, details: str) -> dict[str, str]:
     return {"id": check_id, "status": "pass" if passed else "fail", "details": details}
 
@@ -1436,6 +1493,13 @@ def cmd_validate_adapters(args: argparse.Namespace) -> int:
     payload = validate_adapter_contract(Path(args.contract))
     emit(payload)
     return 0 if payload["ok"] else 1
+
+
+def cmd_publish_dry_run(args: argparse.Namespace) -> int:
+    platform_ids = [item.strip() for item in args.platforms.split(",") if item.strip()] if args.platforms else None
+    payload = publish_dry_run_plan(Path(args.pack_dir), platform_ids)
+    emit(payload)
+    return 0
 
 
 def cmd_list_templates(args: argparse.Namespace) -> int:
@@ -2300,6 +2364,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_validate_adapters = sub.add_parser("validate-adapters", help="Validate reserved platform adapter contracts.")
     p_validate_adapters.add_argument("contract")
     p_validate_adapters.set_defaults(func=cmd_validate_adapters)
+
+    p_publish_dry_run = sub.add_parser("publish-dry-run", help="Plan a future platform publish in test-mode only; never calls platform APIs.")
+    p_publish_dry_run.add_argument("pack_dir")
+    p_publish_dry_run.add_argument("--platforms", help="Comma-separated publishing adapter ids, e.g. instagram,x,linkedin. Defaults to all reserved adapters.")
+    p_publish_dry_run.set_defaults(func=cmd_publish_dry_run)
 
     p_validate_registries = sub.add_parser("validate-registries", help="Validate campaign/template/platform registry consistency.")
     p_validate_registries.add_argument("--json", action="store_true")

@@ -207,3 +207,7 @@ Phase 15B adds `batch-run`, a local-only full handoff pipeline for every campaig
 ## Step 16 — Batch-run browser smoke evidence
 
 Phase 16 freezes the batch full handoff dashboard workflow with `dashboard_browser_smoke.py --phase 16`. It drives the localhost UI through `batch-run`, confirms `local_batch_handoff_only`, captures screenshot/hash evidence, records `batch_summary_sha256`, and verifies ZIP handoff artifacts without provider calls or platform publishing.
+
+## Step 17A — Publishing adapter skeleton
+
+Phase 17A adds `publish-dry-run`, a test-mode-only planner for reserved publishing adapters. It reads local pack manifests and `contracts/platform-adapters.json`, returns blocked plans for future Instagram/X/LinkedIn/TikTok publishing, and preserves `test_mode_only`, `publish_ready: false`, `no outbound platform API calls`, `no platform credential storage`, and no social platform publishing.
