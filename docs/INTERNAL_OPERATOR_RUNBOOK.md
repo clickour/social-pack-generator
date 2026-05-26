@@ -284,3 +284,31 @@ Policy:
 - No provider calls
 - No social platform publishing
 - No credential storage
+
+## Phase 25 dashboard cleanup apply gate
+
+The localhost dashboard can trigger the explicit cleanup apply gate after dry-run candidate review.
+
+API:
+
+```text
+POST /api/maintenance/outputs/apply
+```
+
+Required fields:
+
+```text
+apply=true
+candidate_ids
+evidence_output
+```
+
+Policy:
+
+- explicit approval remains required
+- `candidate_ids` must come from the report/dry-run response
+- `evidence_output` is required
+- `rollback_notes` are returned with the result/evidence
+- No social platform publishing
+- No provider calls
+- No credential storage

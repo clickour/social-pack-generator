@@ -9,6 +9,7 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
+from social_pack_dashboard.outputs_cleanup import apply_cleanup, plan_cleanup
 from social_pack_dashboard.outputs_maintenance import build_report
 
 from . import __version__
@@ -92,6 +93,14 @@ class PrepareRasterPreviewsRequest(PackDirRequest):
 
 class RenderPngRequest(PackDirRequest):
     renderer: str = "pillow-placeholder"
+
+
+class OutputsCleanupApplyRequest(BaseModel):
+    output_root: str = "outputs"
+    max_age_days: int = 30
+    apply: bool = False
+    candidate_ids: list[str] = Field(default_factory=list)
+    evidence_output: str | None = None
 
 
 class ExportZipRequest(PackDirRequest):
@@ -217,9 +226,48 @@ def create_app() -> FastAPI:
                 },
             )
         report = build_report(Path(output_root), max_age_days)
+        plan = plan_cleanup(Path(output_root), max_age_days)
+        report["cleanup_candidates"] = plan.get("delete_candidates", [])
+        report["delete_candidates"] = plan.get("delete_candidates", [])
+        report["tool"] = "internal_outputs_report"
+        report["mode"] = "report-only"
         report["dashboard_endpoint"] = "GET /api/maintenance/outputs"
+        report["rollback_notes"] = plan.get("rollback_notes", [])
         report["non_actions"] = list(dict.fromkeys([*report.get("non_actions", []), *DASHBOARD_NON_ACTIONS]))
         return report
+
+    @app.post("/api/maintenance/outputs/apply")
+    def outputs_maintenance_apply(request: OutputsCleanupApplyRequest) -> dict[str, Any]:
+        missing: list[str] = []
+        if not request.candidate_ids:
+            missing.append("candidate_ids")
+        if not request.evidence_output:
+            missing.append("evidence_output")
+        if not request.apply:
+            missing.append("apply=true")
+        if missing:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "ok": False,
+                    "error": f"outputs cleanup apply requires explicit approval fields: {', '.join(missing)}",
+                    "non_actions": ["explicit approval required", *DASHBOARD_NON_ACTIONS],
+                },
+            )
+        try:
+            payload = apply_cleanup(Path(request.output_root), request.max_age_days, request.candidate_ids, Path(request.evidence_output or ""))
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "ok": False,
+                    "error": str(exc),
+                    "non_actions": ["explicit approval required", *DASHBOARD_NON_ACTIONS],
+                },
+            ) from exc
+        payload["dashboard_endpoint"] = "POST /api/maintenance/outputs/apply"
+        payload["non_actions"] = list(dict.fromkeys([*payload.get("non_actions", []), *DASHBOARD_NON_ACTIONS]))
+        return payload
 
     @app.post("/api/campaigns/draft")
     def campaign_draft(request: CampaignDraftRequest) -> dict[str, Any]:
