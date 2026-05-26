@@ -312,3 +312,29 @@ Policy:
 - No social platform publishing
 - No provider calls
 - No credential storage
+
+## Phase 26 scheduled outputs maintenance digest
+
+Use a scheduled digest to summarize report-only maintenance state plus recent cleanup evidence. This is suitable for cron/no_agent delivery and stays quiet when there is nothing actionable.
+
+```bash
+cd /data/projects/social-pack-generator
+python3 scripts/outputs_maintenance_digest.py --output-root outputs --max-age-days 30 --quiet-ok
+```
+
+Optional JSON mode:
+
+```bash
+python3 scripts/outputs_maintenance_digest.py --output-root outputs --max-age-days 30 --digest-window-hours 24 --json
+```
+
+Digest fields:
+
+- `cleanup_candidates`
+- `recent_cleanup_evidence`
+- `recent_deleted_items`
+- `should_notify`
+- `quiet-ok`
+- No provider calls
+- No social platform publishing
+- No credential storage
