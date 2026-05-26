@@ -1085,6 +1085,62 @@ def publish_dry_run_plan(pack_dir: Path, platform_ids: list[str] | None = None) 
         "non_actions": ADAPTER_NON_ACTIONS,
     }
 
+
+def sku_reference_record(pack_dir: Path) -> dict[str, Any]:
+    manifest = load_manifest(pack_dir)
+    reference_lock = manifest.get("reference_lock", {})
+    master_asset = reference_lock.get("master_asset", {})
+    identity_key = reference_lock.get("identity_key") or reference_lock.get("sku_id") or manifest.get("campaign_id")
+    return {
+        "pack_dir": str(pack_dir),
+        "campaign_id": manifest.get("campaign_id"),
+        "identity_lock": reference_lock.get("identity_lock"),
+        "identity_key": identity_key,
+        "reference_lock_path": reference_lock.get("path"),
+        "master_sha256": master_asset.get("sha256"),
+        "master_asset_path": master_asset.get("path"),
+    }
+
+
+def validate_sku_consistency(pack_dirs: list[Path], mode: str) -> dict[str, Any]:
+    records = [sku_reference_record(pack_dir) for pack_dir in pack_dirs]
+    checks: list[dict[str, str]] = []
+    locks_present = all(record.get("identity_lock") == "product-sku" and record.get("master_sha256") for record in records)
+    missing = [record["pack_dir"] for record in records if not (record.get("identity_lock") == "product-sku" and record.get("master_sha256"))]
+    checks.append(check_result("reference_locks_present", locks_present, ", ".join(missing) if missing else f"{len(records)} product-sku reference lock(s) present"))
+
+    identity_groups: dict[str, list[dict[str, Any]]] = {}
+    for record in records:
+        identity_groups.setdefault(str(record.get("identity_key")), []).append(record)
+
+    if mode == "single-sku":
+        sha_map: dict[str, list[str]] = {}
+        for record in records:
+            sha_map.setdefault(str(record.get("master_sha256")), []).append(str(record.get("campaign_id") or record.get("pack_dir")))
+        same_sha = locks_present and len(sha_map) == 1 and bool(records)
+        detail = "one master SHA256 shared across all packs" if same_sha else "; ".join(f"{sha}:{','.join(names)}" for sha, names in sorted(sha_map.items()))
+        checks.append(check_result("single_sku_same_master_sha256", same_sha, detail))
+    else:
+        violations: list[str] = []
+        for identity_key, group in sorted(identity_groups.items()):
+            shas = sorted({str(record.get("master_sha256")) for record in group})
+            if len(shas) > 1:
+                violations.append(f"{identity_key}:" + ",".join(str(record.get("campaign_id")) for record in group))
+        checks.append(check_result("multi_sku_identity_groups_consistent", locks_present and not violations, "; ".join(violations) if violations else f"{len(identity_groups)} identity group(s) consistent"))
+
+    consistent = all(check["status"] == "pass" for check in checks)
+    return {
+        "ok": consistent,
+        "mode": mode,
+        "consistent": consistent,
+        "product_identity_ready": consistent,
+        "pack_count": len(records),
+        "identity_groups": {key: [record["campaign_id"] for record in group] for key, group in sorted(identity_groups.items())},
+        "records": records,
+        "checks": checks,
+        "non_actions": NON_ACTIONS,
+    }
+
 def evidence_check(check_id: str, passed: bool, details: str) -> dict[str, str]:
     return {"id": check_id, "status": "pass" if passed else "fail", "details": details}
 
@@ -1500,6 +1556,12 @@ def cmd_publish_dry_run(args: argparse.Namespace) -> int:
     payload = publish_dry_run_plan(Path(args.pack_dir), platform_ids)
     emit(payload)
     return 0
+
+
+def cmd_validate_sku_consistency(args: argparse.Namespace) -> int:
+    payload = validate_sku_consistency([Path(item) for item in args.pack_dirs], args.mode)
+    emit(payload)
+    return 0 if payload["ok"] else 1
 
 
 def cmd_list_templates(args: argparse.Namespace) -> int:
@@ -2369,6 +2431,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_publish_dry_run.add_argument("pack_dir")
     p_publish_dry_run.add_argument("--platforms", help="Comma-separated publishing adapter ids, e.g. instagram,x,linkedin. Defaults to all reserved adapters.")
     p_publish_dry_run.set_defaults(func=cmd_publish_dry_run)
+
+    p_sku_consistency = sub.add_parser("validate-sku-consistency", help="Validate product/SKU reference-lock consistency across packs.")
+    p_sku_consistency.add_argument("pack_dirs", nargs="+", help="Generated pack directories containing manifest.json reference_lock metadata.")
+    p_sku_consistency.add_argument("--mode", choices=["single-sku", "multi-sku"], default="single-sku")
+    p_sku_consistency.set_defaults(func=cmd_validate_sku_consistency)
 
     p_validate_registries = sub.add_parser("validate-registries", help="Validate campaign/template/platform registry consistency.")
     p_validate_registries.add_argument("--json", action="store_true")

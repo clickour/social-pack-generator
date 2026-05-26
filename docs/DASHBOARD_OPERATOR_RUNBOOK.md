@@ -178,3 +178,13 @@ python3 social_pack/cli.py publish-dry-run outputs/<campaign-id> --platforms ins
 ```
 
 Expected result: `mode: test_mode_only`, `publish_ready: false`, reserved adapter plans, `network_calls: []`, `credential_fields: []`, `no outbound platform API calls`, and `no platform credential storage`. This is a planning/readiness contract only; it does not store credentials, contact platform APIs, schedule posts, or publish.
+## Phase 17B — Product/SKU consistency validation
+
+Before exporting or publishing product/SKU campaigns across multiple packs, run:
+
+```bash
+python3 social_pack/cli.py validate-sku-consistency outputs/pack-a outputs/pack-b --mode single-sku
+python3 social_pack/cli.py validate-sku-consistency outputs/pack-a outputs/pack-b outputs/pack-c --mode multi-sku
+```
+
+`single-sku` requires every referenced pack to share the same approved master image SHA256. `multi-sku` groups packs by `reference_lock.identity_key` / `sku_id` and requires each identity group to remain stable. The gate reports `product_identity_ready: true` only when reference locks are present and product identity is consistent.

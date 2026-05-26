@@ -211,3 +211,6 @@ Phase 16 freezes the batch full handoff dashboard workflow with `dashboard_brows
 ## Step 17A — Publishing adapter skeleton
 
 Phase 17A adds `publish-dry-run`, a test-mode-only planner for reserved publishing adapters. It reads local pack manifests and `contracts/platform-adapters.json`, returns blocked plans for future Instagram/X/LinkedIn/TikTok publishing, and preserves `test_mode_only`, `publish_ready: false`, `no outbound platform API calls`, `no platform credential storage`, and no social platform publishing.
+## Step 17B — Product/SKU consistency validation
+
+Phase 17B adds `validate-sku-consistency` for product identity QA across generated packs. `single-sku` blocks when multiple packs use different approved master SHA256 values; `multi-sku` groups by identity key/SKU and verifies each group stays stable. Passing output marks `product_identity_ready: true` and preserves local-only non-actions.
