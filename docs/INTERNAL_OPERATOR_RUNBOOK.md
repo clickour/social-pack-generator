@@ -36,7 +36,6 @@ journalctl --user -u social-pack-dashboard.service -n 100 --no-pager
 ```
 
 Stop:
-
 ```bash
 systemctl --user stop social-pack-dashboard.service
 ```
@@ -116,7 +115,6 @@ If missing, start the dashboard or user service.
 Use these commands after the repo has passed local tests and the owner has approved a persistent internal service.
 
 Dry-run the service plan first:
-
 ```bash
 cd /data/projects/social-pack-generator
 python3 scripts/install_internal_dashboard_service.py --dry-run
@@ -202,3 +200,32 @@ Schedule: every 5m
 Script: /data/projects/social-pack-generator/scripts/dashboard_health_watchdog.py --quiet-ok
 Mode: no_agent
 ```
+
+## Phase 22 internal outputs maintenance
+
+Use the report-only maintenance script to understand local `outputs/` disk usage before approving any cleanup. It lists generated pack directories, ZIP/TGZ archives, release evidence directories, SHA256 values, and cleanup candidates older than the selected retention window.
+
+JSON report:
+
+```bash
+cd /data/projects/social-pack-generator
+python3 scripts/internal_outputs_report.py --output-root outputs --max-age-days 30 --json
+```
+
+Human-readable report:
+
+```bash
+python3 scripts/internal_outputs_report.py --output-root outputs --max-age-days 30
+```
+
+Policy:
+
+- Mode is `report-only`.
+- Cleanup candidates are recommendations only.
+- No files are deleted by this command.
+- No public hosting.
+- No provider calls.
+- No social platform publishing.
+- No credential storage.
+
+If cleanup is later approved, create a separate explicit apply phase with backup/hash evidence first. Do not add deletion behavior to the report command.
