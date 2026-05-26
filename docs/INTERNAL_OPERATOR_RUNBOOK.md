@@ -165,3 +165,40 @@ Persistent mode keeps the same boundaries:
 - No social platform publishing
 - No credential storage
 - No Tailscale Serve/Funnel
+
+## Phase 21 internal health monitoring
+
+Use the quiet-ok watchdog for internal monitoring. It prints nothing when the service is healthy and prints a Discord-friendly alert only on failure.
+
+Manual check:
+
+```bash
+cd /data/projects/social-pack-generator
+python3 scripts/dashboard_health_watchdog.py --quiet-ok
+```
+
+Verbose healthy check:
+
+```bash
+python3 scripts/dashboard_health_watchdog.py
+```
+
+Hermes cron policy:
+
+- Run as `no_agent` so stdout is delivered directly.
+- Use `--quiet-ok` so normal healthy checks are silent.
+- Deliver only on failure / only on failure output.
+- Keep monitoring localhost-only `http://127.0.0.1:8765`.
+- No public hosting.
+- No provider calls.
+- No social platform publishing.
+- No credential storage.
+
+Suggested cron prompt/name:
+
+```text
+Name: Social Pack Dashboard internal watchdog
+Schedule: every 5m
+Script: /data/projects/social-pack-generator/scripts/dashboard_health_watchdog.py --quiet-ok
+Mode: no_agent
+```
