@@ -1,0 +1,112 @@
+# Internal Operator Runbook
+
+This runbook is for the **internal** Social Pack Generator dashboard on hero4090Ai. It is a localhost-only operator tool, not an external website.
+
+## Safety boundaries
+
+- localhost-only bind: `127.0.0.1:8765`
+- No public hosting
+- No provider calls
+- No social platform publishing
+- No credential storage
+- No DNS changes
+- No Tailscale Serve/Funnel by default
+
+## Start as foreground process
+
+```bash
+cd /data/projects/social-pack-generator
+social-pack-dashboard --host 127.0.0.1 --port 8765
+```
+
+## Install/start as systemd user service
+
+```bash
+mkdir -p ~/.config/systemd/user
+cp /data/projects/social-pack-generator/deploy/systemd/social-pack-dashboard.service ~/.config/systemd/user/social-pack-dashboard.service
+systemctl --user daemon-reload
+systemctl --user enable --now social-pack-dashboard.service
+systemctl --user status social-pack-dashboard.service
+```
+
+Logs:
+
+```bash
+journalctl --user -u social-pack-dashboard.service -n 100 --no-pager
+```
+
+Stop:
+
+```bash
+systemctl --user stop social-pack-dashboard.service
+```
+
+## Access from your own computer
+
+Use SSH tunnel. This can run over Tailscale SSH/routing while keeping the dashboard itself private.
+
+```bash
+ssh -L 8765:127.0.0.1:8765 hero4090Ai
+# or via Tailscale IP
+ssh -L 8765:127.0.0.1:8765 hermes@100.74.78.13
+```
+
+Then open:
+
+```text
+http://127.0.0.1:8765
+```
+
+## Smoke test
+
+```bash
+cd /data/projects/social-pack-generator
+python3 scripts/internal_dashboard_smoke.py
+```
+
+Expected:
+
+- health `ok: true`
+- `public_exposure_enabled: false`
+- supported UI languages: `zh-TW`, `ja`, `en`
+- supported prompt languages: `zh-TW`, `ja`, `en`
+- dashboard HTML includes `phase-18-dashboard-i18n` and `phase-19-internal-ops`
+
+## Common fixes
+
+### `social-pack-dashboard: command not found`
+
+```bash
+cd /data/projects/social-pack-generator
+python3 -m pip install -e '.[dashboard]'
+command -v social-pack-dashboard
+```
+
+### SSH tunnel says connection refused
+
+Verify the remote listener:
+
+```bash
+ss -ltnp | grep -E ':8765\\b'
+curl -sS http://127.0.0.1:8765/health
+```
+
+If missing, start the dashboard or user service.
+
+## Internal workflow
+
+1. Draft campaign in dashboard.
+2. Generate pack locally.
+3. Inspect prompt evidence.
+4. Render PNG/contact sheet.
+5. Export ZIP.
+6. Inspect handoff readiness.
+7. Manually deliver after human review.
+
+## Do not do in internal mode
+
+- Do not bind to `0.0.0.0`.
+- Do not expose with public URL.
+- Do not store provider/API credentials.
+- Do not enable real social publishing.
+- Do not accept untrusted public uploads.

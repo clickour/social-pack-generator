@@ -1,0 +1,18 @@
+[Unit]
+Description=Social Pack Generator Dashboard (localhost-only internal operator UI)
+Documentation=file:///data/projects/social-pack-generator/docs/INTERNAL_OPERATOR_RUNBOOK.md
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/data/projects/social-pack-generator
+ExecStart=/home/hermes/.hermes/hermes-agent/venv/bin/social-pack-dashboard --host 127.0.0.1 --port 8765
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+
+# Internal safety boundary: this service intentionally binds only to loopback.
+# Use SSH tunnel / Tailscale SSH from an operator workstation.
+
+[Install]
+WantedBy=default.target
