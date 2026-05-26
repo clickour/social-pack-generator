@@ -110,3 +110,58 @@ If missing, start the dashboard or user service.
 - Do not store provider/API credentials.
 - Do not enable real social publishing.
 - Do not accept untrusted public uploads.
+
+## Phase 20 persistent internal service
+
+Use these commands after the repo has passed local tests and the owner has approved a persistent internal service.
+
+Dry-run the service plan first:
+
+```bash
+cd /data/projects/social-pack-generator
+python3 scripts/install_internal_dashboard_service.py --dry-run
+```
+
+Apply the localhost-only user service:
+
+```bash
+cd /data/projects/social-pack-generator
+python3 scripts/install_internal_dashboard_service.py --apply
+```
+
+Check status as JSON:
+
+```bash
+python3 scripts/dashboard_service_status.py --json
+```
+
+Restart after code updates:
+
+```bash
+systemctl --user restart social-pack-dashboard.service
+python3 scripts/internal_dashboard_smoke.py
+```
+
+Inspect logs:
+
+```bash
+journalctl --user -u social-pack-dashboard.service -n 100 --no-pager
+```
+
+Rollback commands are also emitted as `rollback_commands` by the dry-run/apply script. Manual rollback:
+
+```bash
+systemctl --user stop social-pack-dashboard.service
+systemctl --user disable social-pack-dashboard.service
+rm -f ~/.config/systemd/user/social-pack-dashboard.service
+systemctl --user daemon-reload
+```
+
+Persistent mode keeps the same boundaries:
+
+- localhost-only bind `127.0.0.1:8765`
+- No public hosting
+- No provider calls
+- No social platform publishing
+- No credential storage
+- No Tailscale Serve/Funnel

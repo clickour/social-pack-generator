@@ -12,7 +12,7 @@ RestartSec=3
 Environment=PYTHONUNBUFFERED=1
 
 # Internal safety boundary: this service intentionally binds only to loopback.
-# Use SSH tunnel / Tailscale SSH from an operator workstation.
+# Use SSH port forwarding from an operator workstation.
 
 [Install]
 WantedBy=default.target
