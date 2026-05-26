@@ -559,6 +559,9 @@ source_metadata: ...</pre></article>
         mode: payload.mode || 'report-only',
         totals: payload.totals,
         cleanup_candidates: payload.cleanup_candidates ? payload.cleanup_candidates.length : 0,
+        candidate_ids: payload.cleanup_candidates ? payload.cleanup_candidates.map((item) => item.candidate_id).filter(Boolean) : [],
+        deleted_items: payload.deleted_items ? payload.deleted_items.length : 0,
+        cleanup_evidence: payload.evidence_output || null,
         non_actions: payload.non_actions,
       });
     }

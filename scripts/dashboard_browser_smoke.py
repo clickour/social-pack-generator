@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -92,6 +93,17 @@ def create_smoke_png(path: Path, size: tuple[int, int] = (1080, 1350)) -> None:
     draw.ellipse((width // 2 - 190, height // 2 - 230, width // 2 + 190, height // 2 + 150), fill=(126, 169, 132), outline=(58, 84, 61), width=6)
     draw.text((90, 100), "Phase 11 dashboard smoke", fill=(54, 38, 24))
     image.save(path)
+
+
+def make_old(path: Path, days: int = 45) -> None:
+    old = time.time() - days * 24 * 3600
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.touch(exist_ok=True)
+    if path.is_dir():
+        for child in path.rglob("*"):
+            child.touch(exist_ok=True)
+            os.utime(child, (old, old))
+    os.utime(path, (old, old))
 
 
 def phase_5d_browser_smoke(port: int, evidence_dir: Path) -> dict:
@@ -478,14 +490,94 @@ def phase_16_batch_handoff_dashboard_smoke(port: int, evidence_dir: Path) -> dic
     finally:
         stop_dashboard_process(process)
 
+
+def phase_27_cleanup_dashboard_smoke(port: int, evidence_dir: Path) -> dict:
+    from playwright.sync_api import sync_playwright as async_playwright
+
+    campaign_id = "dashboard-phase27-cleanup-001"
+    cleanup_root = ROOT / "outputs" / "dashboard-phase27-cleanup-root"
+    if cleanup_root.exists():
+        shutil.rmtree(cleanup_root)
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+
+    pack_dir = cleanup_root / "dashboard-phase27-cleanup-pack"
+    pack_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path = pack_dir / "manifest.json"
+    manifest_path.write_text(json.dumps({"campaign_id": campaign_id}, indent=2) + "\n", encoding="utf-8")
+    archive_path = cleanup_root / "dashboard-phase27-cleanup-pack.zip"
+    archive_path.write_bytes(b"dashboard-phase27-cleanup-archive")
+    make_old(manifest_path)
+    make_old(pack_dir)
+    make_old(archive_path)
+
+    cleanup_evidence_path = cleanup_root / "_cleanup" / "phase27-cleanup-evidence.json"
+    base_url = f"http://127.0.0.1:{port}/"
+    process = start_dashboard_process(port)
+    try:
+        health = wait_for_health(base_url)
+        with async_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(viewport={"width": 1500, "height": 1250})
+            page.goto(base_url)
+            page.click('[data-nav="handoff"]')
+            page.fill('input[name="maintenance_output_root"]', str(cleanup_root))
+            page.fill('input[name="maintenance_max_age_days"]', '30')
+            page.click('#refreshOutputsMaintenance')
+            page.wait_for_function("document.querySelector('#outputsMaintenanceResult').textContent.includes('candidate-001')")
+            maintenance_summary = json.loads(page.locator('#outputsMaintenanceResult').inner_text())
+            maintenance_payload = page.evaluate("""
+                async (outputRoot) => {
+                  const response = await fetch(`/api/maintenance/outputs?output_root=${encodeURIComponent(outputRoot)}&max_age_days=30`, { cache: 'no-store' });
+                  return await response.json();
+                }
+            """, str(cleanup_root))
+            archive_candidate = next(item for item in maintenance_payload['cleanup_candidates'] if item['type'] == 'archive')
+            page.fill('input[name="cleanup_candidate_ids"]', archive_candidate['candidate_id'])
+            page.fill('input[name="cleanup_evidence_output"]', str(cleanup_evidence_path))
+            page.click('#applyOutputsCleanup')
+            page.wait_for_function("document.querySelector('#outputsMaintenanceResult').textContent.includes('phase27-cleanup-evidence.json')")
+            result_payload = json.loads(page.locator('#outputsMaintenanceResult').inner_text())
+            screenshot_path = evidence_dir / 'phase27-cleanup-dashboard-smoke.png'
+            page.screenshot(path=str(screenshot_path), full_page=True)
+            browser.close()
+
+        result = {
+            'ok': True,
+            'phase': 'Phase 27 cleanup apply dashboard smoke',
+            'base_url': base_url,
+            'health': health,
+            'campaign_id': campaign_id,
+            'cleanup_root': str(cleanup_root),
+            'maintenance_report_endpoint': '/api/maintenance/outputs',
+            'maintenance_apply_endpoint': '/api/maintenance/outputs/apply',
+            'screenshot': str(screenshot_path),
+            'screenshot_sha256': sha256_file(screenshot_path),
+            'cleanup_evidence': str(cleanup_evidence_path),
+            'cleanup_evidence_sha256': sha256_file(cleanup_evidence_path),
+            'cleanup_candidates_visible': maintenance_summary.get('cleanup_candidates', 0) >= 1,
+            'deleted_items_visible': result_payload.get('deleted_items', 0) >= 1,
+            'archive_deleted': not archive_path.exists(),
+            'pack_preserved': pack_dir.exists(),
+            'manifest_non_actions': result_payload.get('non_actions', []),
+            'non_actions': NON_ACTIONS,
+        }
+        evidence_json = evidence_dir / 'phase27-cleanup-dashboard-smoke.json'
+        evidence_json.write_text(json.dumps(result, indent=2, sort_keys=True), encoding='utf-8')
+        result['evidence_json'] = str(evidence_json)
+        return result
+    finally:
+        stop_dashboard_process(process)
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run Phase 5D, Phase 11, Phase 14, or Phase 16 localhost dashboard browser smoke.")
-    parser.add_argument("--phase", choices=["5d", "11", "14", "16"], default="5d")
+    parser = argparse.ArgumentParser(description="Run Phase 5D, Phase 11, Phase 14, Phase 16, or Phase 27 localhost dashboard browser smoke.")
+    parser.add_argument("--phase", choices=["5d", "11", "14", "16", "27"], default="5d")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--evidence-dir", default="outputs/dashboard-browser-smoke")
     args = parser.parse_args()
     evidence_dir = ROOT / args.evidence_dir
-    if args.phase == "16":
+    if args.phase == "27":
+        result = phase_27_cleanup_dashboard_smoke(args.port, evidence_dir)
+    elif args.phase == "16":
         result = phase_16_batch_handoff_dashboard_smoke(args.port, evidence_dir)
     elif args.phase == "14":
         result = phase_14_reference_lock_dashboard_smoke(args.port, evidence_dir)

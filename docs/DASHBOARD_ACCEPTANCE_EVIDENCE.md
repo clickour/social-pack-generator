@@ -209,3 +209,31 @@ python3 scripts/dashboard_browser_smoke.py --phase 16 --port 8774 --evidence-dir
 ```
 
 Expected evidence: `phase16-batch-handoff-dashboard-smoke.json`, screenshot PNG, `batch_summary_sha256`, per-ZIP hashes, `batch-run` pipeline, and `local_batch_handoff_only`. No provider calls, No social platform publishing, no credential storage, and no public hosting remain required.
+
+## Phase 27 cleanup apply dashboard smoke
+
+Command:
+
+```bash
+python3 scripts/dashboard_browser_smoke.py --phase 27 --port 8765 --evidence-dir outputs/dashboard-browser-smoke-phase27
+```
+
+Expected evidence artifact:
+
+```text
+outputs/dashboard-browser-smoke-phase27/phase27-cleanup-dashboard-smoke.json
+outputs/dashboard-browser-smoke-phase27/phase27-cleanup-dashboard-smoke.png
+```
+
+Evidence fields include:
+
+```text
+cleanup_evidence_sha256
+cleanup_candidates_visible
+deleted_items_visible
+archive_deleted
+pack_preserved
+manifest_non_actions
+```
+
+The Phase 27 smoke freezes the dashboard cleanup apply gate while preserving explicit approval semantics and local-only non-actions.

@@ -228,3 +228,13 @@ Phase 17E adds `docs/PRODUCTION_DEPLOYMENT_PREP.md` as a no-deploy readiness che
 ## Step 17F — Release evidence bundle
 
 Phase 17F adds `scripts/release_evidence_bundle.py` to package operator docs, production prep notes, smoke evidence, git head, gate commands, and `archive_sha256` into a local release evidence archive for handoff.
+
+## Step 27 — Cleanup apply dashboard smoke evidence
+
+Phase 27 freezes the dashboard cleanup apply gate with a real browser smoke over the localhost-only maintenance UI.
+
+- Add `python3 scripts/dashboard_browser_smoke.py --phase 27`.
+- Create deterministic old outputs so `/api/maintenance/outputs` returns cleanup candidates.
+- Drive report-only refresh, explicit apply, and evidence capture from the browser.
+- Record `phase27-cleanup-dashboard-smoke.json`, screenshot PNG, `cleanup_evidence_sha256`, `cleanup_candidates_visible`, `deleted_items_visible`, `archive_deleted`, and `pack_preserved`.
+- Preserve local-only boundaries: No provider calls, No social platform publishing, No credential storage, No public hosting, and no production service changes.

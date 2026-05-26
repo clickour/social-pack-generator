@@ -9,7 +9,7 @@ SMOKE = ROOT / "scripts" / "dashboard_browser_smoke.py"
 def test_phase16_dashboard_batch_smoke_has_cli_flag_and_function() -> None:
     text = SMOKE.read_text(encoding="utf-8")
     assert "phase_16_batch_handoff_dashboard_smoke" in text
-    assert 'choices=["5d", "11", "14", "16"]' in text
+    assert 'choices=["5d", "11", "14", "16", "27"]' in text
     assert "Phase 16 batch handoff dashboard smoke" in text
     assert "batch_summary_sha256" in text
     assert "batch_handoff_ready_visible" in text
@@ -29,7 +29,8 @@ def test_phase16_dashboard_batch_smoke_docs_record_operator_command() -> None:
 
 def test_phase16_dashboard_batch_smoke_keeps_older_phase_modes() -> None:
     text = SMOKE.read_text(encoding="utf-8")
-    for marker in ["phase_5d_browser_smoke", "phase_11_full_dashboard_handoff_smoke", "phase_14_reference_lock_dashboard_smoke"]:
+    for marker in ["phase_5d_browser_smoke", "phase_11_full_dashboard_handoff_smoke", "phase_14_reference_lock_dashboard_smoke", "phase_27_cleanup_dashboard_smoke"]:
         assert marker in text
-    assert 'if args.phase == "16"' in text
+    assert 'if args.phase == "27"' in text
+    assert 'elif args.phase == "16"' in text
     assert 'elif args.phase == "14"' in text

@@ -169,6 +169,26 @@ python3 scripts/dashboard_browser_smoke.py --phase 16 \
 
 The smoke creates two deterministic campaign drafts, writes a batch JSON, drives the dashboard batch-run controls, confirms `local_batch_handoff_only`, records `batch_summary_sha256`, screenshots, ZIP hashes, and preserves No provider calls / no platform side effects.
 
+## Phase 27 — Cleanup apply dashboard browser smoke
+
+Freeze the Phase 24/25 cleanup apply dashboard path with a real browser smoke:
+
+```bash
+python3 scripts/dashboard_browser_smoke.py --phase 27 \
+  --port 8765 \
+  --evidence-dir outputs/dashboard-browser-smoke-phase27
+```
+
+The smoke creates deterministic old local outputs, clicks:
+
+1. Refresh outputs maintenance
+2. Read cleanup candidates from the report-only view
+3. Apply outputs cleanup
+4. Confirm cleanup evidence is written
+5. Confirm the selected archive is removed and the pack directory remains
+
+Evidence includes `phase27-cleanup-dashboard-smoke.json`, screenshot PNG, `cleanup_evidence_sha256`, `cleanup_candidates_visible`, `deleted_items_visible`, `archive_deleted`, and `pack_preserved`. Non-actions remain: no provider calls, no social platform publishing, no credential storage, no public hosting, and no production service changes.
+
 ## Phase 17A — Publishing adapter skeleton dry-run
 
 Phase 17A introduces a publishing-adapter skeleton without enabling publishing. Operators can run:
