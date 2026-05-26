@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-dashboard-prototype="phase-4-local">
+<html lang="zh-TW" data-dashboard-prototype="phase-4-local" data-i18n-root>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -126,6 +126,11 @@
     .option-list { display: grid; gap: 8px; margin-top: 10px; }
     .option-list label { grid-template-columns: auto 1fr; display: grid; align-items: center; }
     .option-list input { width: auto; }
+    .language-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:end; justify-content:space-between; margin-bottom:14px; border:1px solid var(--line); border-radius:24px; padding:14px; background:rgba(0,0,0,0.20); }
+    .language-controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .language-controls label { min-width:190px; }
+    .prompt-preview { margin-top:12px; }
+    .prompt-preview code { color:var(--aqua); }
     footer { margin-top: 18px; text-align: center; color: var(--muted); font-size: 13px; }
     @media (max-width: 960px) {
       header, .workspace { grid-template-columns: 1fr; }
@@ -151,15 +156,34 @@
     <span hidden data-step="phase-15a-batch-generate"></span>
     <span hidden data-step="batch-run">Phase 15B batch-run local_batch_handoff_only No provider calls</span>
     <span hidden data-step="phase-15b-batch-run"></span>
+    <span hidden data-step="phase-18-dashboard-i18n">zh-TW ja en prompt language selector</span>
+    <section class="language-bar" aria-label="Language controls">
+      <div>
+        <p class="eyebrow" data-i18n="language.eyebrow">語言 / Language</p>
+        <h2 data-i18n="language.title">介面與 Prompt 語系</h2>
+      </div>
+      <div class="language-controls">
+        <label><span data-i18n="language.uiLabel">介面語言</span><select id="uiLanguageSelect" aria-label="UI language">
+          <option data-language-option="zh-TW" value="zh-TW">繁體中文</option>
+          <option data-language-option="ja" value="ja">日本語</option>
+          <option data-language-option="en" value="en">English</option>
+        </select></label>
+        <label><span data-i18n="language.promptLabel">Prompt 語言</span><select id="promptLanguageSelect" name="prompt_language" aria-label="Prompt language">
+          <option data-prompt-language-option="zh-TW" value="zh-TW">繁體中文 Prompt</option>
+          <option data-prompt-language-option="ja" value="ja">日本語 Prompt</option>
+          <option data-prompt-language-option="en" value="en">English Prompt</option>
+        </select></label>
+      </div>
+    </section>
     <header>
       <section class="hero" aria-labelledby="dashboard-title">
         <p class="eyebrow">Phase 5B · Interactive local dashboard</p>
-        <h1 id="dashboard-title">Campaign packs with evidence before handoff.</h1>
-        <p>A local operator desk for turning campaign briefs into registry-backed platform packs, prompt evidence, reference locks, QA sheets, and safe handoff bundles.</p>
+        <h1 id="dashboard-title" data-i18n="hero.title">Campaign packs with evidence before handoff.</h1>
+        <p data-i18n="hero.body">A local operator desk for turning campaign briefs into registry-backed platform packs, prompt evidence, reference locks, QA sheets, and safe handoff bundles.</p>
       </section>
       <aside class="guardrail" aria-label="Local safety boundaries">
-        <p class="eyebrow">Local boundary</p>
-        <p><strong>No provider calls.</strong> Relative localhost endpoints only. No credential storage, no account posting, no public host binding.</p>
+        <p class="eyebrow" data-i18n="guardrail.title">Local boundary</p>
+        <p data-i18n="guardrail.body"><strong>No provider calls.</strong> Relative localhost endpoints only. No credential storage, no account posting, no public host binding.</p>
         <div class="chips">
           <span class="chip">127.0.0.1</span>
           <span class="chip">CLI source of truth</span>
@@ -228,6 +252,11 @@
           <div class="panel-head"><div><p class="eyebrow">Prompt evidence preview</p><h2>Review before image handoff</h2></div><span class="metric">inspect-evidence</span></div>
           <div class="grid">
             <article class="pack-card" data-pack-card="sample-travel" data-pack-state="prompt_evidence_ready"><h3>Travel sample</h3><p>Prompt evidence ready. Two platform packets, alt text, must-show, and must-avoid lists are reviewable.</p><span class="metric">2 packets</span><span class="metric">local only</span></article>
+            <article class="pack-card" data-step="phase-18-dashboard-i18n" data-pack-card="prompt-language"><h3 data-i18n="prompt.cardTitle">Prompt 語系預覽</h3><p data-i18n="prompt.cardBody">選擇 Prompt 語言後，交付給 Image Bot 或未來影像代理的 prompt evidence 欄位會以該語言撰寫。</p><pre class="result prompt-preview" id="promptLanguagePreview" aria-live="polite">image_generation_prompt: ...
+negative_prompt: ...
+must_show: ...
+must_avoid: ...
+source_metadata: ...</pre></article>
             <article class="pack-card" data-pack-card="sample-product" data-step="phase-13-reference-lock"><h3>Product sample</h3><p>Reference-lock optional. Attach a master image before downstream handoff for SKU consistency.</p><div class="field-grid"><label class="span-2">Master image path<input name="master_image_source" value="/absolute/path/to/approved-master.png"></label><label>Identity lock<select name="identity_lock"><option value="product-sku">product-sku</option><option value="subject">subject</option><option value="custom">custom</option></select></label></div><div class="actions"><button type="button" id="attachMasterImage">Attach master image</button><button type="button" id="renderReferenceCrops" class="secondary">Render reference crops</button></div><span class="metric">reference_lock</span><span class="metric">reference_crops_ready</span></article>
             <article class="card" data-step="prompt-evidence"><h3>Evidence commands</h3><div class="copy-row"><code class="command" data-command="generate">social-pack generate campaign.json --output-root outputs --dry-run --render-html</code><button data-command-action="copy">Copy</button></div><div class="copy-row"><code class="command" data-command="inspect-evidence">social-pack inspect-evidence outputs/&lt;campaign-id&gt;</code><button data-command-action="copy">Copy</button></div></article>
             <article class="card" data-step="phase-10c-connected-controls"><h3>Connected image handoff</h3><p>Run local evidence checks, export safe prompt handoff files, then import reviewed raster images.</p><div class="field-grid"><label>Handoff output<input name="handoff_output" value="handoff"></label><label>Generated platform<input name="generated_image_platform" value="instagram_carousel"></label><label class="span-2">Generated image path<input name="generated_image_source" value="/absolute/path/to/generated.png"></label></div><div class="actions"><button type="button" id="inspectEvidence">Inspect evidence</button><button type="button" id="exportPrompts" class="secondary">Export prompts</button><button type="button" id="attachGeneratedImage" class="secondary">Attach generated image</button></div><pre class="result" id="evidenceResult" aria-live="polite">evidence actions: waiting</pre></article>
@@ -263,6 +292,68 @@
     <footer>Static HTML prototype. Relative localhost calls only. Open directly from disk for review or with the dashboard shell for live health/registry checks.</footer>
   </main>
   <script>
+    const DASHBOARD_LANGUAGES = ['zh-TW', 'ja', 'en'];
+    const DASHBOARD_I18N = {
+      'zh-TW': {
+        'language.eyebrow': '語言 / Language',
+        'language.title': '介面與 Prompt 語系',
+        'language.uiLabel': '介面語言',
+        'language.promptLabel': 'Prompt 語言',
+        'hero.title': '有證據鏈的社群素材包工作台',
+        'hero.body': '把 campaign brief 轉成平台素材包、Prompt evidence、Reference lock、QA contact sheet 與安全交付 ZIP 的本機操作介面。',
+        'guardrail.title': '本機安全邊界',
+        'guardrail.body': '<strong>不呼叫 provider。</strong> 僅使用 localhost 相對端點；不儲存憑證、不代發帳號、不開 public host。',
+        'prompt.cardTitle': 'Prompt 語系預覽',
+        'prompt.cardBody': '選擇 Prompt 語言後，交付給 Image Bot 或未來影像代理的 prompt evidence 欄位會以該語言撰寫。',
+      },
+      ja: {
+        'language.eyebrow': '言語 / Language',
+        'language.title': 'UI と Prompt の言語',
+        'language.uiLabel': 'UI 言語',
+        'language.promptLabel': 'Prompt 言語',
+        'hero.title': '根拠付きソーシャル素材パックの作業台',
+        'hero.body': 'campaign brief から、プラットフォーム別パック、Prompt evidence、Reference lock、QA contact sheet、安全な ZIP handoff までをローカルで操作します。',
+        'guardrail.title': 'ローカル安全境界',
+        'guardrail.body': '<strong>Provider 呼び出しなし。</strong> localhost の相対エンドポイントのみ。認証情報保存、投稿代行、公開ホスト公開は行いません。',
+        'prompt.cardTitle': 'Prompt 言語プレビュー',
+        'prompt.cardBody': 'Prompt 言語を選ぶと、Image Bot または将来の画像エージェントへ渡す prompt evidence の文章をその言語で確認できます。',
+      },
+      en: {
+        'language.eyebrow': 'Language',
+        'language.title': 'Interface and Prompt language',
+        'language.uiLabel': 'Interface language',
+        'language.promptLabel': 'Prompt language',
+        'hero.title': 'Campaign packs with evidence before handoff.',
+        'hero.body': 'A local operator desk for turning campaign briefs into registry-backed platform packs, prompt evidence, reference locks, QA sheets, and safe handoff bundles.',
+        'guardrail.title': 'Local boundary',
+        'guardrail.body': '<strong>No provider calls.</strong> Relative localhost endpoints only. No credential storage, no account posting, no public host binding.',
+        'prompt.cardTitle': 'Prompt language preview',
+        'prompt.cardBody': 'Choose the language used for prompt evidence handed to Image Bot or future image agents.',
+      },
+    };
+    const PROMPT_LANGUAGE_PREVIEWS = {
+      'zh-TW': { image_generation_prompt: '以繁體中文撰寫：為 [BRAND] 生成 [PLATFORM] 社群主視覺，主體是 [SUBJECT]，風格符合 [INDUSTRY]。', negative_prompt: '避免錯字、假 logo、低解析、裁切主體、幾何模板感。', must_show: ['主體完整', '平台原生構圖', '可讀文字由模板控制'], must_avoid: ['模糊補邊', '錯誤品牌', '過度裁切'], source_metadata: { language: 'zh-TW', local_only: true } },
+      ja: { image_generation_prompt: '日本語で作成：[BRAND] の [PLATFORM] 向けメインビジュアル。[SUBJECT] を中心に、[INDUSTRY] に合う表現。', negative_prompt: '誤字、偽ロゴ、低解像度、被写体の切れ、幾何テンプレート感を避ける。', must_show: ['被写体全体', 'プラットフォーム native 構図', '文字はテンプレートで制御'], must_avoid: ['ぼかし余白', '誤ったブランド', '過度な切り抜き'], source_metadata: { language: 'ja', local_only: true } },
+      en: { image_generation_prompt: 'Write in English: create a [PLATFORM] social hero visual for [BRAND], centered on [SUBJECT], aligned with [INDUSTRY].', negative_prompt: 'Avoid typos, fake logos, low resolution, cropped subjects, and geometric template aesthetics.', must_show: ['complete subject', 'platform-native composition', 'exact text controlled by templates'], must_avoid: ['blur padding', 'wrong brand marks', 'over-cropped subject'], source_metadata: { language: 'en', local_only: true } },
+    };
+    function renderPromptLanguagePreview(language) {
+      const node = document.getElementById('promptLanguagePreview');
+      if (!node) return;
+      node.textContent = JSON.stringify(PROMPT_LANGUAGE_PREVIEWS[language] || PROMPT_LANGUAGE_PREVIEWS['zh-TW'], null, 2);
+    }
+    function applyDashboardLanguage(language) {
+      const lang = DASHBOARD_LANGUAGES.includes(language) ? language : 'zh-TW';
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach((node) => {
+        const value = DASHBOARD_I18N[lang]?.[node.dataset.i18n];
+        if (value) node.innerHTML = value;
+      });
+      const uiSelect = document.getElementById('uiLanguageSelect');
+      const promptSelect = document.getElementById('promptLanguageSelect');
+      if (uiSelect) uiSelect.value = lang;
+      if (promptSelect && DASHBOARD_LANGUAGES.includes(promptSelect.value)) renderPromptLanguagePreview(promptSelect.value);
+      localStorage.setItem('social-pack-dashboard-language', lang);
+    }
     const navButtons = [...document.querySelectorAll('[data-nav]')];
     const panels = [...document.querySelectorAll('[data-panel]')];
     navButtons.forEach((button) => {
@@ -310,6 +401,7 @@
         raster_platforms: documentFieldValue('raster_platforms'),
         master_image_source: documentFieldValue('master_image_source'),
         identity_lock: documentFieldValue('identity_lock', 'product-sku'),
+        prompt_language: documentFieldValue('prompt_language', 'zh-TW'),
         batch_path: documentFieldValue('batch_path', 'outputs/phase15-batch.json'),
         batch_id: documentFieldValue('batch_id', 'phase15-local-batch-001'),
       };
@@ -464,6 +556,10 @@
     document.getElementById('generateContactSheet')?.addEventListener('click', () => runPackAction('contact-sheet').then((result) => renderActionResult('qaViewer', result)).catch((error) => resultText('qaViewer', String(error))));
     document.getElementById('exportZip')?.addEventListener('click', () => runPackAction('export-zip').then((result) => renderActionResult('inspectViewer', result)).catch((error) => resultText('inspectViewer', String(error))));
     document.getElementById('inspectPack')?.addEventListener('click', () => runPackAction('inspect').then((result) => renderActionResult('inspectViewer', result)).catch((error) => resultText('inspectViewer', String(error))));
+    document.getElementById('uiLanguageSelect')?.addEventListener('change', (event) => applyDashboardLanguage(event.target.value));
+    document.getElementById('promptLanguageSelect')?.addEventListener('change', (event) => renderPromptLanguagePreview(event.target.value));
+    applyDashboardLanguage(localStorage.getItem('social-pack-dashboard-language') || 'zh-TW');
+    renderPromptLanguagePreview(document.getElementById('promptLanguageSelect')?.value || 'zh-TW');
     async function checkLocalShell() {
       const health = document.getElementById('healthStatus');
       const registry = document.getElementById('registryStatus');

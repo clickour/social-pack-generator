@@ -21,6 +21,9 @@ DASHBOARD_NON_ACTIONS = [
     "no public hosting or DNS changes",
 ]
 DEFAULT_HOST = "127.0.0.1"
+SUPPORTED_UI_LANGUAGES = ["zh-TW", "ja", "en"]
+SUPPORTED_PROMPT_LANGUAGES = ["zh-TW", "ja", "en"]
+DEFAULT_UI_LANGUAGE = "zh-TW"
 
 
 class CampaignDraftRequest(BaseModel):
@@ -114,6 +117,9 @@ def dashboard_health() -> dict[str, Any]:
         "repo_head": repo_head(),
         "bind_host": DEFAULT_HOST,
         "public_exposure_enabled": False,
+        "supported_ui_languages": SUPPORTED_UI_LANGUAGES,
+        "supported_prompt_languages": SUPPORTED_PROMPT_LANGUAGES,
+        "default_ui_language": DEFAULT_UI_LANGUAGE,
         "non_actions": DASHBOARD_NON_ACTIONS,
     }
 
