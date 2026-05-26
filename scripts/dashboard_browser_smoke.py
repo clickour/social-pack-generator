@@ -367,14 +367,127 @@ def phase_14_reference_lock_dashboard_smoke(port: int, evidence_dir: Path) -> di
         stop_dashboard_process(process)
 
 
+
+def run_cli_json(args: list[str]) -> dict:
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "social_pack" / "cli.py"), *args],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr or result.stdout)
+    return json.loads(result.stdout)
+
+
+def phase_16_batch_handoff_dashboard_smoke(port: int, evidence_dir: Path) -> dict:
+    from playwright.sync_api import sync_playwright as async_playwright
+
+    batch_id = "dashboard-phase16-batch-handoff-001"
+    campaign_ids = ["dashboard-phase16-batch-a-001", "dashboard-phase16-batch-b-001"]
+    for campaign_id in campaign_ids:
+        clean_smoke_outputs(campaign_id)
+    batch_file = ROOT / "outputs" / f"{batch_id}.json"
+    batch_dir = ROOT / "outputs" / "_batches" / batch_id
+    if batch_file.exists():
+        batch_file.unlink()
+    if batch_dir.exists():
+        shutil.rmtree(batch_dir)
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+
+    campaign_paths: list[str] = []
+    for index, campaign_id in enumerate(campaign_ids):
+        campaign_path = ROOT / "outputs" / f"{campaign_id}.campaign.json"
+        run_cli_json([
+            "new-campaign",
+            "--campaign-id",
+            campaign_id,
+            "--brand-name",
+            "Dashboard Phase 16 Batch Brand",
+            "--topic",
+            f"Batch handoff dashboard smoke {index + 1}",
+            "--preset",
+            "travel_tourism" if index == 0 else "food_beverage",
+            "--platforms",
+            "ig-carousel,x-thread",
+            "--output",
+            str(campaign_path),
+            "--force",
+        ])
+        campaign_paths.append(str(campaign_path))
+    batch_file.write_text(json.dumps({
+        "schema_version": "0.1.0",
+        "batch_id": batch_id,
+        "campaigns": [{"campaign_path": path} for path in campaign_paths],
+    }, indent=2) + "\n", encoding="utf-8")
+
+    base_url = f"http://127.0.0.1:{port}/"
+    process = start_dashboard_process(port)
+    try:
+        health = wait_for_health(base_url)
+        with async_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(viewport={"width": 1500, "height": 1250})
+            page.goto(base_url)
+            page.fill('input[name="output_root"]', "outputs")
+            page.click('[data-nav="handoff"]')
+            page.fill('input[name="batch_path"]', str(batch_file.relative_to(ROOT)))
+            page.fill('input[name="batch_id"]', batch_id)
+            page.click("#generateBatch")
+            page.wait_for_function("document.querySelector('#batchResult').textContent.includes('handoff_ready')")
+            page.click("#refreshBatchStatus")
+            page.wait_for_function("document.querySelector('#batchResult').textContent.includes('local_batch_handoff_only')")
+            screenshot_path = evidence_dir / "phase16-batch-handoff-dashboard-smoke.png"
+            page.screenshot(path=str(screenshot_path), full_page=True)
+            batch_text = page.locator("#batchResult").inner_text()
+            browser.close()
+
+        report_path = ROOT / "outputs" / "_batches" / batch_id / "batch-handoff-summary.json"
+        status_report_path = ROOT / "outputs" / "_batches" / batch_id / "batch-summary.json"
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        zip_paths = [ROOT / item["zip_path"] for item in report.get("items", []) if item.get("zip_path")]
+        result = {
+            "ok": True,
+            "phase": "Phase 16 batch handoff dashboard smoke",
+            "base_url": base_url,
+            "health": health,
+            "batch_id": batch_id,
+            "batch_file": str(batch_file),
+            "batch_file_sha256": sha256_file(batch_file),
+            "batch_summary": str(report_path),
+            "batch_summary_sha256": sha256_file(report_path),
+            "dashboard_status_summary": str(status_report_path),
+            "dashboard_status_summary_sha256": sha256_file(status_report_path),
+            "screenshot": str(screenshot_path),
+            "screenshot_sha256": sha256_file(screenshot_path),
+            "summary": report.get("summary"),
+            "pipeline": report.get("pipeline"),
+            "execution_policy": report.get("execution_policy"),
+            "zip_count": len(zip_paths),
+            "zip_sha256": {path.name: sha256_file(path) for path in zip_paths},
+            "batch_handoff_ready_visible": "handoff_ready" in batch_text,
+            "local_batch_handoff_visible": "local_batch_handoff_only" in batch_text,
+            "non_actions": NON_ACTIONS,
+        }
+        evidence_json = evidence_dir / "phase16-batch-handoff-dashboard-smoke.json"
+        evidence_json.write_text(json.dumps(result, indent=2, sort_keys=True), encoding="utf-8")
+        result["evidence_json"] = str(evidence_json)
+        return result
+    finally:
+        stop_dashboard_process(process)
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run Phase 5D, Phase 11, or Phase 14 localhost dashboard browser smoke.")
-    parser.add_argument("--phase", choices=["5d", "11", "14"], default="5d")
+    parser = argparse.ArgumentParser(description="Run Phase 5D, Phase 11, Phase 14, or Phase 16 localhost dashboard browser smoke.")
+    parser.add_argument("--phase", choices=["5d", "11", "14", "16"], default="5d")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--evidence-dir", default="outputs/dashboard-browser-smoke")
     args = parser.parse_args()
     evidence_dir = ROOT / args.evidence_dir
-    if args.phase == "14":
+    if args.phase == "16":
+        result = phase_16_batch_handoff_dashboard_smoke(args.port, evidence_dir)
+    elif args.phase == "14":
         result = phase_14_reference_lock_dashboard_smoke(args.port, evidence_dir)
     elif args.phase == "11":
         result = phase_11_full_dashboard_handoff_smoke(args.port, evidence_dir)

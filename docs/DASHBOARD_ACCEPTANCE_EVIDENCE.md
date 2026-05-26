@@ -199,3 +199,13 @@ master_reference_sha256: f56df955a1e5809aba0ff0fa0bb49b94dbb793175f9b40d48e1534c
 ## End-state interpretation
 
 This is a local MVP end state, not a production-hosted dashboard. The system is ready for local operator testing and later UI/application work, but publishing adapters and provider calls remain out of scope until explicitly approved in a later gate.
+
+## Phase 16 — Batch handoff dashboard smoke
+
+Operator command:
+
+```bash
+python3 scripts/dashboard_browser_smoke.py --phase 16 --port 8774 --evidence-dir outputs/dashboard-browser-smoke-phase16
+```
+
+Expected evidence: `phase16-batch-handoff-dashboard-smoke.json`, screenshot PNG, `batch_summary_sha256`, per-ZIP hashes, `batch-run` pipeline, and `local_batch_handoff_only`. No provider calls, No social platform publishing, no credential storage, and no public hosting remain required.

@@ -156,3 +156,15 @@ Pipeline: `generate → render-png → gen-contact-sheet → export-zip → insp
 Dashboard endpoint: `POST /api/batches/run`. Batch status continues to use `GET /api/batches/{batch_id}/status`.
 
 Execution policy: `local_batch_handoff_only`. No provider calls. No social platform publishing. No credential storage. No production service changes.
+
+## Phase 16 — Batch-run dashboard browser smoke
+
+Freeze the Phase 15B dashboard path with a real browser smoke:
+
+```bash
+python3 scripts/dashboard_browser_smoke.py --phase 16 \
+  --port 8774 \
+  --evidence-dir outputs/dashboard-browser-smoke-phase16
+```
+
+The smoke creates two deterministic campaign drafts, writes a batch JSON, drives the dashboard batch-run controls, confirms `local_batch_handoff_only`, records `batch_summary_sha256`, screenshots, ZIP hashes, and preserves No provider calls / no platform side effects.

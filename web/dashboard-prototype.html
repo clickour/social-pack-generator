@@ -409,11 +409,11 @@
     }
     async function generateBatchFromFile() {
       const payload = formPayload();
-      const result = await postJson('/api/batches/generate', {
+      const result = await postJson('/api/batches/run', {
         batch_path: payload.batch_path,
         output_root: payload.output_root,
-        render_html: true,
-        dry_run: true,
+        renderer: 'pillow-placeholder',
+        force: true,
       });
       resultText('batchResult', result);
       return result;

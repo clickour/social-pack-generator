@@ -203,3 +203,7 @@ Dashboard support exposes `POST /api/batches/generate` and `GET /api/batches/{ba
 ## Step 15B — Batch full handoff readiness
 
 Phase 15B adds `batch-run`, a local-only full handoff pipeline for every campaign listed in a batch JSON file. It generates packs, renders PNGs, creates contact sheets, exports ZIPs, runs final inspect, and writes `batch-handoff-summary.json` plus `batch-summary.json` for dashboard status. Execution policy is `local_batch_handoff_only`; No provider calls and No social platform publishing remain mandatory.
+
+## Step 16 — Batch-run browser smoke evidence
+
+Phase 16 freezes the batch full handoff dashboard workflow with `dashboard_browser_smoke.py --phase 16`. It drives the localhost UI through `batch-run`, confirms `local_batch_handoff_only`, captures screenshot/hash evidence, records `batch_summary_sha256`, and verifies ZIP handoff artifacts without provider calls or platform publishing.
