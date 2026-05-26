@@ -249,3 +249,12 @@ Phase 28 closes the internal operator loop with one acceptance bundle over the l
 - Verify watchdog quiet-ok behavior.
 - Summarize outputs maintenance digest.
 - Report `acceptance_ready` when the internal operator stack is healthy.
+
+## Step 29 — Full dashboard i18n coverage repair
+
+Phase 29 closes the gap found during manual inspection where only the language controls, hero, guardrail, and prompt preview were translated while dashboard framework copy remained English.
+
+- Add a regression test requiring `data-i18n` coverage for navigation, status timeline, panel headings, form labels, action buttons, result placeholders, handoff/maintenance copy, and footer text.
+- Extend `web/dashboard-prototype.html` translations for `zh-TW`, `en`, and `ja` across the full operator shell.
+- Keep prompt-language preview separate from interface language and preserve local-only non-actions.
+- Live browser check confirms switching to Japanese and English updates nav/status/brief/buttons/footer/prompt preview.

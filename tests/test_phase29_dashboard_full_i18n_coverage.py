@@ -1,0 +1,148 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PROTOTYPE = ROOT / "web" / "dashboard-prototype.html"
+
+
+REQUIRED_I18N_KEYS = [
+    # Framework/navigation
+    "nav.brief",
+    "nav.platforms",
+    "nav.evidence",
+    "nav.qa",
+    "nav.handoff",
+    "timeline.briefDraft",
+    "timeline.packGenerated",
+    "timeline.promptEvidence",
+    "timeline.generatedAssets",
+    "timeline.finalInspect",
+    # Brief panel
+    "brief.eyebrow",
+    "brief.title",
+    "brief.description",
+    "field.campaignId",
+    "field.brandName",
+    "field.preset",
+    "field.outputRoot",
+    "field.topic",
+    "field.campaignPath",
+    "action.draftCampaign",
+    "action.generatePack",
+    "action.refreshStatus",
+    "draftEndpoint.title",
+    "draftEndpoint.description",
+    "draftEndpoint.waiting",
+    "copyCommand.title",
+    "copyCommand.description",
+    # Platform / evidence / QA / handoff framework copy
+    "platforms.eyebrow",
+    "platforms.title",
+    "platforms.registryTitle",
+    "platforms.registryDescription",
+    "platforms.canvasTitle",
+    "platforms.canvasDescription",
+    "evidence.eyebrow",
+    "evidence.title",
+    "evidence.travelTitle",
+    "evidence.travelDescription",
+    "evidence.productTitle",
+    "evidence.productDescription",
+    "evidence.commandsTitle",
+    "evidence.connectedTitle",
+    "evidence.connectedDescription",
+    "qa.eyebrow",
+    "qa.title",
+    "qa.contactSheetTitle",
+    "qa.contactSheetDescription",
+    "qa.generatedAssetsTitle",
+    "qa.generatedAssetsDescription",
+    "qa.viewerTitle",
+    "qa.viewerDescription",
+    "qa.artifactViewersTitle",
+    "qa.artifactViewersDescription",
+    "handoff.eyebrow",
+    "handoff.title",
+    "handoff.healthTitle",
+    "handoff.healthDescription",
+    "handoff.maintenanceTitle",
+    "handoff.maintenanceDescription",
+    "handoff.internalOpsTitle",
+    "handoff.internalOpsDescription",
+    "handoff.generateTitle",
+    "handoff.generateDescription",
+    "handoff.statusTitle",
+    "handoff.statusDescription",
+    "handoff.batchTitle",
+    "handoff.batchDescription",
+    "handoff.zipTitle",
+    "handoff.zipDescription",
+
+    "field.masterImagePath",
+    "field.identityLock",
+    "field.handoffOutput",
+    "field.generatedPlatform",
+    "field.generatedImagePath",
+    "field.renderer",
+    "field.rasterPlatform",
+    "field.maintenanceOutputRoot",
+    "field.maxAgeDays",
+    "field.cleanupCandidateIds",
+    "field.cleanupEvidenceOutput",
+    "field.batchFilePath",
+    "field.batchId",
+    "action.attachMasterImage",
+    "action.renderReferenceCrops",
+    "action.inspectEvidence",
+    "action.exportPrompts",
+    "action.attachGeneratedImage",
+    "action.prepareRasterPreviews",
+    "action.renderPng",
+    "action.generateContactSheet",
+    "action.refreshOutputsMaintenance",
+    "action.applyOutputsCleanup",
+    "action.generateBatch",
+    "action.refreshBatchStatus",
+    "action.exportZip",
+    "action.inspectPack",
+    "result.evidenceWaiting",
+    "result.qaWaiting",
+    "result.outputsMaintenanceWaiting",
+    "result.batchWaiting",
+    "result.inspectWaiting",
+    "handoff.explicitApproval",
+    "footer.localOnly",
+]
+
+
+def test_phase29_full_dashboard_framework_uses_i18n_keys() -> None:
+    text = PROTOTYPE.read_text(encoding="utf-8")
+    for key in REQUIRED_I18N_KEYS:
+        assert f'data-i18n="{key}"' in text, key
+
+
+def test_phase29_full_dashboard_i18n_has_zh_en_ja_values_for_required_keys() -> None:
+    text = PROTOTYPE.read_text(encoding="utf-8")
+    for lang in ["'zh-TW'", "ja", "en"]:
+        section_start = text.index(f"{lang}: {{")
+        section_end = text.index("      }", section_start)
+        section = text[section_start:section_end]
+        for key in REQUIRED_I18N_KEYS:
+            assert f"'{key}':" in section, f"{lang} missing {key}"
+
+
+def test_phase29_language_switcher_translates_previous_hardcoded_navigation_and_status_copy() -> None:
+    text = PROTOTYPE.read_text(encoding="utf-8")
+    required_snippets = [
+        "'nav.brief': '01 · Brief'",
+        "'nav.brief': '01 · 概要'",
+        "'timeline.finalInspect': '最終検査'",
+        "'timeline.finalInspect': 'Final Inspect'",
+        "'copy.button': '複製'",
+        "'copy.button': 'Copy'",
+    ]
+    for snippet in required_snippets:
+        assert snippet in text
+    assert "button.dataset.i18nKey" in text
+    assert "DASHBOARD_I18N[lang]?.[key]" in text

@@ -200,102 +200,102 @@
 
     <section class="workspace" aria-label="Dashboard workspace">
       <nav aria-label="Dashboard sections">
-        <button data-nav="brief" aria-selected="true">01 · Brief</button>
-        <button data-nav="platforms" aria-selected="false">02 · Platforms</button>
-        <button data-nav="evidence" aria-selected="false">03 · Evidence</button>
-        <button data-nav="qa" aria-selected="false">04 · QA</button>
-        <button data-nav="handoff" aria-selected="false">05 · Handoff</button>
+        <button data-nav="brief" aria-selected="true" data-i18n="nav.brief">01 · Brief</button>
+        <button data-nav="platforms" aria-selected="false" data-i18n="nav.platforms">02 · Platforms</button>
+        <button data-nav="evidence" aria-selected="false" data-i18n="nav.evidence">03 · Evidence</button>
+        <button data-nav="qa" aria-selected="false" data-i18n="nav.qa">04 · QA</button>
+        <button data-nav="handoff" aria-selected="false" data-i18n="nav.handoff">05 · Handoff</button>
       </nav>
 
       <div class="panel-stack">
         <div class="status" data-status-timeline aria-label="Pack state timeline">
-          <span class="done">Brief Draft</span>
-          <span class="done">Pack Generated</span>
-          <span class="done">Prompt Evidence</span>
-          <span>Generated Assets</span>
-          <span>Final Inspect</span>
+          <span class="done" data-i18n="timeline.briefDraft">Brief Draft</span>
+          <span class="done" data-i18n="timeline.packGenerated">Pack Generated</span>
+          <span class="done" data-i18n="timeline.promptEvidence">Prompt Evidence</span>
+          <span data-i18n="timeline.generatedAssets">Generated Assets</span>
+          <span data-i18n="timeline.finalInspect">Final Inspect</span>
         </div>
 
         <section data-panel="brief" class="active">
-          <div class="panel-head"><div><p class="eyebrow">Campaign brief form</p><h2>Schema-valid starter campaign</h2></div><span class="metric">campaign.schema.json</span></div>
+          <div class="panel-head"><div><p class="eyebrow" data-i18n="brief.eyebrow">Campaign brief form</p><h2 data-i18n="brief.title">Schema-valid starter campaign</h2></div><span class="metric">campaign.schema.json</span></div>
           <div class="grid">
             <article class="card" data-index="01" data-step="brief">
-              <h3>Brief fields</h3>
-              <p>Fill this form when the dashboard shell is running. It posts to the local backend and writes a schema-valid campaign draft.</p>
+              <h3 data-i18n="brief.fieldsTitle">Brief fields</h3>
+              <p data-i18n="brief.description">Fill this form when the dashboard shell is running. It posts to the local backend and writes a schema-valid campaign draft.</p>
               <form id="campaignForm" data-live-region="dashboard-result">
                 <div class="field-grid">
-                  <label>Campaign ID<input name="campaign_id" value="dashboard-live-001" required></label>
-                  <label>Brand name<input name="brand_name" value="Dashboard Brand" required></label>
-                  <label>Preset<select name="preset" id="presetSelect"><option value="travel_tourism">travel_tourism</option><option value="b2b_saas">b2b_saas</option><option value="food_beverage">food_beverage</option></select></label>
-                  <label>Output root<input name="output_root" value="outputs"></label>
-                  <label class="span-2">Topic<textarea name="topic" required>Launch a local social pack dashboard</textarea></label>
-                  <label class="span-2">Campaign path<input name="campaign_path" value="outputs/dashboard-live-001.campaign.json"></label>
+                  <label><span data-i18n="field.campaignId">Campaign ID</span><input name="campaign_id" value="dashboard-live-001" required></label>
+                  <label><span data-i18n="field.brandName">Brand name</span><input name="brand_name" value="Dashboard Brand" required></label>
+                  <label><span data-i18n="field.preset">Preset</span><select name="preset" id="presetSelect"><option value="travel_tourism">travel_tourism</option><option value="b2b_saas">b2b_saas</option><option value="food_beverage">food_beverage</option></select></label>
+                  <label><span data-i18n="field.outputRoot">Output root</span><input name="output_root" value="outputs"></label>
+                  <label class="span-2"><span data-i18n="field.topic">Topic</span><textarea name="topic" required>Launch a local social pack dashboard</textarea></label>
+                  <label class="span-2"><span data-i18n="field.campaignPath">Campaign path</span><input name="campaign_path" value="outputs/dashboard-live-001.campaign.json"></label>
                 </div>
                 <div class="option-list" id="platformOptions"><label><input type="checkbox" name="platforms" value="ig-carousel" checked> ig-carousel → instagram_carousel</label><label><input type="checkbox" name="platforms" value="x-thread" checked> x-thread → x_thread</label></div>
                 <div class="actions">
-                  <button type="button" id="draftCampaign">Draft campaign</button>
-                  <button type="button" id="generatePack" class="secondary">Generate pack</button>
-                  <button type="button" id="refreshStatus" class="secondary">Refresh status</button>
+                  <button type="button" id="draftCampaign" data-i18n="action.draftCampaign">Draft campaign</button>
+                  <button type="button" id="generatePack" class="secondary" data-i18n="action.generatePack">Generate pack</button>
+                  <button type="button" id="refreshStatus" class="secondary" data-i18n="action.refreshStatus">Refresh status</button>
                 </div>
               </form>
             </article>
-            <article class="endpoint" data-endpoint="POST /api/campaigns/draft"><h3>Draft endpoint</h3><p>Wraps the CLI and writes a local campaign JSON draft.</p><code>POST /api/campaigns/draft</code><pre class="result" id="draftResult" aria-live="polite">draft result: waiting for local action</pre></article>
-            <article class="card"><h3>Copy command</h3><p>Use this when running without the backend shell.</p><div class="copy-row"><code class="command" data-command="new-campaign">social-pack new-campaign --preset travel_tourism --platforms ig-carousel,x-thread --output campaign.json</code><button data-command-action="copy">Copy</button></div></article>
+            <article class="endpoint" data-endpoint="POST /api/campaigns/draft"><h3 data-i18n="draftEndpoint.title">Draft endpoint</h3><p data-i18n="draftEndpoint.description">Wraps the CLI and writes a local campaign JSON draft.</p><code>POST /api/campaigns/draft</code><pre class="result" id="draftResult" aria-live="polite" data-i18n="draftEndpoint.waiting">draft result: waiting for local action</pre></article>
+            <article class="card"><h3 data-i18n="copyCommand.title">Copy command</h3><p data-i18n="copyCommand.description">Use this when running without the backend shell.</p><div class="copy-row"><code class="command" data-command="new-campaign">social-pack new-campaign --preset travel_tourism --platforms ig-carousel,x-thread --output campaign.json</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div></article>
           </div>
         </section>
 
         <section data-panel="platforms">
-          <div class="panel-head"><div><p class="eyebrow">Platform selection from registries</p><h2>Aliases, templates, and media requirements</h2></div><span class="metric" id="registryStatus">registries: not loaded</span></div>
+          <div class="panel-head"><div><p class="eyebrow" data-i18n="platforms.eyebrow">Platform selection from registries</p><h2 data-i18n="platforms.title">Aliases, templates, and media requirements</h2></div><span class="metric" id="registryStatus" data-i18n="platforms.registriesNotLoaded">registries: not loaded</span></div>
           <div class="grid two">
-            <article class="endpoint" data-endpoint="GET /api/registries"><h3>Registry endpoint</h3><p>Reads campaign presets, aliases, templates, prompt presets, and adapter media requirements.</p><code>GET /api/registries</code></article>
-            <article class="card" data-step="platforms"><h3>Canvas contract</h3><p>Platform cards should be derived from registries, not frontend constants.</p><span class="metric">IG 1080×1350</span><span class="metric">Story 1080×1920</span><span class="metric">X 1600×900</span></article>
+            <article class="endpoint" data-endpoint="GET /api/registries"><h3 data-i18n="platforms.registryTitle">Registry endpoint</h3><p data-i18n="platforms.registryDescription">Reads campaign presets, aliases, templates, prompt presets, and adapter media requirements.</p><code>GET /api/registries</code></article>
+            <article class="card" data-step="platforms"><h3 data-i18n="platforms.canvasTitle">Canvas contract</h3><p data-i18n="platforms.canvasDescription">Platform cards should be derived from registries, not frontend constants.</p><span class="metric">IG 1080×1350</span><span class="metric">Story 1080×1920</span><span class="metric">X 1600×900</span></article>
           </div>
         </section>
 
         <section data-panel="evidence">
-          <div class="panel-head"><div><p class="eyebrow">Prompt evidence preview</p><h2>Review before image handoff</h2></div><span class="metric">inspect-evidence</span></div>
+          <div class="panel-head"><div><p class="eyebrow" data-i18n="evidence.eyebrow">Prompt evidence preview</p><h2 data-i18n="evidence.title">Review before image handoff</h2></div><span class="metric">inspect-evidence</span></div>
           <div class="grid">
-            <article class="pack-card" data-pack-card="sample-travel" data-pack-state="prompt_evidence_ready"><h3>Travel sample</h3><p>Prompt evidence ready. Two platform packets, alt text, must-show, and must-avoid lists are reviewable.</p><span class="metric">2 packets</span><span class="metric">local only</span></article>
+            <article class="pack-card" data-pack-card="sample-travel" data-pack-state="prompt_evidence_ready"><h3 data-i18n="evidence.travelTitle">Travel sample</h3><p data-i18n="evidence.travelDescription">Prompt evidence ready. Two platform packets, alt text, must-show, and must-avoid lists are reviewable.</p><span class="metric">2 packets</span><span class="metric">local only</span></article>
             <article class="pack-card" data-step="phase-18-dashboard-i18n" data-pack-card="prompt-language"><h3 data-i18n="prompt.cardTitle">Prompt 語系預覽</h3><p data-i18n="prompt.cardBody">選擇 Prompt 語言後，交付給 Image Bot 或未來影像代理的 prompt evidence 欄位會以該語言撰寫。</p><pre class="result prompt-preview" id="promptLanguagePreview" aria-live="polite">image_generation_prompt: ...
 negative_prompt: ...
 must_show: ...
 must_avoid: ...
 source_metadata: ...</pre></article>
-            <article class="pack-card" data-pack-card="sample-product" data-step="phase-13-reference-lock"><h3>Product sample</h3><p>Reference-lock optional. Attach a master image before downstream handoff for SKU consistency.</p><div class="field-grid"><label class="span-2">Master image path<input name="master_image_source" value="/absolute/path/to/approved-master.png"></label><label>Identity lock<select name="identity_lock"><option value="product-sku">product-sku</option><option value="subject">subject</option><option value="custom">custom</option></select></label></div><div class="actions"><button type="button" id="attachMasterImage">Attach master image</button><button type="button" id="renderReferenceCrops" class="secondary">Render reference crops</button></div><span class="metric">reference_lock</span><span class="metric">reference_crops_ready</span></article>
-            <article class="card" data-step="prompt-evidence"><h3>Evidence commands</h3><div class="copy-row"><code class="command" data-command="generate">social-pack generate campaign.json --output-root outputs --dry-run --render-html</code><button data-command-action="copy">Copy</button></div><div class="copy-row"><code class="command" data-command="inspect-evidence">social-pack inspect-evidence outputs/&lt;campaign-id&gt;</code><button data-command-action="copy">Copy</button></div></article>
-            <article class="card" data-step="phase-10c-connected-controls"><h3>Connected image handoff</h3><p>Run local evidence checks, export safe prompt handoff files, then import reviewed raster images.</p><div class="field-grid"><label>Handoff output<input name="handoff_output" value="handoff"></label><label>Generated platform<input name="generated_image_platform" value="instagram_carousel"></label><label class="span-2">Generated image path<input name="generated_image_source" value="/absolute/path/to/generated.png"></label></div><div class="actions"><button type="button" id="inspectEvidence">Inspect evidence</button><button type="button" id="exportPrompts" class="secondary">Export prompts</button><button type="button" id="attachGeneratedImage" class="secondary">Attach generated image</button></div><pre class="result" id="evidenceResult" aria-live="polite">evidence actions: waiting</pre></article>
+            <article class="pack-card" data-pack-card="sample-product" data-step="phase-13-reference-lock"><h3 data-i18n="evidence.productTitle">Product sample</h3><p data-i18n="evidence.productDescription">Reference-lock optional. Attach a master image before downstream handoff for SKU consistency.</p><div class="field-grid"><label class="span-2"><span data-i18n="field.masterImagePath">Master image path</span><input name="master_image_source" value="/absolute/path/to/approved-master.png"></label><label><span data-i18n="field.identityLock">Identity lock</span><select name="identity_lock"><option value="product-sku">product-sku</option><option value="subject">subject</option><option value="custom">custom</option></select></label></div><div class="actions"><button type="button" id="attachMasterImage" data-i18n="action.attachMasterImage">Attach master image</button><button type="button" id="renderReferenceCrops" class="secondary" data-i18n="action.renderReferenceCrops">Render reference crops</button></div><span class="metric">reference_lock</span><span class="metric">reference_crops_ready</span></article>
+            <article class="card" data-step="prompt-evidence"><h3 data-i18n="evidence.commandsTitle">Evidence commands</h3><div class="copy-row"><code class="command" data-command="generate">social-pack generate campaign.json --output-root outputs --dry-run --render-html</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div><div class="copy-row"><code class="command" data-command="inspect-evidence">social-pack inspect-evidence outputs/&lt;campaign-id&gt;</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div></article>
+            <article class="card" data-step="phase-10c-connected-controls"><h3 data-i18n="evidence.connectedTitle">Connected image handoff</h3><p data-i18n="evidence.connectedDescription">Run local evidence checks, export safe prompt handoff files, then import reviewed raster images.</p><div class="field-grid"><label><span data-i18n="field.handoffOutput">Handoff output</span><input name="handoff_output" value="handoff"></label><label><span data-i18n="field.generatedPlatform">Generated platform</span><input name="generated_image_platform" value="instagram_carousel"></label><label class="span-2"><span data-i18n="field.generatedImagePath">Generated image path</span><input name="generated_image_source" value="/absolute/path/to/generated.png"></label></div><div class="actions"><button type="button" id="inspectEvidence" data-i18n="action.inspectEvidence">Inspect evidence</button><button type="button" id="exportPrompts" class="secondary" data-i18n="action.exportPrompts">Export prompts</button><button type="button" id="attachGeneratedImage" class="secondary" data-i18n="action.attachGeneratedImage">Attach generated image</button></div><pre class="result" id="evidenceResult" aria-live="polite" data-i18n="result.evidenceWaiting">evidence actions: waiting</pre></article>
           </div>
         </section>
 
         <section data-panel="qa">
-          <div class="panel-head"><div><p class="eyebrow">QA contact sheet viewer</p><h2>Dimensions, hashes, crops, generated assets</h2></div><span class="metric">manifest + sha256</span></div>
+          <div class="panel-head"><div><p class="eyebrow" data-i18n="qa.eyebrow">QA contact sheet viewer</p><h2 data-i18n="qa.title">Dimensions, hashes, crops, generated assets</h2></div><span class="metric">manifest + sha256</span></div>
           <div class="grid two">
-            <article class="qa-card" data-qa-card="contact-sheet" data-step="qa"><h3>Contact sheet</h3><p>Shows rendered PNGs, safe-area context, reference crops, and generated asset cards.</p><span class="metric">dimension QA</span><span class="metric">safe area</span></article>
-            <article class="qa-card" data-qa-card="generated-assets"><h3>Generated assets</h3><p>Imported returned PNGs must match template-registry canvas and manifest hashes.</p><span class="metric">provider label</span><span class="metric">tamper checks</span></article>
-            <article class="qa-card" data-step="phase-10d-qa-viewer"><h3>QA viewer</h3><p>Render previews, generate the contact sheet, and inspect manifest/readiness without leaving localhost.</p><div class="field-grid"><label>Renderer<select name="render_renderer"><option value="pillow-placeholder">pillow-placeholder</option><option value="playwright">playwright</option></select></label><label>Raster platform<input name="raster_platforms" value="instagram_carousel"></label></div><div class="actions"><button type="button" id="prepareRasterPreviews">Prepare raster previews</button><button type="button" id="renderPng" class="secondary">Render PNG</button><button type="button" id="generateContactSheet" class="secondary">Contact sheet</button></div><pre class="result" id="qaViewer" aria-live="polite">QA result: waiting</pre></article>
-            <article class="qa-card"><h3>Artifact viewers</h3><p>Local file responses from the dashboard backend; no external storage.</p><div class="actions"><a class="chip" data-artifact-link="contact_sheet" id="contactSheetLink" href="#">Contact sheet</a><a class="chip" data-artifact-link="manifest" id="manifestLink" href="#">Manifest</a><a class="chip" data-artifact-link="zip" id="zipLink" href="#">ZIP</a></div><iframe id="contactSheetFrame" title="Contact sheet preview" style="width:100%;min-height:180px;border:1px solid rgba(247,198,110,0.2);border-radius:14px;margin-top:12px;background:rgba(0,0,0,0.2)"></iframe><pre class="result" id="manifestViewer">manifest viewer: waiting</pre></article>
+            <article class="qa-card" data-qa-card="contact-sheet" data-step="qa"><h3 data-i18n="qa.contactSheetTitle">Contact sheet</h3><p data-i18n="qa.contactSheetDescription">Shows rendered PNGs, safe-area context, reference crops, and generated asset cards.</p><span class="metric">dimension QA</span><span class="metric">safe area</span></article>
+            <article class="qa-card" data-qa-card="generated-assets"><h3 data-i18n="qa.generatedAssetsTitle">Generated assets</h3><p data-i18n="qa.generatedAssetsDescription">Imported returned PNGs must match template-registry canvas and manifest hashes.</p><span class="metric">provider label</span><span class="metric">tamper checks</span></article>
+            <article class="qa-card" data-step="phase-10d-qa-viewer"><h3 data-i18n="qa.viewerTitle">QA viewer</h3><p data-i18n="qa.viewerDescription">Render previews, generate the contact sheet, and inspect manifest/readiness without leaving localhost.</p><div class="field-grid"><label><span data-i18n="field.renderer">Renderer</span><select name="render_renderer"><option value="pillow-placeholder">pillow-placeholder</option><option value="playwright">playwright</option></select></label><label><span data-i18n="field.rasterPlatform">Raster platform</span><input name="raster_platforms" value="instagram_carousel"></label></div><div class="actions"><button type="button" id="prepareRasterPreviews" data-i18n="action.prepareRasterPreviews">Prepare raster previews</button><button type="button" id="renderPng" class="secondary" data-i18n="action.renderPng">Render PNG</button><button type="button" id="generateContactSheet" class="secondary" data-i18n="action.generateContactSheet">Contact sheet</button></div><pre class="result" id="qaViewer" aria-live="polite" data-i18n="result.qaWaiting">QA result: waiting</pre></article>
+            <article class="qa-card"><h3 data-i18n="qa.artifactViewersTitle">Artifact viewers</h3><p data-i18n="qa.artifactViewersDescription">Local file responses from the dashboard backend; no external storage.</p><div class="actions"><a class="chip" data-artifact-link="contact_sheet" id="contactSheetLink" href="#">Contact sheet</a><a class="chip" data-artifact-link="manifest" id="manifestLink" href="#">Manifest</a><a class="chip" data-artifact-link="zip" id="zipLink" href="#">ZIP</a></div><iframe id="contactSheetFrame" title="Contact sheet preview" style="width:100%;min-height:180px;border:1px solid rgba(247,198,110,0.2);border-radius:14px;margin-top:12px;background:rgba(0,0,0,0.2)"></iframe><pre class="result" id="manifestViewer">manifest viewer: waiting</pre></article>
           </div>
-          <div class="copy-row"><code class="command">social-pack gen-contact-sheet outputs/&lt;campaign-id&gt;</code><button data-command-action="copy">Copy</button></div>
+          <div class="copy-row"><code class="command">social-pack gen-contact-sheet outputs/&lt;campaign-id&gt;</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div>
         </section>
 
         <section data-panel="handoff" data-step="handoff">
-          <div class="panel-head"><div><p class="eyebrow">Export handoff controls</p><h2>Bundle, ZIP, inspect, deliver manually</h2></div><span class="metric">human approval</span></div>
+          <div class="panel-head"><div><p class="eyebrow" data-i18n="handoff.eyebrow">Export handoff controls</p><h2 data-i18n="handoff.title">Bundle, ZIP, inspect, deliver manually</h2></div><span class="metric" data-i18n="handoff.humanApproval">human approval</span></div>
           <div class="grid">
-            <article class="endpoint" data-endpoint="GET /health"><h3>Health</h3><p>Confirms localhost shell and non-actions.</p><code>GET /health</code></article>
-            <article class="endpoint" data-step="phase-23-dashboard-maintenance" data-endpoint="GET /api/maintenance/outputs"><h3>Outputs maintenance</h3><p>Report-only disk usage and cleanup candidates for local outputs. No files are deleted.</p><code>GET /api/maintenance/outputs</code><div class="field-grid"><label>Output root<input name="maintenance_output_root" value="outputs"></label><label>Max age days<input name="maintenance_max_age_days" value="30"></label><label class="span-2">Cleanup candidate IDs<input name="cleanup_candidate_ids" value="candidate-001"></label><label class="span-2">Cleanup evidence output<input name="cleanup_evidence_output" value="outputs/_cleanup/cleanup-evidence.json"></label></div><div class="actions"><button type="button" id="refreshOutputsMaintenance">Refresh outputs maintenance</button><button type="button" id="applyOutputsCleanup" class="secondary">Apply outputs cleanup</button></div><pre class="result" id="outputsMaintenanceResult" aria-live="polite">outputs maintenance: report-only, waiting</pre><p>explicit approval only · rollback_notes required</p></article>
-            <article class="endpoint" data-step="phase-19-internal-ops"><h3>Internal ops</h3><p id="internalOpsStatus">localhost-only service template, tunnel command, and smoke test are ready for internal operators.</p><div class="copy-row"><code class="command" id="copyTunnelCommand">ssh -L 8765:127.0.0.1:8765 hero4090Ai</code><button data-command-action="copy">Copy</button></div><div class="copy-row"><code class="command">systemctl --user status social-pack-dashboard.service</code><button data-command-action="copy">Copy</button></div><div class="copy-row"><code class="command">python3 scripts/internal_dashboard_smoke.py</code><button data-command-action="copy">Copy</button></div></article>
-            <article class="endpoint" data-endpoint="POST /api/packs/generate"><h3>Generate</h3><p>Wraps local dry-run generation and HTML preview output.</p><code>POST /api/packs/generate</code><pre class="result" id="generateResult" aria-live="polite">generate result: waiting</pre></article>
-            <article class="endpoint" data-endpoint="GET /api/packs/{campaign_id}/status"><h3>Status</h3><p>Reads manifest and prompt evidence for current workflow state.</p><code>GET /api/packs/{campaign_id}/status</code><pre class="result" id="packStatus" aria-live="polite">pack status: waiting</pre></article>
-            <article class="endpoint" data-step="batch-generate" data-endpoint="POST /api/batches/generate"><h3>Phase 15A batch-generate</h3><p>Runs local_batch_generate_only for a batch JSON file. No provider calls. No social platform posting.</p><div class="field-grid"><label class="span-2">Batch file path<input name="batch_path" value="outputs/phase15-batch.json"></label><label>Batch ID<input name="batch_id" value="phase15-local-batch-001"></label></div><div class="actions"><button type="button" id="generateBatch">Generate batch</button><button type="button" id="refreshBatchStatus" class="secondary">Batch status</button></div><code>POST /api/batches/generate</code><pre class="result" id="batchResult" aria-live="polite">batch result: waiting</pre></article>
-            <article class="endpoint" data-step="phase-10e-zip-handoff" data-endpoint="POST /api/packs/export-zip"><h3>ZIP handoff</h3><p>Exports a local ZIP, runs final inspect, and exposes download links for manual delivery.</p><code>POST /api/packs/export-zip</code><div class="actions"><button type="button" id="exportZip">Export ZIP</button><button type="button" id="inspectPack" class="secondary">Inspect pack</button></div><pre class="result" id="inspectViewer" aria-live="polite">inspect result: waiting</pre></article>
+            <article class="endpoint" data-endpoint="GET /health"><h3 data-i18n="handoff.healthTitle">Health</h3><p data-i18n="handoff.healthDescription">Confirms localhost shell and non-actions.</p><code>GET /health</code></article>
+            <article class="endpoint" data-step="phase-23-dashboard-maintenance" data-endpoint="GET /api/maintenance/outputs"><h3 data-i18n="handoff.maintenanceTitle">Outputs maintenance</h3><p data-i18n="handoff.maintenanceDescription">Report-only disk usage and cleanup candidates for local outputs. No files are deleted.</p><code>GET /api/maintenance/outputs</code><div class="field-grid"><label><span data-i18n="field.maintenanceOutputRoot">Output root</span><input name="maintenance_output_root" value="outputs"></label><label><span data-i18n="field.maxAgeDays">Max age days</span><input name="maintenance_max_age_days" value="30"></label><label class="span-2"><span data-i18n="field.cleanupCandidateIds">Cleanup candidate IDs</span><input name="cleanup_candidate_ids" value="candidate-001"></label><label class="span-2"><span data-i18n="field.cleanupEvidenceOutput">Cleanup evidence output</span><input name="cleanup_evidence_output" value="outputs/_cleanup/cleanup-evidence.json"></label></div><div class="actions"><button type="button" id="refreshOutputsMaintenance" data-i18n="action.refreshOutputsMaintenance">Refresh outputs maintenance</button><button type="button" id="applyOutputsCleanup" class="secondary" data-i18n="action.applyOutputsCleanup">Apply outputs cleanup</button></div><pre class="result" id="outputsMaintenanceResult" aria-live="polite" data-i18n="result.outputsMaintenanceWaiting">outputs maintenance: report-only, waiting</pre><p data-i18n="handoff.explicitApproval">explicit approval only · rollback_notes required</p></article>
+            <article class="endpoint" data-step="phase-19-internal-ops"><h3 data-i18n="handoff.internalOpsTitle">Internal ops</h3><p id="internalOpsStatus" data-i18n="handoff.internalOpsDescription">localhost-only service template, tunnel command, and smoke test are ready for internal operators.</p><div class="copy-row"><code class="command" id="copyTunnelCommand">ssh -L 8765:127.0.0.1:8765 hero4090Ai</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div><div class="copy-row"><code class="command">systemctl --user status social-pack-dashboard.service</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div><div class="copy-row"><code class="command">python3 scripts/internal_dashboard_smoke.py</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div></article>
+            <article class="endpoint" data-endpoint="POST /api/packs/generate"><h3 data-i18n="handoff.generateTitle">Generate</h3><p data-i18n="handoff.generateDescription">Wraps local dry-run generation and HTML preview output.</p><code>POST /api/packs/generate</code><pre class="result" id="generateResult" aria-live="polite" data-i18n="handoff.generateWaiting">generate result: waiting</pre></article>
+            <article class="endpoint" data-endpoint="GET /api/packs/{campaign_id}/status"><h3 data-i18n="handoff.statusTitle">Status</h3><p data-i18n="handoff.statusDescription">Reads manifest and prompt evidence for current workflow state.</p><code>GET /api/packs/{campaign_id}/status</code><pre class="result" id="packStatus" aria-live="polite" data-i18n="handoff.statusWaiting">pack status: waiting</pre></article>
+            <article class="endpoint" data-step="batch-generate" data-endpoint="POST /api/batches/generate"><h3 data-i18n="handoff.batchTitle">Phase 15A batch-generate</h3><p data-i18n="handoff.batchDescription">Runs local_batch_generate_only for a batch JSON file. No provider calls. No social platform posting.</p><div class="field-grid"><label class="span-2"><span data-i18n="field.batchFilePath">Batch file path</span><input name="batch_path" value="outputs/phase15-batch.json"></label><label><span data-i18n="field.batchId">Batch ID</span><input name="batch_id" value="phase15-local-batch-001"></label></div><div class="actions"><button type="button" id="generateBatch" data-i18n="action.generateBatch">Generate batch</button><button type="button" id="refreshBatchStatus" class="secondary" data-i18n="action.refreshBatchStatus">Batch status</button></div><code>POST /api/batches/generate</code><pre class="result" id="batchResult" aria-live="polite" data-i18n="result.batchWaiting">batch result: waiting</pre></article>
+            <article class="endpoint" data-step="phase-10e-zip-handoff" data-endpoint="POST /api/packs/export-zip"><h3 data-i18n="handoff.zipTitle">ZIP handoff</h3><p data-i18n="handoff.zipDescription">Exports a local ZIP, runs final inspect, and exposes download links for manual delivery.</p><code>POST /api/packs/export-zip</code><div class="actions"><button type="button" id="exportZip" data-i18n="action.exportZip">Export ZIP</button><button type="button" id="inspectPack" class="secondary" data-i18n="action.inspectPack">Inspect pack</button></div><pre class="result" id="inspectViewer" aria-live="polite" data-i18n="result.inspectWaiting">inspect result: waiting</pre></article>
           </div>
-          <div class="copy-row"><code class="command" data-command="export-image-prompts">social-pack export-image-prompts outputs/&lt;campaign-id&gt; --format json --output handoff/</code><button data-command-action="copy">Copy</button></div>
-          <div class="copy-row"><code class="command">social-pack inspect outputs/&lt;campaign-id&gt;</code><button data-command-action="copy">Copy</button></div>
+          <div class="copy-row"><code class="command" data-command="export-image-prompts">social-pack export-image-prompts outputs/&lt;campaign-id&gt; --format json --output handoff/</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div>
+          <div class="copy-row"><code class="command">social-pack inspect outputs/&lt;campaign-id&gt;</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div>
         </section>
       </div>
     </section>
 
-    <footer>Static HTML prototype. Relative localhost calls only. Open directly from disk for review or with the dashboard shell for live health/registry checks.</footer>
+    <footer data-i18n="footer.localOnly">Static HTML prototype. Relative localhost calls only. Open directly from disk for review or with the dashboard shell for live health/registry checks.</footer>
   </main>
   <script>
     const DASHBOARD_LANGUAGES = ['zh-TW', 'ja', 'en'];
@@ -311,6 +311,115 @@ source_metadata: ...</pre></article>
         'guardrail.body': '<strong>不呼叫 provider。</strong> 僅使用 localhost 相對端點；不儲存憑證、不代發帳號、不開 public host。',
         'prompt.cardTitle': 'Prompt 語系預覽',
         'prompt.cardBody': '選擇 Prompt 語言後，交付給 Image Bot 或未來影像代理的 prompt evidence 欄位會以該語言撰寫。',
+        'nav.brief': '01 · Brief',
+        'nav.platforms': '02 · 平台',
+        'nav.evidence': '03 · 證據',
+        'nav.qa': '04 · QA',
+        'nav.handoff': '05 · 交付',
+        'timeline.briefDraft': 'Brief 草稿',
+        'timeline.packGenerated': '素材包已生成',
+        'timeline.promptEvidence': 'Prompt 證據',
+        'timeline.generatedAssets': '生成素材',
+        'timeline.finalInspect': '最終檢查',
+        'brief.eyebrow': 'Campaign brief 表單',
+        'brief.title': '符合 schema 的起始 campaign',
+        'brief.fieldsTitle': 'Brief 欄位',
+        'brief.description': 'Dashboard shell 執行時填寫這份表單。它會送到本機 backend，並寫出符合 schema 的 campaign 草稿。',
+        'field.campaignId': 'Campaign ID',
+        'field.brandName': '品牌名稱',
+        'field.preset': 'Preset',
+        'field.outputRoot': '輸出根目錄',
+        'field.topic': '主題',
+        'field.campaignPath': 'Campaign 路徑',
+        'action.draftCampaign': '建立 campaign 草稿',
+        'action.generatePack': '生成素材包',
+        'action.refreshStatus': '刷新狀態',
+        'draftEndpoint.title': 'Draft endpoint',
+        'draftEndpoint.description': '包裝 CLI，並寫出本機 campaign JSON 草稿。',
+        'draftEndpoint.waiting': 'draft result：等待本機操作',
+        'copyCommand.title': '複製指令',
+        'copyCommand.description': '沒有 backend shell 時可使用這組指令。',
+        'copy.button': '複製',
+        'copy.copied': '已複製',
+        'platforms.eyebrow': '從 registry 選擇平台',
+        'platforms.title': 'Alias、template 與媒體需求',
+        'platforms.registriesNotLoaded': 'registries：尚未載入',
+        'platforms.registryTitle': 'Registry endpoint',
+        'platforms.registryDescription': '讀取 campaign presets、aliases、templates、prompt presets 與 adapter 媒體需求。',
+        'platforms.canvasTitle': 'Canvas 合約',
+        'platforms.canvasDescription': '平台卡片應由 registries 產生，而不是寫死在前端常數。',
+        'evidence.eyebrow': 'Prompt evidence 預覽',
+        'evidence.title': '影像交付前先審查',
+        'evidence.travelTitle': '旅遊範例',
+        'evidence.travelDescription': 'Prompt evidence 已就緒。可審查兩組平台 packets、alt text、must-show 與 must-avoid 清單。',
+        'evidence.productTitle': '產品範例',
+        'evidence.productDescription': 'Reference-lock 可選。下游交付前先附上 master image，確保 SKU 一致性。',
+        'evidence.commandsTitle': 'Evidence 指令',
+        'evidence.connectedTitle': '影像交付串接',
+        'evidence.connectedDescription': '執行本機 evidence 檢查、匯出安全 prompt handoff 檔案，再匯入已審查的 raster images。',
+        'qa.eyebrow': 'QA contact sheet 檢視器',
+        'qa.title': '尺寸、雜湊、裁切與生成素材',
+        'qa.contactSheetTitle': 'Contact sheet',
+        'qa.contactSheetDescription': '顯示已渲染 PNG、安全區脈絡、reference crops 與生成素材卡片。',
+        'qa.generatedAssetsTitle': '生成素材',
+        'qa.generatedAssetsDescription': '匯入回傳 PNG 必須符合 template-registry canvas 與 manifest hashes。',
+        'qa.viewerTitle': 'QA 檢視器',
+        'qa.viewerDescription': '在 localhost 內完成 preview 渲染、contact sheet 生成與 manifest/readiness 檢查。',
+        'qa.artifactViewersTitle': 'Artifact 檢視器',
+        'qa.artifactViewersDescription': 'Dashboard backend 提供的本機檔案回應；不使用外部儲存。',
+        'handoff.eyebrow': '交付匯出控制',
+        'handoff.title': 'Bundle、ZIP、檢查、人工交付',
+        'handoff.humanApproval': '人工核准',
+        'handoff.healthTitle': 'Health',
+        'handoff.healthDescription': '確認 localhost shell 與 non-actions。',
+        'handoff.maintenanceTitle': 'Outputs 維護',
+        'handoff.maintenanceDescription': '針對本機 outputs 的 report-only 磁碟用量與 cleanup candidates。此步不刪除檔案。',
+        'handoff.internalOpsTitle': '內部維運',
+        'handoff.internalOpsDescription': 'localhost-only service template、tunnel 指令與 smoke test 已可供內部 operator 使用。',
+        'handoff.generateTitle': '生成',
+        'handoff.generateDescription': '包裝本機 dry-run 生成與 HTML preview 輸出。',
+        'handoff.generateWaiting': 'generate result：等待中',
+        'handoff.statusTitle': '狀態',
+        'handoff.statusDescription': '讀取目前 workflow state 的 manifest 與 prompt evidence。',
+        'handoff.statusWaiting': 'pack status：等待中',
+        'handoff.batchTitle': 'Phase 15A 批次生成',
+        'handoff.batchDescription': '對 batch JSON 執行 local_batch_generate_only。不呼叫 provider，不發佈社群平台。',
+        'handoff.zipTitle': 'ZIP 交付',
+        'handoff.zipDescription': '匯出本機 ZIP、執行 final inspect，並提供人工交付用下載連結。',
+        'field.masterImagePath': 'Master image 路徑',
+        'field.identityLock': 'Identity lock',
+        'field.handoffOutput': 'Handoff 輸出',
+        'field.generatedPlatform': '生成素材平台',
+        'field.generatedImagePath': '生成圖片路徑',
+        'field.renderer': 'Renderer',
+        'field.rasterPlatform': 'Raster 平台',
+        'field.maintenanceOutputRoot': '維護輸出根目錄',
+        'field.maxAgeDays': '最大保留天數',
+        'field.cleanupCandidateIds': 'Cleanup candidate IDs',
+        'field.cleanupEvidenceOutput': 'Cleanup evidence 輸出',
+        'field.batchFilePath': 'Batch 檔案路徑',
+        'field.batchId': 'Batch ID',
+        'action.attachMasterImage': '附加 master image',
+        'action.renderReferenceCrops': '渲染 reference crops',
+        'action.inspectEvidence': '檢查 evidence',
+        'action.exportPrompts': '匯出 prompts',
+        'action.attachGeneratedImage': '附加生成圖片',
+        'action.prepareRasterPreviews': '準備 raster previews',
+        'action.renderPng': '渲染 PNG',
+        'action.generateContactSheet': '產生 contact sheet',
+        'action.refreshOutputsMaintenance': '刷新 outputs 維護',
+        'action.applyOutputsCleanup': '套用 outputs cleanup',
+        'action.generateBatch': '生成 batch',
+        'action.refreshBatchStatus': 'Batch 狀態',
+        'action.exportZip': '匯出 ZIP',
+        'action.inspectPack': '檢查 pack',
+        'result.evidenceWaiting': 'evidence actions：等待中',
+        'result.qaWaiting': 'QA result：等待中',
+        'result.outputsMaintenanceWaiting': 'outputs maintenance：report-only，等待中',
+        'result.batchWaiting': 'batch result：等待中',
+        'result.inspectWaiting': 'inspect result：等待中',
+        'handoff.explicitApproval': '僅限明確核准 · 需要 rollback_notes',
+        'footer.localOnly': '靜態 HTML prototype。僅使用 localhost 相對呼叫；可直接從磁碟檢視，或透過 dashboard shell 做 live health/registry 檢查。',
       },
       ja: {
         'language.eyebrow': '言語 / Language',
@@ -323,6 +432,115 @@ source_metadata: ...</pre></article>
         'guardrail.body': '<strong>Provider 呼び出しなし。</strong> localhost の相対エンドポイントのみ。認証情報保存、投稿代行、公開ホスト公開は行いません。',
         'prompt.cardTitle': 'Prompt 言語プレビュー',
         'prompt.cardBody': 'Prompt 言語を選ぶと、Image Bot または将来の画像エージェントへ渡す prompt evidence の文章をその言語で確認できます。',
+        'nav.brief': '01 · 概要',
+        'nav.platforms': '02 · プラットフォーム',
+        'nav.evidence': '03 · 根拠',
+        'nav.qa': '04 · QA',
+        'nav.handoff': '05 · 引き渡し',
+        'timeline.briefDraft': '概要ドラフト',
+        'timeline.packGenerated': 'パック生成済み',
+        'timeline.promptEvidence': 'Prompt 根拠',
+        'timeline.generatedAssets': '生成素材',
+        'timeline.finalInspect': '最終検査',
+        'brief.eyebrow': 'Campaign brief フォーム',
+        'brief.title': 'schema 準拠の開始 campaign',
+        'brief.fieldsTitle': 'Brief 項目',
+        'brief.description': 'Dashboard shell 実行中にこのフォームを入力します。ローカル backend に送信し、schema 準拠の campaign ドラフトを書き出します。',
+        'field.campaignId': 'Campaign ID',
+        'field.brandName': 'ブランド名',
+        'field.preset': 'Preset',
+        'field.outputRoot': '出力ルート',
+        'field.topic': 'トピック',
+        'field.campaignPath': 'Campaign パス',
+        'action.draftCampaign': 'campaign ドラフト作成',
+        'action.generatePack': 'パック生成',
+        'action.refreshStatus': '状態を更新',
+        'draftEndpoint.title': 'Draft endpoint',
+        'draftEndpoint.description': 'CLI をラップし、ローカル campaign JSON ドラフトを書き出します。',
+        'draftEndpoint.waiting': 'draft result：ローカル操作待ち',
+        'copyCommand.title': 'コマンドをコピー',
+        'copyCommand.description': 'backend shell を使わない場合のコマンドです。',
+        'copy.button': '複製',
+        'copy.copied': '複製済み',
+        'platforms.eyebrow': 'registry からプラットフォーム選択',
+        'platforms.title': 'Alias、template、メディア要件',
+        'platforms.registriesNotLoaded': 'registries：未読込',
+        'platforms.registryTitle': 'Registry endpoint',
+        'platforms.registryDescription': 'campaign presets、aliases、templates、prompt presets、adapter メディア要件を読み込みます。',
+        'platforms.canvasTitle': 'Canvas 契約',
+        'platforms.canvasDescription': 'プラットフォームカードは frontend 定数ではなく registries から生成します。',
+        'evidence.eyebrow': 'Prompt evidence プレビュー',
+        'evidence.title': '画像 handoff 前のレビュー',
+        'evidence.travelTitle': '旅行サンプル',
+        'evidence.travelDescription': 'Prompt evidence 準備済み。2つの platform packet、alt text、must-show、must-avoid リストをレビューできます。',
+        'evidence.productTitle': '商品サンプル',
+        'evidence.productDescription': 'Reference-lock は任意です。SKU 一貫性のため、下流 handoff 前に master image を添付します。',
+        'evidence.commandsTitle': 'Evidence コマンド',
+        'evidence.connectedTitle': '画像 handoff 連携',
+        'evidence.connectedDescription': 'ローカル evidence checks、安全な prompt handoff ファイルの export、レビュー済み raster images の import を行います。',
+        'qa.eyebrow': 'QA contact sheet ビューア',
+        'qa.title': '寸法、ハッシュ、クロップ、生成素材',
+        'qa.contactSheetTitle': 'Contact sheet',
+        'qa.contactSheetDescription': 'レンダリング済み PNG、安全領域、reference crops、生成素材カードを表示します。',
+        'qa.generatedAssetsTitle': '生成素材',
+        'qa.generatedAssetsDescription': 'インポートされた PNG は template-registry canvas と manifest hashes に一致する必要があります。',
+        'qa.viewerTitle': 'QA ビューア',
+        'qa.viewerDescription': 'localhost 内で previews rendering、contact sheet 生成、manifest/readiness 検査を行います。',
+        'qa.artifactViewersTitle': 'Artifact ビューア',
+        'qa.artifactViewersDescription': 'Dashboard backend のローカルファイル response。外部 storage は使いません。',
+        'handoff.eyebrow': 'handoff export controls',
+        'handoff.title': 'Bundle、ZIP、検査、手動引き渡し',
+        'handoff.humanApproval': '人間の承認',
+        'handoff.healthTitle': 'Health',
+        'handoff.healthDescription': 'localhost shell と non-actions を確認します。',
+        'handoff.maintenanceTitle': 'Outputs メンテナンス',
+        'handoff.maintenanceDescription': 'ローカル outputs の report-only disk usage と cleanup candidates。ファイルは削除しません。',
+        'handoff.internalOpsTitle': '内部運用',
+        'handoff.internalOpsDescription': 'localhost-only service template、tunnel command、smoke test は内部 operator 用に準備済みです。',
+        'handoff.generateTitle': '生成',
+        'handoff.generateDescription': 'ローカル dry-run generation と HTML preview output をラップします。',
+        'handoff.generateWaiting': 'generate result：待機中',
+        'handoff.statusTitle': '状態',
+        'handoff.statusDescription': '現在の workflow state の manifest と prompt evidence を読みます。',
+        'handoff.statusWaiting': 'pack status：待機中',
+        'handoff.batchTitle': 'Phase 15A batch-generate',
+        'handoff.batchDescription': 'batch JSON に対して local_batch_generate_only を実行します。Provider 呼び出し、SNS 投稿はありません。',
+        'handoff.zipTitle': 'ZIP handoff',
+        'handoff.zipDescription': 'ローカル ZIP を export し、final inspect を実行し、手動引き渡し用 download links を表示します。',
+        'field.masterImagePath': 'Master image パス',
+        'field.identityLock': 'Identity lock',
+        'field.handoffOutput': 'Handoff 出力',
+        'field.generatedPlatform': '生成画像プラットフォーム',
+        'field.generatedImagePath': '生成画像パス',
+        'field.renderer': 'Renderer',
+        'field.rasterPlatform': 'Raster プラットフォーム',
+        'field.maintenanceOutputRoot': 'メンテナンス出力ルート',
+        'field.maxAgeDays': '最大保存日数',
+        'field.cleanupCandidateIds': 'Cleanup candidate IDs',
+        'field.cleanupEvidenceOutput': 'Cleanup evidence 出力',
+        'field.batchFilePath': 'Batch ファイルパス',
+        'field.batchId': 'Batch ID',
+        'action.attachMasterImage': 'master image を添付',
+        'action.renderReferenceCrops': 'reference crops をレンダリング',
+        'action.inspectEvidence': 'evidence を検査',
+        'action.exportPrompts': 'prompts を export',
+        'action.attachGeneratedImage': '生成画像を添付',
+        'action.prepareRasterPreviews': 'raster previews を準備',
+        'action.renderPng': 'PNG をレンダリング',
+        'action.generateContactSheet': 'contact sheet を生成',
+        'action.refreshOutputsMaintenance': 'outputs maintenance を更新',
+        'action.applyOutputsCleanup': 'outputs cleanup を適用',
+        'action.generateBatch': 'batch を生成',
+        'action.refreshBatchStatus': 'Batch 状態',
+        'action.exportZip': 'ZIP を export',
+        'action.inspectPack': 'pack を検査',
+        'result.evidenceWaiting': 'evidence actions：待機中',
+        'result.qaWaiting': 'QA result：待機中',
+        'result.outputsMaintenanceWaiting': 'outputs maintenance：report-only、待機中',
+        'result.batchWaiting': 'batch result：待機中',
+        'result.inspectWaiting': 'inspect result：待機中',
+        'handoff.explicitApproval': '明示的承認のみ · rollback_notes 必須',
+        'footer.localOnly': '静的 HTML prototype。localhost 相対呼び出しのみ。ディスクから直接確認、または dashboard shell で live health/registry check ができます。',
       },
       en: {
         'language.eyebrow': 'Language',
@@ -335,6 +553,115 @@ source_metadata: ...</pre></article>
         'guardrail.body': '<strong>No provider calls.</strong> Relative localhost endpoints only. No credential storage, no account posting, no public host binding.',
         'prompt.cardTitle': 'Prompt language preview',
         'prompt.cardBody': 'Choose the language used for prompt evidence handed to Image Bot or future image agents.',
+        'nav.brief': '01 · Brief',
+        'nav.platforms': '02 · Platforms',
+        'nav.evidence': '03 · Evidence',
+        'nav.qa': '04 · QA',
+        'nav.handoff': '05 · Handoff',
+        'timeline.briefDraft': 'Brief Draft',
+        'timeline.packGenerated': 'Pack Generated',
+        'timeline.promptEvidence': 'Prompt Evidence',
+        'timeline.generatedAssets': 'Generated Assets',
+        'timeline.finalInspect': 'Final Inspect',
+        'brief.eyebrow': 'Campaign brief form',
+        'brief.title': 'Schema-valid starter campaign',
+        'brief.fieldsTitle': 'Brief fields',
+        'brief.description': 'Fill this form when the dashboard shell is running. It posts to the local backend and writes a schema-valid campaign draft.',
+        'field.campaignId': 'Campaign ID',
+        'field.brandName': 'Brand name',
+        'field.preset': 'Preset',
+        'field.outputRoot': 'Output root',
+        'field.topic': 'Topic',
+        'field.campaignPath': 'Campaign path',
+        'action.draftCampaign': 'Draft campaign',
+        'action.generatePack': 'Generate pack',
+        'action.refreshStatus': 'Refresh status',
+        'draftEndpoint.title': 'Draft endpoint',
+        'draftEndpoint.description': 'Wraps the CLI and writes a local campaign JSON draft.',
+        'draftEndpoint.waiting': 'draft result: waiting for local action',
+        'copyCommand.title': 'Copy command',
+        'copyCommand.description': 'Use this when running without the backend shell.',
+        'copy.button': 'Copy',
+        'copy.copied': 'Copied',
+        'platforms.eyebrow': 'Platform selection from registries',
+        'platforms.title': 'Aliases, templates, and media requirements',
+        'platforms.registriesNotLoaded': 'registries: not loaded',
+        'platforms.registryTitle': 'Registry endpoint',
+        'platforms.registryDescription': 'Reads campaign presets, aliases, templates, prompt presets, and adapter media requirements.',
+        'platforms.canvasTitle': 'Canvas contract',
+        'platforms.canvasDescription': 'Platform cards should be derived from registries, not frontend constants.',
+        'evidence.eyebrow': 'Prompt evidence preview',
+        'evidence.title': 'Review before image handoff',
+        'evidence.travelTitle': 'Travel sample',
+        'evidence.travelDescription': 'Prompt evidence ready. Two platform packets, alt text, must-show, and must-avoid lists are reviewable.',
+        'evidence.productTitle': 'Product sample',
+        'evidence.productDescription': 'Reference-lock optional. Attach a master image before downstream handoff for SKU consistency.',
+        'evidence.commandsTitle': 'Evidence commands',
+        'evidence.connectedTitle': 'Connected image handoff',
+        'evidence.connectedDescription': 'Run local evidence checks, export safe prompt handoff files, then import reviewed raster images.',
+        'qa.eyebrow': 'QA contact sheet viewer',
+        'qa.title': 'Dimensions, hashes, crops, generated assets',
+        'qa.contactSheetTitle': 'Contact sheet',
+        'qa.contactSheetDescription': 'Shows rendered PNGs, safe-area context, reference crops, and generated asset cards.',
+        'qa.generatedAssetsTitle': 'Generated assets',
+        'qa.generatedAssetsDescription': 'Imported returned PNGs must match template-registry canvas and manifest hashes.',
+        'qa.viewerTitle': 'QA viewer',
+        'qa.viewerDescription': 'Render previews, generate the contact sheet, and inspect manifest/readiness without leaving localhost.',
+        'qa.artifactViewersTitle': 'Artifact viewers',
+        'qa.artifactViewersDescription': 'Local file responses from the dashboard backend; no external storage.',
+        'handoff.eyebrow': 'Export handoff controls',
+        'handoff.title': 'Bundle, ZIP, inspect, deliver manually',
+        'handoff.humanApproval': 'human approval',
+        'handoff.healthTitle': 'Health',
+        'handoff.healthDescription': 'Confirms localhost shell and non-actions.',
+        'handoff.maintenanceTitle': 'Outputs maintenance',
+        'handoff.maintenanceDescription': 'Report-only disk usage and cleanup candidates for local outputs. No files are deleted.',
+        'handoff.internalOpsTitle': 'Internal ops',
+        'handoff.internalOpsDescription': 'localhost-only service template, tunnel command, and smoke test are ready for internal operators.',
+        'handoff.generateTitle': 'Generate',
+        'handoff.generateDescription': 'Wraps local dry-run generation and HTML preview output.',
+        'handoff.generateWaiting': 'generate result: waiting',
+        'handoff.statusTitle': 'Status',
+        'handoff.statusDescription': 'Reads manifest and prompt evidence for current workflow state.',
+        'handoff.statusWaiting': 'pack status: waiting',
+        'handoff.batchTitle': 'Phase 15A batch-generate',
+        'handoff.batchDescription': 'Runs local_batch_generate_only for a batch JSON file. No provider calls. No social platform posting.',
+        'handoff.zipTitle': 'ZIP handoff',
+        'handoff.zipDescription': 'Exports a local ZIP, runs final inspect, and exposes download links for manual delivery.',
+        'field.masterImagePath': 'Master image path',
+        'field.identityLock': 'Identity lock',
+        'field.handoffOutput': 'Handoff output',
+        'field.generatedPlatform': 'Generated platform',
+        'field.generatedImagePath': 'Generated image path',
+        'field.renderer': 'Renderer',
+        'field.rasterPlatform': 'Raster platform',
+        'field.maintenanceOutputRoot': 'Output root',
+        'field.maxAgeDays': 'Max age days',
+        'field.cleanupCandidateIds': 'Cleanup candidate IDs',
+        'field.cleanupEvidenceOutput': 'Cleanup evidence output',
+        'field.batchFilePath': 'Batch file path',
+        'field.batchId': 'Batch ID',
+        'action.attachMasterImage': 'Attach master image',
+        'action.renderReferenceCrops': 'Render reference crops',
+        'action.inspectEvidence': 'Inspect evidence',
+        'action.exportPrompts': 'Export prompts',
+        'action.attachGeneratedImage': 'Attach generated image',
+        'action.prepareRasterPreviews': 'Prepare raster previews',
+        'action.renderPng': 'Render PNG',
+        'action.generateContactSheet': 'Contact sheet',
+        'action.refreshOutputsMaintenance': 'Refresh outputs maintenance',
+        'action.applyOutputsCleanup': 'Apply outputs cleanup',
+        'action.generateBatch': 'Generate batch',
+        'action.refreshBatchStatus': 'Batch status',
+        'action.exportZip': 'Export ZIP',
+        'action.inspectPack': 'Inspect pack',
+        'result.evidenceWaiting': 'evidence actions: waiting',
+        'result.qaWaiting': 'QA result: waiting',
+        'result.outputsMaintenanceWaiting': 'outputs maintenance: report-only, waiting',
+        'result.batchWaiting': 'batch result: waiting',
+        'result.inspectWaiting': 'inspect result: waiting',
+        'handoff.explicitApproval': 'explicit approval only · rollback_notes required',
+        'footer.localOnly': 'Static HTML prototype. Relative localhost calls only. Open directly from disk for review or with the dashboard shell for live health/registry checks.',
       },
     };
     const PROMPT_LANGUAGE_PREVIEWS = {
@@ -351,7 +678,8 @@ source_metadata: ...</pre></article>
       const lang = DASHBOARD_LANGUAGES.includes(language) ? language : 'zh-TW';
       document.documentElement.lang = lang;
       document.querySelectorAll('[data-i18n]').forEach((node) => {
-        const value = DASHBOARD_I18N[lang]?.[node.dataset.i18n];
+        const key = node.dataset.i18n;
+        const value = DASHBOARD_I18N[lang]?.[key];
         if (value) node.innerHTML = value;
       });
       const uiSelect = document.getElementById('uiLanguageSelect');
@@ -373,8 +701,10 @@ source_metadata: ...</pre></article>
       button.addEventListener('click', async () => {
         const command = button.parentElement.querySelector('.command')?.textContent?.trim() || '';
         if (navigator.clipboard && command) await navigator.clipboard.writeText(command);
-        button.textContent = 'Copied';
-        setTimeout(() => { button.textContent = 'Copy'; }, 900);
+        const lang = document.documentElement.lang || 'zh-TW';
+        button.dataset.i18nKey = 'copy.button';
+        button.textContent = DASHBOARD_I18N[lang]?.['copy.copied'] || 'Copied';
+        setTimeout(() => { button.textContent = DASHBOARD_I18N[lang]?.[button.dataset.i18nKey] || 'Copy'; }, 900);
       });
     });
     const resultText = (id, payload) => {

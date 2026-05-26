@@ -189,6 +189,26 @@ The smoke creates deterministic old local outputs, clicks:
 
 Evidence includes `phase27-cleanup-dashboard-smoke.json`, screenshot PNG, `cleanup_evidence_sha256`, `cleanup_candidates_visible`, `deleted_items_visible`, `archive_deleted`, and `pack_preserved`. Non-actions remain: no provider calls, no social platform publishing, no credential storage, no public hosting, and no production service changes.
 
+## Phase 29 — Full interface i18n coverage
+
+Manual dashboard inspection found that only the top language controls, hero, guardrail, and Prompt preview were translated; framework copy such as `01 · Brief`, `02 · Platforms`, timeline labels, form/action labels, QA/handoff copy, and maintenance controls remained hard-coded.
+
+Regression gate:
+
+```bash
+pytest tests/test_phase29_dashboard_full_i18n_coverage.py -q
+```
+
+Expected coverage:
+
+- UI languages: `zh-TW`, `en`, `ja`.
+- Prompt languages: `zh-TW`, `en`, `ja`.
+- Dashboard framework copy uses `data-i18n` keys for navigation, status timeline, panel headings, descriptions, labels, action buttons, result placeholders, maintenance/handoff text, and footer.
+- Copy-button feedback is language-aware.
+- Prompt-language preview remains independent from UI-language switching.
+
+Live verification can be done by opening `http://127.0.0.1:8765`, switching the interface selector to English/Japanese, and confirming nav/status/brief/buttons/footer update without reloading. Non-actions remain: no provider calls, no social platform publishing, no credential storage, no public hosting, and no production service changes.
+
 ## Phase 17A — Publishing adapter skeleton dry-run
 
 Phase 17A introduces a publishing-adapter skeleton without enabling publishing. Operators can run:
