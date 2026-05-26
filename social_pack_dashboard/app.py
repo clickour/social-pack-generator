@@ -5,9 +5,11 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
+
+from social_pack_dashboard.outputs_maintenance import build_report
 
 from . import __version__
 from .cli_bridge import CliBridgeError, run_social_pack
@@ -195,6 +197,29 @@ def create_app() -> FastAPI:
         payload = read_registries()
         payload["non_actions"] = DASHBOARD_NON_ACTIONS
         return payload
+
+    @app.get("/api/maintenance/outputs")
+    def outputs_maintenance(
+        request: Request,
+        output_root: str = Query(default="outputs"),
+        max_age_days: int = Query(default=30, ge=1),
+    ) -> dict[str, Any]:
+        forbidden_apply_params = {"apply", "delete", "cleanup", "confirm"}
+        present = sorted(forbidden_apply_params & set(request.query_params.keys()))
+        if present:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "ok": False,
+                    "error": f"outputs maintenance endpoint is report-only; unsupported apply-like params: {','.join(present)}",
+                    "mode": "report-only",
+                    "non_actions": ["no deletion performed", *DASHBOARD_NON_ACTIONS],
+                },
+            )
+        report = build_report(Path(output_root), max_age_days)
+        report["dashboard_endpoint"] = "GET /api/maintenance/outputs"
+        report["non_actions"] = list(dict.fromkeys([*report.get("non_actions", []), *DASHBOARD_NON_ACTIONS]))
+        return report
 
     @app.post("/api/campaigns/draft")
     def campaign_draft(request: CampaignDraftRequest) -> dict[str, Any]:

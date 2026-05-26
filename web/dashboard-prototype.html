@@ -158,6 +158,7 @@
     <span hidden data-step="phase-15b-batch-run"></span>
     <span hidden data-step="phase-18-dashboard-i18n">zh-TW ja en prompt language selector</span>
     <span hidden data-step="phase-19-internal-ops">localhost-only internal ops service smoke</span>
+    <span hidden data-step="phase-23-dashboard-maintenance">GET /api/maintenance/outputs report-only cleanup candidates No files are deleted</span>
     <section class="language-bar" aria-label="Language controls">
       <div>
         <p class="eyebrow" data-i18n="language.eyebrow">語言 / Language</p>
@@ -279,6 +280,7 @@ source_metadata: ...</pre></article>
           <div class="panel-head"><div><p class="eyebrow">Export handoff controls</p><h2>Bundle, ZIP, inspect, deliver manually</h2></div><span class="metric">human approval</span></div>
           <div class="grid">
             <article class="endpoint" data-endpoint="GET /health"><h3>Health</h3><p>Confirms localhost shell and non-actions.</p><code>GET /health</code></article>
+            <article class="endpoint" data-step="phase-23-dashboard-maintenance" data-endpoint="GET /api/maintenance/outputs"><h3>Outputs maintenance</h3><p>Report-only disk usage and cleanup candidates for local outputs. No files are deleted.</p><code>GET /api/maintenance/outputs</code><div class="field-grid"><label>Output root<input name="maintenance_output_root" value="outputs"></label><label>Max age days<input name="maintenance_max_age_days" value="30"></label></div><div class="actions"><button type="button" id="refreshOutputsMaintenance">Refresh outputs maintenance</button></div><pre class="result" id="outputsMaintenanceResult" aria-live="polite">outputs maintenance: report-only, waiting</pre></article>
             <article class="endpoint" data-step="phase-19-internal-ops"><h3>Internal ops</h3><p id="internalOpsStatus">localhost-only service template, tunnel command, and smoke test are ready for internal operators.</p><div class="copy-row"><code class="command" id="copyTunnelCommand">ssh -L 8765:127.0.0.1:8765 hero4090Ai</code><button data-command-action="copy">Copy</button></div><div class="copy-row"><code class="command">systemctl --user status social-pack-dashboard.service</code><button data-command-action="copy">Copy</button></div><div class="copy-row"><code class="command">python3 scripts/internal_dashboard_smoke.py</code><button data-command-action="copy">Copy</button></div></article>
             <article class="endpoint" data-endpoint="POST /api/packs/generate"><h3>Generate</h3><p>Wraps local dry-run generation and HTML preview output.</p><code>POST /api/packs/generate</code><pre class="result" id="generateResult" aria-live="polite">generate result: waiting</pre></article>
             <article class="endpoint" data-endpoint="GET /api/packs/{campaign_id}/status"><h3>Status</h3><p>Reads manifest and prompt evidence for current workflow state.</p><code>GET /api/packs/{campaign_id}/status</code><pre class="result" id="packStatus" aria-live="polite">pack status: waiting</pre></article>
@@ -406,6 +408,8 @@ source_metadata: ...</pre></article>
         prompt_language: documentFieldValue('prompt_language', 'zh-TW'),
         batch_path: documentFieldValue('batch_path', 'outputs/phase15-batch.json'),
         batch_id: documentFieldValue('batch_id', 'phase15-local-batch-001'),
+        maintenance_output_root: documentFieldValue('maintenance_output_root', 'outputs'),
+        maintenance_max_age_days: documentFieldValue('maintenance_max_age_days', '30'),
       };
     }
     function packDir() {
@@ -519,6 +523,24 @@ source_metadata: ...</pre></article>
       resultText('batchResult', result);
       return result;
     }
+    async function refreshOutputsMaintenance() {
+      const payload = formPayload();
+      const outputRoot = encodeURIComponent(payload.maintenance_output_root || 'outputs');
+      const maxAgeDays = encodeURIComponent(payload.maintenance_max_age_days || '30');
+      const response = await fetch(`/api/maintenance/outputs?output_root=${outputRoot}&max_age_days=${maxAgeDays}`, { cache: 'no-store' });
+      const result = await response.json();
+      renderOutputsMaintenance(result);
+      return result;
+    }
+    function renderOutputsMaintenance(payload) {
+      resultText('outputsMaintenanceResult', {
+        ok: payload.ok,
+        mode: payload.mode || 'report-only',
+        totals: payload.totals,
+        cleanup_candidates: payload.cleanup_candidates ? payload.cleanup_candidates.length : 0,
+        non_actions: payload.non_actions,
+      });
+    }
     function renderPackStatus(payload) {
       resultText('packStatus', {
         ok: payload.ok,
@@ -548,6 +570,7 @@ source_metadata: ...</pre></article>
     document.getElementById('refreshStatus')?.addEventListener('click', () => refreshPackStatus().catch((error) => resultText('packStatus', String(error))));
     document.getElementById('generateBatch')?.addEventListener('click', () => generateBatchFromFile().catch((error) => resultText('batchResult', String(error))));
     document.getElementById('refreshBatchStatus')?.addEventListener('click', () => refreshBatchStatus().catch((error) => resultText('batchResult', String(error))));
+    document.getElementById('refreshOutputsMaintenance')?.addEventListener('click', () => refreshOutputsMaintenance().catch((error) => resultText('outputsMaintenanceResult', String(error))));
     document.getElementById('inspectEvidence')?.addEventListener('click', () => runPackAction('inspect-evidence').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
     document.getElementById('exportPrompts')?.addEventListener('click', () => runPackAction('export-image-prompts').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
     document.getElementById('attachGeneratedImage')?.addEventListener('click', () => runPackAction('attach-generated-image').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));

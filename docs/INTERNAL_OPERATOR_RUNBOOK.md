@@ -229,3 +229,30 @@ Policy:
 - No credential storage.
 
 If cleanup is later approved, create a separate explicit apply phase with backup/hash evidence first. Do not add deletion behavior to the report command.
+
+## Phase 23 dashboard outputs maintenance view
+
+The localhost dashboard exposes the Phase 22 report through a read-only API and a dashboard card. Use it to refresh outputs maintenance status from the browser without leaving the internal dashboard.
+
+API:
+
+```text
+GET /api/maintenance/outputs?output_root=outputs&max_age_days=30
+```
+
+Dashboard action:
+
+```text
+refresh outputs maintenance
+```
+
+Policy:
+
+- The endpoint is `report-only`.
+- Cleanup candidates are displayed for operator review only.
+- No files are deleted.
+- No public hosting.
+- No provider calls.
+- No social platform publishing.
+- No credential storage.
+- Delete/apply-like query parameters are rejected.
