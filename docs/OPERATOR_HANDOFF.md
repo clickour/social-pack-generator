@@ -198,3 +198,16 @@ python3 scripts/release_evidence_bundle.py --phase phase17f --output-dir outputs
 ```
 
 Record the returned `archive_sha256` in the final delivery note.
+
+## Phase 28 — operator acceptance and service-level smoke
+
+Use the final internal acceptance bundle before calling the localhost operator workflow finished:
+
+```bash
+cd /data/projects/social-pack-generator
+python3 scripts/phase28_operator_acceptance.py --json
+```
+
+This service-level smoke summarizes operator acceptance across dashboard service status, localhost smoke, watchdog quiet-ok behavior, and outputs maintenance digest status. Success is reported as `acceptance_ready: true`.
+
+Non-actions remain required: No provider calls, No social platform publishing, No credential storage, and no public hosting.

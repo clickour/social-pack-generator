@@ -338,3 +338,30 @@ Digest fields:
 - No provider calls
 - No social platform publishing
 - No credential storage
+
+## Phase 28 operator acceptance and service-level smoke
+
+Run the closing internal acceptance bundle after service persistence, watchdog, cleanup apply, and maintenance digest are all in place:
+
+```bash
+cd /data/projects/social-pack-generator
+python3 scripts/phase28_operator_acceptance.py --json
+```
+
+This wrapper calls:
+
+- `python3 scripts/dashboard_service_status.py --json`
+- `python3 scripts/internal_dashboard_smoke.py`
+- `python3 scripts/dashboard_health_watchdog.py --quiet-ok`
+- `python3 scripts/outputs_maintenance_digest.py --quiet-ok`
+- `python3 scripts/outputs_maintenance_digest.py --output-root outputs --max-age-days 30 --json`
+
+Expected bundle fields:
+
+- `service_status`
+- `localhost_smoke`
+- `watchdog_quiet_ok`
+- `outputs_digest`
+- `acceptance_ready`
+
+Policy remains local-only: No public hosting, No provider calls, No social platform publishing, No credential storage, and no production service changes.

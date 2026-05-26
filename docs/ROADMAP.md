@@ -238,3 +238,14 @@ Phase 27 freezes the dashboard cleanup apply gate with a real browser smoke over
 - Drive report-only refresh, explicit apply, and evidence capture from the browser.
 - Record `phase27-cleanup-dashboard-smoke.json`, screenshot PNG, `cleanup_evidence_sha256`, `cleanup_candidates_visible`, `deleted_items_visible`, `archive_deleted`, and `pack_preserved`.
 - Preserve local-only boundaries: No provider calls, No social platform publishing, No credential storage, No public hosting, and no production service changes.
+
+## Step 28 — Operator acceptance and service-level smoke
+
+Phase 28 closes the internal operator loop with one acceptance bundle over the localhost dashboard stack.
+
+- Add `python3 scripts/phase28_operator_acceptance.py --json`.
+- Summarize dashboard service status.
+- Summarize localhost smoke.
+- Verify watchdog quiet-ok behavior.
+- Summarize outputs maintenance digest.
+- Report `acceptance_ready` when the internal operator stack is healthy.
