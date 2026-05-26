@@ -225,3 +225,6 @@ Phase 17D consolidates local operator usage into `docs/OPERATOR_HANDOFF.md`, lin
 ## Step 17E — Production deployment prep
 
 Phase 17E adds `docs/PRODUCTION_DEPLOYMENT_PREP.md` as a no-deploy readiness checklist for localhost binding, health check expectations, Mac Pro M5 / 4TSSD archive strategy, rollback planning, and preflight gates. It does not perform public hosting, DNS changes, provider calls, social platform publishing, or credential storage.
+## Step 17F — Release evidence bundle
+
+Phase 17F adds `scripts/release_evidence_bundle.py` to package operator docs, production prep notes, smoke evidence, git head, gate commands, and `archive_sha256` into a local release evidence archive for handoff.

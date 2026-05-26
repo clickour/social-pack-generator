@@ -189,3 +189,12 @@ That is expected. `publish-dry-run` must remain blocked until a future explicitl
 ## Production preparation reference
 
 Phase 17E production readiness planning is documented in `docs/PRODUCTION_DEPLOYMENT_PREP.md`. It is preparation only: no deploy, no public hosting, no DNS changes, no provider calls, no social platform publishing, and no credential storage.
+## Phase 17F release evidence bundle
+
+Build a local handoff bundle with:
+
+```bash
+python3 scripts/release_evidence_bundle.py --phase phase17f --output-dir outputs/phase17f-release-evidence
+```
+
+Record the returned `archive_sha256` in the final delivery note.
