@@ -78,9 +78,13 @@
     h2, h3 { margin: 0; letter-spacing: -0.035em; }
     p, li { color: var(--muted); line-height: 1.54; font-size: 15px; }
     .hero p { max-width: 630px; margin: 12px 0 0; }
-    .guardrail { border-radius: 28px; padding: 22px; }
+    .guardrail { border-radius: 28px; padding: 12px 14px; }
     .guardrail strong { color: var(--coral); }
     .beginner-guide { border-radius: 28px; padding: 12px 14px; margin: 0 0 10px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(73,50,28,0.82), rgba(38,29,19,0.88)); box-shadow: var(--shadow); }
+    .beginner-guide summary { list-style: none; cursor: pointer; }
+    .beginner-guide summary::-webkit-details-marker { display: none; }
+    .guide-summary { display: block; }
+    .guide-body { margin-top: 8px; }
     .beginner-guide h2 { margin-bottom: 8px; }
     .beginner-guide p { margin: 0 0 8px; }
     .beginner-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 0; }
@@ -96,8 +100,8 @@
     .advanced-settings summary { cursor: pointer; color: var(--gold); font-weight: 700; }
     .advanced-settings p { margin: 8px 0 12px; color: var(--muted); }
     .advanced-settings .grid.two { margin-top: 10px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
-    .chip { border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px; color: var(--ink); background: rgba(255,255,255,0.045); font-size: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip { border: 1px solid var(--line); border-radius: 999px; padding: 5px 8px; color: var(--ink); background: rgba(255,255,255,0.045); font-size: 11px; }
     .workspace { border-radius: 32px; padding: 12px; display: grid; grid-template-columns: 1fr; gap: 12px; }
     nav.section-tabs.compact-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; align-content: stretch; }
     nav.section-tabs.compact-tabs button {
@@ -139,7 +143,7 @@
     .endpoint code { color: var(--aqua); font-family: "Courier New", monospace; font-size: 13px; }
     .pack-card[data-pack-state="prompt_evidence_ready"] { border-color: rgba(159,189,131,0.58); }
     .metric { display: inline-block; margin: 5px 5px 0 0; padding: 6px 9px; border-radius: 999px; background: rgba(255,255,255,0.055); color: var(--ink); font-size: 12px; }
-    .status-line { color: var(--aqua); font-family: "Courier New", monospace; font-size: 12px; margin-top: 10px; }
+    .status-line { color: var(--aqua); font-family: "Courier New", monospace; font-size: 11px; margin-top: 6px; }
     pre.result { border: 1px solid rgba(131,212,199,0.22); border-radius: 16px; background: rgba(0,0,0,0.24); color: var(--aqua); padding: 12px; min-height: 74px; overflow: auto; white-space: pre-wrap; font-size: 12px; }
     .option-list { display: grid; gap: 8px; margin-top: 10px; }
     .option-list label { grid-template-columns: auto 1fr; display: grid; align-items: center; }
@@ -216,17 +220,18 @@
       </aside>
     </header>
 
-    <section class="beginner-guide compact" aria-label="Beginner step-by-step guide">
-      <p class="eyebrow" data-i18n="guide.eyebrow">Step-by-step guide</p>
-      <h2 data-i18n="guide.title">先照著這 4 步走就可以</h2>
-      <p data-i18n="guide.body">只做必要的事：填 Brief、選 Platforms、看 Evidence、做 QA。</p>
-      <div class="beginner-steps compact-steps">
-        <div><strong>1</strong><span data-i18n="guide.step1">先填 Brief：Campaign ID、品牌名稱、主題。</span></div>
-        <div><strong>2</strong><span data-i18n="guide.step2">再選 Platforms：勾選你要生成的素材包。</span></div>
-        <div><strong>3</strong><span data-i18n="guide.step3">看 Evidence：確認 prompt、參考圖與限制條件。</span></div>
-        <div><strong>4</strong><span data-i18n="guide.step4">做 QA：檢查尺寸、contact sheet、manifest。</span></div>
+    <details class="beginner-guide compact" aria-label="Beginner step-by-step guide">
+      <summary class="guide-summary"><span class="eyebrow" data-i18n="guide.eyebrow">Step-by-step guide</span><h2 data-i18n="guide.title">先照著這 4 步走就可以</h2></summary>
+      <div class="guide-body">
+        <p data-i18n="guide.body">只做必要的事：填 Brief、選 Platforms、看 Evidence、做 QA。</p>
+        <div class="beginner-steps compact-steps">
+          <div><strong>1</strong><span data-i18n="guide.step1">先填 Brief：Campaign ID、品牌名稱、主題。</span></div>
+          <div><strong>2</strong><span data-i18n="guide.step2">再選 Platforms：勾選你要生成的素材包。</span></div>
+          <div><strong>3</strong><span data-i18n="guide.step3">看 Evidence：確認 prompt、參考圖與限制條件。</span></div>
+          <div><strong>4</strong><span data-i18n="guide.step4">做 QA：檢查尺寸、contact sheet、manifest。</span></div>
+        </div>
       </div>
-    </section>
+    </details>
 
     <section class="workspace" aria-label="Dashboard workspace">
       <nav class="section-tabs compact-tabs" aria-label="Dashboard sections">

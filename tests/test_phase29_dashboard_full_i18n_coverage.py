@@ -191,3 +191,21 @@ def test_phase29_hero_is_not_overly_tall() -> None:
     assert '.hero { border-radius: 26px; padding: 20px; min-height: 160px; position: relative; overflow: hidden; }' in text
     assert 'h1 { max-width: 760px; margin: 0; font-size: clamp(34px, 4.8vw, 64px); line-height: 0.94; letter-spacing: -0.07em; }' in text
     assert '.hero p { max-width: 630px; margin: 12px 0 0; }' in text
+
+
+def test_phase29_guardrail_is_compact_info_strip() -> None:
+    text = PROTOTYPE.read_text(encoding="utf-8")
+    assert '.guardrail { border-radius: 28px; padding: 12px 14px; }' in text
+    assert '.guardrail strong { color: var(--coral); }' in text
+    assert '.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }' in text
+    assert '.chip { border: 1px solid var(--line); border-radius: 999px; padding: 5px 8px; color: var(--ink); background: rgba(255,255,255,0.045); font-size: 11px; }' in text
+    assert '.status-line { color: var(--aqua); font-family: "Courier New", monospace; font-size: 11px; margin-top: 6px; }' in text
+
+
+def test_phase29_beginner_guide_is_collapsed_by_default() -> None:
+    text = PROTOTYPE.read_text(encoding="utf-8")
+    assert '<details class="beginner-guide compact" aria-label="Beginner step-by-step guide">' in text
+    assert '<summary class="guide-summary">' in text
+    assert 'data-i18n="guide.eyebrow"' in text
+    assert '<div class="guide-body">' in text
+    assert '<details class="beginner-guide compact" aria-label="Beginner step-by-step guide" open>' not in text
