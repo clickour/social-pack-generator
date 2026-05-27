@@ -119,17 +119,17 @@
     .panel-stack { min-width: 0; }
     section[data-panel] { display: none; }
     section[data-panel].active { display: block; }
-    .panel-head { display: flex; gap: 18px; align-items: start; justify-content: space-between; margin: 4px 4px 16px; }
+    .panel-head { display: flex; gap: 12px; align-items: start; justify-content: space-between; margin: 4px 4px 10px; }
     .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
     .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .card, .endpoint, .pack-card, .qa-card { border-radius: 22px; padding: 18px; min-height: 170px; position: relative; overflow: hidden; }
+    .card, .endpoint, .pack-card, .qa-card { border-radius: 22px; padding: 14px; min-height: 150px; position: relative; overflow: hidden; }
     .card::before { content: attr(data-index); position: absolute; top: 8px; right: 14px; color: rgba(247,198,110,0.12); font-size: 54px; font-weight: 900; }
-    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 12px; }
-    .fake-field, input, select, textarea { border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); padding: 11px; color: var(--ink); background: rgba(255,255,255,0.035); font: inherit; font-size: 12px; width: 100%; }
-    textarea { min-height: 86px; resize: vertical; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+    .fake-field, input, select, textarea { border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); padding: 10px; color: var(--ink); background: rgba(255,255,255,0.035); font: inherit; font-size: 12px; width: 100%; }
+    textarea { min-height: 72px; resize: vertical; }
     label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
-    .actions button { border: 0; border-radius: 14px; background: var(--gold); color: #241405; padding: 11px 14px; font-weight: 700; cursor: pointer; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .actions button { border: 0; border-radius: 14px; background: var(--gold); color: #241405; padding: 9px 12px; font-weight: 700; cursor: pointer; }
     .actions button.primary { background: linear-gradient(180deg, #f7c66e, #dca34c); color: #1d150b; box-shadow: 0 10px 24px rgba(220,163,76,0.22); }
     .actions button.secondary { background: rgba(255,255,255,0.08); color: var(--ink); border: 1px solid rgba(247,198,110,0.22); }
     .span-2 { grid-column: span 2; }
@@ -137,8 +137,8 @@
     .copy-row { display: flex; gap: 8px; align-items: stretch; margin-top: 10px; }
     .copy-row .command { flex: 1; margin-top: 0; }
     .copy-row button { border: 0; border-radius: 14px; background: var(--gold); color: #241405; padding: 0 13px; font-weight: 700; cursor: pointer; }
-    .status { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 16px 0; }
-    .status span { border-radius: 16px; border: 1px solid rgba(247,198,110,0.2); padding: 12px; color: var(--muted); background: rgba(0,0,0,0.18); font-size: 12px; }
+    .status { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 10px 0; }
+    .status span { border-radius: 14px; border: 1px solid rgba(247,198,110,0.2); padding: 8px 10px; color: var(--muted); background: rgba(0,0,0,0.18); font-size: 11px; }
     .status span.done { color: var(--ink); background: rgba(159,189,131,0.18); border-color: rgba(159,189,131,0.48); }
     .endpoint code { color: var(--aqua); font-family: "Courier New", monospace; font-size: 13px; }
     .pack-card[data-pack-state="prompt_evidence_ready"] { border-color: rgba(159,189,131,0.58); }

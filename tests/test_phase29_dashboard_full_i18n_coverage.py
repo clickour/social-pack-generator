@@ -176,6 +176,19 @@ def test_phase29_workspace_tabs_are_horizontal_and_compact() -> None:
     assert '.hero { border-radius: 26px; padding: 20px; min-height: 160px;' in text
 
 
+def test_phase29_workspace_panel_is_compact() -> None:
+    text = PROTOTYPE.read_text(encoding="utf-8")
+    assert '.panel-head { display: flex; gap: 12px; align-items: start; justify-content: space-between; margin: 4px 4px 10px; }' in text
+    assert '.status { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 10px 0; }' in text
+    assert '.status span { border-radius: 14px; border: 1px solid rgba(247,198,110,0.2); padding: 8px 10px; color: var(--muted); background: rgba(0,0,0,0.18); font-size: 11px; }' in text
+    assert '.card, .endpoint, .pack-card, .qa-card { border-radius: 22px; padding: 14px; min-height: 150px; position: relative; overflow: hidden; }' in text
+    assert '.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }' in text
+    assert '.fake-field, input, select, textarea { border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); padding: 10px; color: var(--ink); background: rgba(255,255,255,0.035); font: inherit; font-size: 12px; width: 100%; }' in text
+    assert 'textarea { min-height: 72px; resize: vertical; }' in text
+    assert '.actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }' in text
+    assert '.actions button { border: 0; border-radius: 14px; background: var(--gold); color: #241405; padding: 9px 12px; font-weight: 700; cursor: pointer; }' in text
+
+
 def test_phase29_top_intro_is_more_compact() -> None:
     text = PROTOTYPE.read_text(encoding="utf-8")
     assert '.beginner-guide { border-radius: 28px; padding: 12px 14px; margin: 0 0 10px;' in text
