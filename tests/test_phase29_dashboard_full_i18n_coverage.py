@@ -165,3 +165,29 @@ def test_phase29_only_brief_panel_is_visible_on_first_load() -> None:
     for panel in ['platforms', 'evidence', 'qa', 'handoff']:
         assert f'data-panel="{panel}"' in text
         assert f'data-panel="{panel}" class="active"' not in text
+
+
+def test_phase29_workspace_tabs_are_horizontal_and_compact() -> None:
+    text = PROTOTYPE.read_text(encoding="utf-8")
+    assert 'class="section-tabs compact-tabs"' in text
+    assert 'nav.section-tabs.compact-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;' in text
+    assert 'nav.section-tabs.compact-tabs button {' in text
+    assert 'padding: 9px 10px;' in text
+    assert '.hero { border-radius: 26px; padding: 20px; min-height: 160px;' in text
+
+
+def test_phase29_top_intro_is_more_compact() -> None:
+    text = PROTOTYPE.read_text(encoding="utf-8")
+    assert '.beginner-guide { border-radius: 28px; padding: 12px 14px; margin: 0 0 10px;' in text
+    assert '.beginner-guide p { margin: 0 0 8px; }' in text
+    assert '.compact-steps div { border: 1px solid rgba(247,198,110,0.18); border-radius: 16px; padding: 10px;' in text
+    assert '.compact-steps strong { display: block; color: var(--gold); margin-bottom: 4px;' in text
+    assert '.compact-steps span { display: block; color: var(--muted); font-size: 12px; line-height: 1.38; }' in text
+
+
+def test_phase29_hero_is_not_overly_tall() -> None:
+    text = PROTOTYPE.read_text(encoding="utf-8")
+    assert 'margin-bottom: 12px;' in text
+    assert '.hero { border-radius: 26px; padding: 20px; min-height: 160px; position: relative; overflow: hidden; }' in text
+    assert 'h1 { max-width: 760px; margin: 0; font-size: clamp(34px, 4.8vw, 64px); line-height: 0.94; letter-spacing: -0.07em; }' in text
+    assert '.hero p { max-width: 630px; margin: 12px 0 0; }' in text
