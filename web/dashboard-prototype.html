@@ -80,23 +80,19 @@
     .hero p { max-width: 630px; margin: 20px 0 0; }
     .guardrail { border-radius: 28px; padding: 22px; }
     .guardrail strong { color: var(--coral); }
-    .beginner-guide { border-radius: 28px; padding: 22px; margin: 0 0 18px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(73,50,28,0.82), rgba(38,29,19,0.88)); box-shadow: var(--shadow); }
+    .beginner-guide { border-radius: 28px; padding: 18px 20px; margin: 0 0 14px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(73,50,28,0.82), rgba(38,29,19,0.88)); box-shadow: var(--shadow); }
     .beginner-guide h2 { margin-bottom: 8px; }
-    .beginner-guide p { margin: 0 0 14px; }
+    .beginner-guide p { margin: 0 0 12px; }
     .beginner-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 0; }
     .beginner-steps li { border: 1px solid rgba(247,198,110,0.18); border-radius: 18px; padding: 14px; background: rgba(0,0,0,0.16); }
     .beginner-steps strong { display: block; color: var(--gold); margin-bottom: 7px; font-size: 13px; }
     .beginner-steps span { display: block; color: var(--muted); font-size: 13px; line-height: 1.46; }
     .beginner-steps em { display: block; margin-top: 8px; color: var(--ink); font-style: normal; font-size: 12px; }
-    .quick-start { border: 1px solid rgba(131,212,199,0.28); border-radius: 22px; padding: 18px; margin: 0 0 14px; background: rgba(0,0,0,0.18); }
-    .quick-start h3 { margin-bottom: 8px; }
-    .quick-start p { margin: 0 0 10px; }
-    .quick-start-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 0; }
-    .quick-start-list li { border: 1px solid rgba(247,198,110,0.16); border-radius: 16px; padding: 12px; background: rgba(255,255,255,0.03); }
-    .quick-start-list strong { display: block; color: var(--aqua); margin-bottom: 6px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
-    .quick-start-list span { color: var(--ink); font-size: 13px; line-height: 1.45; }
-    .quick-start-list em { display:block; margin-top:6px; color: var(--muted); font-style: normal; font-size: 12px; }
-    .advanced-settings { margin-top: 14px; border: 1px solid rgba(247,198,110,0.14); border-radius: 20px; padding: 12px 16px; background: rgba(0,0,0,0.14); }
+    .beginner-guide.compact { padding-bottom: 16px; }
+    .compact-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .compact-steps div { border: 1px solid rgba(247,198,110,0.18); border-radius: 16px; padding: 12px; background: rgba(0,0,0,0.16); }
+    .compact-steps strong { display: block; color: var(--gold); margin-bottom: 6px; font-size: 13px; }
+    .compact-steps span { display: block; color: var(--muted); font-size: 13px; line-height: 1.46; }
     .advanced-settings summary { cursor: pointer; color: var(--gold); font-weight: 700; }
     .advanced-settings p { margin: 8px 0 12px; color: var(--muted); }
     .advanced-settings .grid.two { margin-top: 10px; }
@@ -219,17 +215,16 @@
       </aside>
     </header>
 
-    <section class="beginner-guide" aria-label="Beginner step-by-step guide">
+    <section class="beginner-guide compact" aria-label="Beginner step-by-step guide">
       <p class="eyebrow" data-i18n="guide.eyebrow">Step-by-step guide</p>
-      <h2 data-i18n="guide.title">先照著這 5 步走，第一次也不會怕</h2>
-      <p data-i18n="guide.body">每次只看一個區塊：先填 Brief，再選平台，接著看證據、做 QA，最後才交付。</p>
-      <ol class="beginner-steps">
-        <li><strong>1</strong><span data-i18n="guide.step1">先填 Brief：Campaign ID、品牌名稱、主題。</span><em data-i18n="guide.step1Hint">只要先完成這一步，就能開始。</em></li>
-        <li><strong>2</strong><span data-i18n="guide.step2">再選 Platforms：勾選你要生成的素材包。</span><em data-i18n="guide.step2Hint">不用一次全選，先選一個平台也可以。</em></li>
-        <li><strong>3</strong><span data-i18n="guide.step3">看 Evidence：確認 prompt、參考圖與限制條件。</span><em data-i18n="guide.step3Hint">這一步是給你檢查，不是要你背 JSON。</em></li>
-        <li><strong>4</strong><span data-i18n="guide.step4">做 QA：檢查尺寸、contact sheet、manifest。</span><em data-i18n="guide.step4Hint">如果有錯，先在這裡修，不要直接交付。</em></li>
-        <li><strong>5</strong><span data-i18n="guide.step5">最後 Handoff：匯出 ZIP 或交給人工審核。</span><em data-i18n="guide.step5Hint">只在前面都 OK 之後再做這一步。</em></li>
-      </ol>
+      <h2 data-i18n="guide.title">先照著這 4 步走就可以</h2>
+      <p data-i18n="guide.body">只做必要的事：填 Brief、選 Platforms、看 Evidence、做 QA。</p>
+      <div class="beginner-steps compact-steps">
+        <div><strong>1</strong><span data-i18n="guide.step1">先填 Brief：Campaign ID、品牌名稱、主題。</span></div>
+        <div><strong>2</strong><span data-i18n="guide.step2">再選 Platforms：勾選你要生成的素材包。</span></div>
+        <div><strong>3</strong><span data-i18n="guide.step3">看 Evidence：確認 prompt、參考圖與限制條件。</span></div>
+        <div><strong>4</strong><span data-i18n="guide.step4">做 QA：檢查尺寸、contact sheet、manifest。</span></div>
+      </div>
     </section>
 
     <section class="workspace" aria-label="Dashboard workspace">
@@ -251,22 +246,11 @@
         </div>
 
         <section data-panel="brief" class="active">
-          <div class="panel-head"><div><p class="eyebrow" data-i18n="brief.eyebrow">Campaign brief form</p><h2 data-i18n="brief.title">Schema-valid starter campaign</h2></div><span class="metric">campaign.schema.json</span></div>
+          <div class="panel-head"><div><p class="eyebrow" data-i18n="brief.eyebrow">Campaign brief form</p><h2 data-i18n="brief.title">先填 4 個欄位，再按主要按鈕</h2></div></div>
         <div class="grid">
           <article class="card" data-index="01" data-step="brief">
-            <h3 data-i18n="brief.fieldsTitle">Brief fields</h3>
-            <p data-i18n="brief.description">Fill this form when the dashboard shell is running. It posts to the local backend and writes a schema-valid campaign draft.</p>
-            <div class="quick-start" aria-label="Quick start checklist">
-              <p class="eyebrow" data-i18n="quickStart.eyebrow">Start here</p>
-              <h3 data-i18n="quickStart.title">第一次使用，只要先完成這 4 件事</h3>
-              <p data-i18n="quickStart.body">照這個順序做，新手就不會不知道先填什麼、先選什麼。</p>
-              <ol class="quick-start-list">
-                <li><strong>1</strong><span data-i18n="quickStart.step1">填 Campaign ID、品牌名稱、主題。</span><em data-i18n="quickStart.step1Hint">這三個先填好，就能開始。</em></li>
-                <li><strong>2</strong><span data-i18n="quickStart.step2">選一個 Preset，幫你先決定內容風格。</span><em data-i18n="quickStart.step2Hint">不確定時先用預設值。</em></li>
-                <li><strong>3</strong><span data-i18n="quickStart.step3">勾選要輸出的 Platforms。</span><em data-i18n="quickStart.step3Hint">先選 1 個平台也可以。</em></li>
-                <li><strong>4</strong><span data-i18n="quickStart.step4">按「建立 campaign 草稿」開始。</span><em data-i18n="quickStart.step4Hint">做完再往下看 Evidence 和 QA。</em></li>
-              </ol>
-            </div>
+            <p class="quick-start-inline" aria-label="Quick start checklist" data-i18n="quickStart.inline">1 填 Campaign ID → 2 選 Preset → 3 勾 Platforms → 4 按建立草稿</p>
+            <p data-i18n="brief.description">新手只要照這個順序做，不需要知道 schema、root path 或 endpoint。</p>
             <form id="campaignForm" data-live-region="dashboard-result">
               <div class="field-grid">
                 <input type="hidden" name="output_root" value="outputs">
@@ -362,8 +346,8 @@ source_metadata: ...</pre></article>
         'prompt.cardTitle': 'Prompt 語系預覽',
         'prompt.cardBody': '選擇 Prompt 語言後，交付給 Image Bot 或未來影像代理的 prompt evidence 欄位會以該語言撰寫。',
         'guide.eyebrow': '新手步驟導引',
-        'guide.title': '先照著這 5 步走，第一次也不會怕',
-        'guide.body': '每次只看一個區塊：先填 Brief，再選平台，接著看證據、做 QA，最後才交付。',
+        'guide.title': '先照著這 4 步走就可以',
+        'guide.body': '只做必要的事：填 Brief、選 Platforms、看 Evidence、做 QA。',
         'guide.step1': '先填 Brief：Campaign ID、品牌名稱、主題。',
         'guide.step1Hint': '只要先完成這一步，就能開始。',
         'guide.step2': '再選 Platforms：勾選你要生成的素材包。',
@@ -377,6 +361,8 @@ source_metadata: ...</pre></article>
         'quickStart.eyebrow': '從這裡開始',
         'quickStart.title': '第一次使用，只要先完成這 4 件事',
         'quickStart.body': '照這個順序做，新手就不會不知道先填什麼、先選什麼。',
+        'quickStart.inline': '1 填 Campaign ID → 2 選 Preset → 3 勾 Platforms → 4 按建立草稿',
+        'brief.description': '只看必要欄位，不用管 schema、root path 或 endpoint。',
         'quickStart.step1': '填 Campaign ID、品牌名稱、主題。',
         'quickStart.step1Hint': '這三個先填好，就能開始。',
         'quickStart.step2': '選一個 Preset，幫你先決定內容風格。',
@@ -397,10 +383,10 @@ source_metadata: ...</pre></article>
         'timeline.promptEvidence': 'Prompt 證據',
         'timeline.generatedAssets': '生成素材',
         'timeline.finalInspect': '最終檢查',
-        'brief.eyebrow': 'Campaign brief 表單',
-        'brief.title': '符合 schema 的起始 campaign',
-        'brief.fieldsTitle': 'Brief 欄位',
-        'brief.description': 'Dashboard shell 執行時填寫這份表單。它會送到本機 backend，並寫出符合 schema 的 campaign 草稿。',
+        'brief.eyebrow': '先完成這一區',
+        'brief.title': '先填 4 個必要欄位',
+        'brief.fieldsTitle': '先填這些',
+        'brief.description': '只要填你看得懂的欄位，其他都由後端自動處理。',
         'field.campaignId': 'Campaign ID',
         'field.brandName': '品牌名稱',
         'field.preset': 'Preset',
@@ -509,8 +495,8 @@ source_metadata: ...</pre></article>
         'prompt.cardTitle': 'Prompt 言語プレビュー',
         'prompt.cardBody': 'Prompt 言語を選ぶと、Image Bot または将来の画像エージェントへ渡す prompt evidence の文章をその言語で確認できます。',
         'guide.eyebrow': 'はじめての方向けステップ',
-        'guide.title': 'この 5 ステップに沿えば、はじめてでも安心です',
-        'guide.body': '一度に見るのは 1 セクションだけです。まず Brief、次に Platforms、続いて Evidence、QA、最後に Handoff の順で進めます。',
+        'guide.title': 'まずはこの 4 つだけで大丈夫です',
+        'guide.body': '必要なことだけを順番にやります：Brief、Platforms、Evidence、QA。',
         'guide.step1': 'まず Brief を入力します：Campaign ID、ブランド名、トピック。',
         'guide.step1Hint': 'ここまで終われば、もう開始できます。',
         'guide.step2': '次に Platforms を選びます：生成したいパックにチェックします。',
@@ -524,6 +510,8 @@ source_metadata: ...</pre></article>
         'quickStart.eyebrow': 'ここから開始',
         'quickStart.title': '初めてなら、まずこの 4 つだけ',
         'quickStart.body': 'この順番で進めれば、何を入れるか・何を選ぶかが分かりやすくなります。',
+        'quickStart.inline': '1 Campaign ID → 2 Preset → 3 Platforms → 4 草稿を作成',
+        'brief.description': '必要な項目だけ見れば大丈夫です。schema や root path、endpoint は気にしなくてかまいません。',
         'quickStart.step1': 'Campaign ID、ブランド名、トピックを入力します。',
         'quickStart.step1Hint': 'この 3 つが埋まれば開始できます。',
         'quickStart.step2': 'Preset を 1 つ選んで内容の方向性を決めます。',
@@ -544,10 +532,10 @@ source_metadata: ...</pre></article>
         'timeline.promptEvidence': 'Prompt 根拠',
         'timeline.generatedAssets': '生成素材',
         'timeline.finalInspect': '最終検査',
-        'brief.eyebrow': 'Campaign brief フォーム',
-        'brief.title': 'schema 準拠の開始 campaign',
-        'brief.fieldsTitle': 'Brief 項目',
-        'brief.description': 'Dashboard shell 実行中にこのフォームを入力します。ローカル backend に送信し、schema 準拠の campaign ドラフトを書き出します。',
+        'brief.eyebrow': 'まずはここを完成させます',
+        'brief.title': '必要な 4 項目だけ入力します',
+        'brief.fieldsTitle': '入力する項目',
+        'brief.description': '分かる項目だけ入力すれば大丈夫です。残りはバックエンドが自動処理します。',
         'field.campaignId': 'Campaign ID',
         'field.brandName': 'ブランド名',
         'field.preset': 'Preset',
@@ -656,8 +644,8 @@ source_metadata: ...</pre></article>
         'prompt.cardTitle': 'Prompt language preview',
         'prompt.cardBody': 'Choose the language used for prompt evidence handed to Image Bot or future image agents.',
         'guide.eyebrow': 'Beginner step-by-step guide',
-        'guide.title': 'Follow these 5 steps and the first run stays calm',
-        'guide.body': 'Look at one section at a time: Brief first, then Platforms, then Evidence, QA, and finally Handoff.',
+        'guide.title': 'For your first run, just do these 4 things',
+        'guide.body': 'Only do the essentials: Brief, Platforms, Evidence, and QA.',
         'guide.step1': 'Start with Brief: Campaign ID, brand name, and topic.',
         'guide.step1Hint': 'Once this is done, you can begin.',
         'guide.step2': 'Next choose Platforms: check the packs you want to generate.',
@@ -671,6 +659,8 @@ source_metadata: ...</pre></article>
         'quickStart.eyebrow': 'Start here',
         'quickStart.title': 'For your first run, just do these 4 things',
         'quickStart.body': 'Follow this order so it is obvious what to type and what to choose.',
+        'quickStart.inline': '1 Campaign ID → 2 Preset → 3 Platforms → 4 Draft campaign',
+        'brief.description': 'Only the necessary fields are shown. You do not need to think about schema, root path, or endpoint.',
         'quickStart.step1': 'Enter Campaign ID, brand name, and topic.',
         'quickStart.step1Hint': 'Once these 3 are filled in, you can begin.',
         'quickStart.step2': 'Pick one Preset to set the content direction.',
@@ -691,10 +681,10 @@ source_metadata: ...</pre></article>
         'timeline.promptEvidence': 'Prompt Evidence',
         'timeline.generatedAssets': 'Generated Assets',
         'timeline.finalInspect': 'Final Inspect',
-        'brief.eyebrow': 'Campaign brief form',
-        'brief.title': 'Schema-valid starter campaign',
-        'brief.fieldsTitle': 'Brief fields',
-        'brief.description': 'Fill this form when the dashboard shell is running. It posts to the local backend and writes a schema-valid campaign draft.',
+        'brief.eyebrow': 'Finish this section first',
+        'brief.title': 'Fill in the 4 things you need',
+        'brief.fieldsTitle': 'What to fill in',
+        'brief.description': 'Only enter what you understand. The backend handles the rest automatically.',
         'field.campaignId': 'Campaign ID',
         'field.brandName': 'Brand name',
         'field.preset': 'Preset',

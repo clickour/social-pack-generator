@@ -22,26 +22,11 @@ REQUIRED_I18N_KEYS = [
     "guide.title",
     "guide.body",
     "guide.step1",
-    "guide.step1Hint",
     "guide.step2",
-    "guide.step2Hint",
     "guide.step3",
-    "guide.step3Hint",
     "guide.step4",
-    "guide.step4Hint",
-    "guide.step5",
-    "guide.step5Hint",
-    "quickStart.eyebrow",
-    "quickStart.title",
-    "quickStart.body",
-    "quickStart.step1",
-    "quickStart.step1Hint",
-    "quickStart.step2",
-    "quickStart.step2Hint",
-    "quickStart.step3",
-    "quickStart.step3Hint",
-    "quickStart.step4",
-    "quickStart.step4Hint",
+    "quickStart.inline",
+    "brief.description",
     "brief.advancedSummary",
     "brief.advancedDescription",
     # Brief panel
@@ -160,9 +145,10 @@ def test_phase29_beginner_guide_section_exists_and_is_numbered() -> None:
     text = PROTOTYPE.read_text(encoding="utf-8")
     assert 'data-i18n="guide.title"' in text
     assert 'data-i18n="guide.step1"' in text
-    assert 'data-i18n="guide.step5"' in text
+    assert 'data-i18n="guide.step4"' in text
     assert 'aria-label="Beginner step-by-step guide"' in text
-    assert '<ol class="quick-start-list">' in text
+    assert '<div class="beginner-steps compact-steps">' in text
+    assert '<p class="quick-start-inline"' in text
     assert '<input type="hidden" name="output_root"' in text
     assert '<input type="hidden" name="campaign_path"' in text
     assert 'placeholder="my-first-campaign"' in text
