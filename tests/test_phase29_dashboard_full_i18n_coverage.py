@@ -42,6 +42,8 @@ REQUIRED_I18N_KEYS = [
     "quickStart.step3Hint",
     "quickStart.step4",
     "quickStart.step4Hint",
+    "brief.advancedSummary",
+    "brief.advancedDescription",
     # Brief panel
     "brief.eyebrow",
     "brief.title",
@@ -49,9 +51,7 @@ REQUIRED_I18N_KEYS = [
     "field.campaignId",
     "field.brandName",
     "field.preset",
-    "field.outputRoot",
     "field.topic",
-    "field.campaignPath",
     "action.draftCampaign",
     "action.generatePack",
     "action.refreshStatus",
@@ -162,4 +162,11 @@ def test_phase29_beginner_guide_section_exists_and_is_numbered() -> None:
     assert 'data-i18n="guide.step1"' in text
     assert 'data-i18n="guide.step5"' in text
     assert 'aria-label="Beginner step-by-step guide"' in text
-    assert '<ol class="beginner-steps">' in text
+    assert '<ol class="quick-start-list">' in text
+    assert '<input type="hidden" name="output_root"' in text
+    assert '<input type="hidden" name="campaign_path"' in text
+    assert 'placeholder="my-first-campaign"' in text
+    assert 'class="primary"' in text
+    assert '<details class="advanced-settings">' in text
+    assert 'data-i18n="brief.advancedSummary"' in text
+    assert 'data-i18n="brief.advancedDescription"' in text

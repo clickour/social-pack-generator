@@ -96,6 +96,10 @@
     .quick-start-list strong { display: block; color: var(--aqua); margin-bottom: 6px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
     .quick-start-list span { color: var(--ink); font-size: 13px; line-height: 1.45; }
     .quick-start-list em { display:block; margin-top:6px; color: var(--muted); font-style: normal; font-size: 12px; }
+    .advanced-settings { margin-top: 14px; border: 1px solid rgba(247,198,110,0.14); border-radius: 20px; padding: 12px 16px; background: rgba(0,0,0,0.14); }
+    .advanced-settings summary { cursor: pointer; color: var(--gold); font-weight: 700; }
+    .advanced-settings p { margin: 8px 0 12px; color: var(--muted); }
+    .advanced-settings .grid.two { margin-top: 10px; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
     .chip { border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px; color: var(--ink); background: rgba(255,255,255,0.045); font-size: 12px; }
     .workspace { border-radius: 32px; padding: 16px; display: grid; grid-template-columns: 230px 1fr; gap: 16px; }
@@ -125,6 +129,7 @@
     label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; }
     .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
     .actions button { border: 0; border-radius: 14px; background: var(--gold); color: #241405; padding: 11px 14px; font-weight: 700; cursor: pointer; }
+    .actions button.primary { background: linear-gradient(180deg, #f7c66e, #dca34c); color: #1d150b; box-shadow: 0 10px 24px rgba(220,163,76,0.22); }
     .actions button.secondary { background: rgba(255,255,255,0.08); color: var(--ink); border: 1px solid rgba(247,198,110,0.22); }
     .span-2 { grid-column: span 2; }
     .command { display: block; margin-top: 12px; padding: 12px; border-radius: 14px; background: rgba(0,0,0,0.30); color: #ffe6ad; font-family: "Courier New", monospace; font-size: 12px; white-space: pre-wrap; border: 1px solid rgba(247,198,110,0.18); }
@@ -263,24 +268,29 @@
               </ol>
             </div>
             <form id="campaignForm" data-live-region="dashboard-result">
-<div class="field-grid">
-                  <label><span data-i18n="field.campaignId">Campaign ID</span><input name="campaign_id" value="dashboard-live-001" required></label>
-                  <label><span data-i18n="field.brandName">Brand name</span><input name="brand_name" value="Dashboard Brand" required></label>
-                  <label><span data-i18n="field.preset">Preset</span><select name="preset" id="presetSelect"><option value="travel_tourism">travel_tourism</option><option value="b2b_saas">b2b_saas</option><option value="food_beverage">food_beverage</option></select></label>
-                  <label><span data-i18n="field.outputRoot">Output root</span><input name="output_root" value="outputs"></label>
-                  <label class="span-2"><span data-i18n="field.topic">Topic</span><textarea name="topic" required>Launch a local social pack dashboard</textarea></label>
-                  <label class="span-2"><span data-i18n="field.campaignPath">Campaign path</span><input name="campaign_path" value="outputs/dashboard-live-001.campaign.json"></label>
-                </div>
-                <div class="option-list" id="platformOptions"><label><input type="checkbox" name="platforms" value="ig-carousel" checked> ig-carousel → instagram_carousel</label><label><input type="checkbox" name="platforms" value="x-thread" checked> x-thread → x_thread</label></div>
-                <div class="actions">
-                  <button type="button" id="draftCampaign" data-i18n="action.draftCampaign">Draft campaign</button>
-                  <button type="button" id="generatePack" class="secondary" data-i18n="action.generatePack">Generate pack</button>
-                  <button type="button" id="refreshStatus" class="secondary" data-i18n="action.refreshStatus">Refresh status</button>
-                </div>
-              </form>
-            </article>
-            <article class="endpoint" data-endpoint="POST /api/campaigns/draft"><h3 data-i18n="draftEndpoint.title">Draft endpoint</h3><p data-i18n="draftEndpoint.description">Wraps the CLI and writes a local campaign JSON draft.</p><code>POST /api/campaigns/draft</code><pre class="result" id="draftResult" aria-live="polite" data-i18n="draftEndpoint.waiting">draft result: waiting for local action</pre></article>
-            <article class="card"><h3 data-i18n="copyCommand.title">Copy command</h3><p data-i18n="copyCommand.description">Use this when running without the backend shell.</p><div class="copy-row"><code class="command" data-command="new-campaign">social-pack new-campaign --preset travel_tourism --platforms ig-carousel,x-thread --output campaign.json</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div></article>
+              <div class="field-grid">
+                <input type="hidden" name="output_root" value="outputs">
+                <input type="hidden" name="campaign_path" value="outputs/dashboard-live-001.campaign.json">
+                <label><span data-i18n="field.campaignId">Campaign ID</span><input name="campaign_id" value="dashboard-live-001" placeholder="my-first-campaign" required></label>
+                <label><span data-i18n="field.brandName">Brand name</span><input name="brand_name" value="Dashboard Brand" required></label>
+                <label><span data-i18n="field.preset">Preset</span><select name="preset" id="presetSelect"><option value="travel_tourism">Travel & Tourism</option><option value="b2b_saas">B2B SaaS</option><option value="food_beverage">Food & Beverage</option></select></label>
+                <label class="span-2"><span data-i18n="field.topic">Topic</span><textarea name="topic" required>Launch a local social pack dashboard</textarea></label>
+              </div>
+              <div class="option-list" id="platformOptions"><label><input type="checkbox" name="platforms" value="ig-carousel" checked> Instagram Carousel</label><label><input type="checkbox" name="platforms" value="x-thread" checked> X Thread</label></div>
+              <div class="actions">
+                <button type="button" id="draftCampaign" class="primary" data-i18n="action.draftCampaign">Draft campaign</button>
+                <button type="button" id="generatePack" class="secondary" data-i18n="action.generatePack">Generate pack</button>
+                <button type="button" id="refreshStatus" class="secondary" data-i18n="action.refreshStatus">Refresh status</button>
+              </div>
+            </form>
+            <details class="advanced-settings">
+              <summary data-i18n="brief.advancedSummary">進階設定</summary>
+              <p data-i18n="brief.advancedDescription">給想手動除錯或直接跑 CLI 的人；新手可以先忽略。</p>
+              <div class="grid two">
+                <article class="endpoint" data-endpoint="POST /api/campaigns/draft"><h3 data-i18n="draftEndpoint.title">Draft endpoint</h3><p data-i18n="draftEndpoint.description">Wraps the CLI and writes a local campaign JSON draft.</p><code>POST /api/campaigns/draft</code><pre class="result" id="draftResult" aria-live="polite" data-i18n="draftEndpoint.waiting">draft result: waiting for local action</pre></article>
+                <article class="card"><h3 data-i18n="copyCommand.title">Copy command</h3><p data-i18n="copyCommand.description">Use this when running without the backend shell.</p><div class="copy-row"><code class="command" data-command="new-campaign">social-pack new-campaign --preset travel_tourism --platforms ig-carousel,x-thread --output campaign.json</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div></article>
+              </div>
+            </details>
           </div>
         </section>
 
@@ -375,6 +385,8 @@ source_metadata: ...</pre></article>
         'quickStart.step3Hint': '先選 1 個平台也可以。',
         'quickStart.step4': '按「建立 campaign 草稿」開始。',
         'quickStart.step4Hint': '做完再往下看 Evidence 和 QA。',
+        'brief.advancedSummary': '進階設定（新手可忽略）',
+        'brief.advancedDescription': '這裡放給手動除錯或 CLI 使用；新手預設不需要看。',
         'nav.brief': '01 · Brief',
         'nav.platforms': '02 · 平台',
         'nav.evidence': '03 · 證據',
@@ -518,8 +530,10 @@ source_metadata: ...</pre></article>
         'quickStart.step2Hint': '迷ったら最初は既定値で大丈夫です。',
         'quickStart.step3': '出力したい Platforms にチェックを入れます。',
         'quickStart.step3Hint': '1 つだけ選ぶところからでも問題ありません。',
-        'quickStart.step4': '「campaign ドラフト作成」を押して開始します。',
+        'quickStart.step4': 'campaign draft を作成して開始します。',
         'quickStart.step4Hint': '終わったら Evidence と QA を確認します。',
+        'brief.advancedSummary': '詳細設定（初心者は無視でOK）',
+        'brief.advancedDescription': '手動デバッグや CLI 実行用です。初心者は通常ここを見なくて大丈夫です。',
         'nav.brief': '01 · 概要',
         'nav.platforms': '02 · プラットフォーム',
         'nav.evidence': '03 · 根拠',
@@ -665,6 +679,8 @@ source_metadata: ...</pre></article>
         'quickStart.step3Hint': 'It is okay to start with just one platform.',
         'quickStart.step4': 'Press "Draft campaign" to start.',
         'quickStart.step4Hint': 'After that, review Evidence and QA.',
+        'brief.advancedSummary': 'Advanced settings (safe to ignore)',
+        'brief.advancedDescription': 'For manual debugging or CLI use; newcomers do not need this section.',
         'nav.brief': '01 · Brief',
         'nav.platforms': '02 · Platforms',
         'nav.evidence': '03 · Evidence',
@@ -1023,11 +1039,30 @@ source_metadata: ...</pre></article>
     function renderRegistryOptions(payload) {
       const platformOptions = document.getElementById('platformOptions');
       const presetSelect = document.getElementById('presetSelect');
+      const locale = document.getElementById('uiLanguageSelect')?.value || 'zh-TW';
+      const platformLabels = {
+        'zh-TW': { 'ig-carousel': 'Instagram 輪播', 'ig-story': 'Instagram 限時動態', 'x-thread': 'X 討論串', 'facebook-post': 'Facebook 貼文' },
+        'en': { 'ig-carousel': 'Instagram Carousel', 'ig-story': 'Instagram Story', 'x-thread': 'X Thread', 'facebook-post': 'Facebook Post' },
+        'ja': { 'ig-carousel': 'Instagram カルーセル', 'ig-story': 'Instagram ストーリー', 'x-thread': 'X スレッド', 'facebook-post': 'Facebook 投稿' }
+      };
+      const presetLabels = {
+        'zh-TW': { 'travel_tourism': '旅遊與觀光', 'b2b_saas': 'B2B SaaS', 'food_beverage': '餐飲與食品' },
+        'en': { 'travel_tourism': 'Travel & Tourism', 'b2b_saas': 'B2B SaaS', 'food_beverage': 'Food & Beverage' },
+        'ja': { 'travel_tourism': '旅行・観光', 'b2b_saas': 'B2B SaaS', 'food_beverage': '飲食・食品' }
+      };
+      const beginnerPlatformOrder = ['ig-carousel', 'ig-story', 'x-thread', 'facebook-post'];
+      const beginnerPresetOrder = ['travel_tourism', 'b2b_saas', 'food_beverage'];
+      const friendlyPlatformLabel = (alias) => platformLabels[locale]?.[alias] || alias.replace(/[_-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      const friendlyPresetLabel = (id) => presetLabels[locale]?.[id] || id.replace(/[_-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
       if (payload.platform_aliases?.aliases?.length) {
-        platformOptions.innerHTML = payload.platform_aliases.aliases.slice(0, 8).map((item, index) => `<label><input type="checkbox" name="platforms" value="${item.alias}" ${index < 2 ? 'checked' : ''}> ${item.alias} → ${item.adapter}</label>`).join('');
+        const lookup = new Map(payload.platform_aliases.aliases.map((item) => [item.alias, item]));
+        const filtered = beginnerPlatformOrder.map((alias) => lookup.get(alias)).filter(Boolean);
+        platformOptions.innerHTML = filtered.map((item, index) => `<label><input type="checkbox" name="platforms" value="${item.alias}" ${index < 2 ? 'checked' : ''}> ${friendlyPlatformLabel(item.alias)}</label>`).join('');
       }
       if (payload.campaign_presets?.presets?.length) {
-        presetSelect.innerHTML = payload.campaign_presets.presets.map((item) => `<option value="${item.id}">${item.id}</option>`).join('');
+        const lookup = new Map(payload.campaign_presets.presets.map((item) => [item.id, item]));
+        const filtered = beginnerPresetOrder.map((id) => lookup.get(id)).filter(Boolean);
+        presetSelect.innerHTML = filtered.map((item) => `<option value="${item.id}">${friendlyPresetLabel(item.id)}</option>`).join('');
         presetSelect.value = 'travel_tourism';
       }
     }
