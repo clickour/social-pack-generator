@@ -25,7 +25,6 @@ REQUIRED_I18N_KEYS = [
     "guide.step2",
     "guide.step3",
     "guide.step4",
-    "quickStart.inline",
     "brief.description",
     "brief.advancedSummary",
     "brief.advancedDescription",
@@ -148,7 +147,7 @@ def test_phase29_beginner_guide_section_exists_and_is_numbered() -> None:
     assert 'data-i18n="guide.step4"' in text
     assert 'aria-label="Beginner step-by-step guide"' in text
     assert '<div class="beginner-steps compact-steps">' in text
-    assert '<p class="quick-start-inline"' in text
+    assert '<p class="quick-start-inline"' not in text
     assert '<input type="hidden" name="output_root"' in text
     assert '<input type="hidden" name="campaign_path"' in text
     assert 'placeholder="my-first-campaign"' in text
@@ -156,3 +155,13 @@ def test_phase29_beginner_guide_section_exists_and_is_numbered() -> None:
     assert '<details class="advanced-settings">' in text
     assert 'data-i18n="brief.advancedSummary"' in text
     assert 'data-i18n="brief.advancedDescription"' in text
+
+
+def test_phase29_only_brief_panel_is_visible_on_first_load() -> None:
+    text = PROTOTYPE.read_text(encoding="utf-8")
+    assert 'section[data-panel] { display: none; }' in text
+    assert 'section[data-panel].active { display: block; }' in text
+    assert 'data-panel="brief" class="active"' in text
+    for panel in ['platforms', 'evidence', 'qa', 'handoff']:
+        assert f'data-panel="{panel}"' in text
+        assert f'data-panel="{panel}" class="active"' not in text
