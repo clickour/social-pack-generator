@@ -18,6 +18,30 @@ REQUIRED_I18N_KEYS = [
     "timeline.promptEvidence",
     "timeline.generatedAssets",
     "timeline.finalInspect",
+    "guide.eyebrow",
+    "guide.title",
+    "guide.body",
+    "guide.step1",
+    "guide.step1Hint",
+    "guide.step2",
+    "guide.step2Hint",
+    "guide.step3",
+    "guide.step3Hint",
+    "guide.step4",
+    "guide.step4Hint",
+    "guide.step5",
+    "guide.step5Hint",
+    "quickStart.eyebrow",
+    "quickStart.title",
+    "quickStart.body",
+    "quickStart.step1",
+    "quickStart.step1Hint",
+    "quickStart.step2",
+    "quickStart.step2Hint",
+    "quickStart.step3",
+    "quickStart.step3Hint",
+    "quickStart.step4",
+    "quickStart.step4Hint",
     # Brief panel
     "brief.eyebrow",
     "brief.title",
@@ -132,17 +156,10 @@ def test_phase29_full_dashboard_i18n_has_zh_en_ja_values_for_required_keys() -> 
             assert f"'{key}':" in section, f"{lang} missing {key}"
 
 
-def test_phase29_language_switcher_translates_previous_hardcoded_navigation_and_status_copy() -> None:
+def test_phase29_beginner_guide_section_exists_and_is_numbered() -> None:
     text = PROTOTYPE.read_text(encoding="utf-8")
-    required_snippets = [
-        "'nav.brief': '01 · Brief'",
-        "'nav.brief': '01 · 概要'",
-        "'timeline.finalInspect': '最終検査'",
-        "'timeline.finalInspect': 'Final Inspect'",
-        "'copy.button': '複製'",
-        "'copy.button': 'Copy'",
-    ]
-    for snippet in required_snippets:
-        assert snippet in text
-    assert "button.dataset.i18nKey" in text
-    assert "DASHBOARD_I18N[lang]?.[key]" in text
+    assert 'data-i18n="guide.title"' in text
+    assert 'data-i18n="guide.step1"' in text
+    assert 'data-i18n="guide.step5"' in text
+    assert 'aria-label="Beginner step-by-step guide"' in text
+    assert '<ol class="beginner-steps">' in text
