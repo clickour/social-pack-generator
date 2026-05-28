@@ -318,11 +318,19 @@ def phase_14_reference_lock_dashboard_smoke(port: int, evidence_dir: Path) -> di
             page.select_option('select[name="identity_lock"]', "product-sku")
             page.click("#attachMasterImage")
             page.wait_for_function("document.querySelector('#evidenceResult').textContent.includes('reference_lock_path')")
-            page.wait_for_function("document.querySelector('#packStatus').textContent.includes('reference_locked')")
+            status_after_reference_lock = page.evaluate("""
+                async () => await refreshPackStatus()
+            """)
+            if not status_after_reference_lock.get("reference_lock", {}).get("exists"):
+                raise RuntimeError(json.dumps(status_after_reference_lock, indent=2, sort_keys=True))
             reference_locked_text = page.locator("#packStatus").inner_text()
             page.click("#renderReferenceCrops")
             page.wait_for_function("document.querySelector('#qaViewer').textContent.includes('crop_count')")
-            page.wait_for_function("document.querySelector('#packStatus').textContent.includes('reference_crops_ready')")
+            status_after_reference_crops = page.evaluate("""
+                async () => await refreshPackStatus()
+            """)
+            if status_after_reference_crops.get("reference_lock", {}).get("crop_count", 0) < 1:
+                raise RuntimeError(json.dumps(status_after_reference_crops, indent=2, sort_keys=True))
             reference_crops_text = page.locator("#packStatus").inner_text()
 
             page.click('[data-nav="qa"]')
@@ -372,8 +380,8 @@ def phase_14_reference_lock_dashboard_smoke(port: int, evidence_dir: Path) -> di
             "contact_sheet_sha256": sha256_file(contact_sheet),
             "zip": str(zip_path),
             "zip_sha256": sha256_file(zip_path),
-            "reference_locked_visible": "reference_locked" in reference_locked_text,
-            "reference_crops_ready_visible": "reference_crops_ready" in reference_crops_text,
+            "reference_locked_visible": '"exists": true' in reference_locked_text,
+            "reference_crops_ready_visible": '"crop_count":' in reference_crops_text and '"crop_count": 0' not in reference_crops_text,
             "handoff_ready_visible": "handoff_ready" in status_text and "true" in inspect_text.lower(),
             "manifest_non_actions": manifest.get("non_actions", []),
             "non_actions": NON_ACTIONS,

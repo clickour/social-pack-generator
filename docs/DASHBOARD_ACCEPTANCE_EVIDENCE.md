@@ -92,8 +92,10 @@ Phase 12 extends this evidence file after Phase 10A→10E connected local dashbo
 Command:
 
 ```bash
-python3 scripts/dashboard_browser_smoke.py --phase 11 --port 8765 --evidence-dir outputs/dashboard-browser-smoke-phase11
+python3 scripts/dashboard_browser_smoke.py --phase 11 --port 8877 --evidence-dir outputs/dashboard-browser-smoke-phase11
 ```
+
+Use a dedicated smoke port such as `8877` when the persistent dashboard service already occupies `127.0.0.1:8765`.
 
 Expected evidence artifact:
 
@@ -138,6 +140,24 @@ Mac 4TSSD archive: /Volumes/4TSSD/AI/social-pack-generator/evaluations/20260525-
 Mac 4TSSD archive SHA256: 14827599766e8cea8e3d2b9638aeaca904d37c5aee2660021f150c89cc6b19b9
 ```
 
+Latest bundle-first revalidation after `social-pack bundle` / `/api/packs/bundle` adoption:
+
+```text
+ok: true
+campaign_id: dashboard-phase11-smoke-001
+workflow_state_visible: true
+handoff_ready_visible: true
+artifact_links_visible: true
+phase11-dashboard-full-smoke.json
+phase11-dashboard-full-smoke.png
+screenshot_sha256: d3e57717fa1ccaaa4df67d1cea3b3f91e6c37498528ce28c9d034b793c019847
+manifest_sha256: 02ce4f8adb3c1cdd9841a2cfb8f02938f445a84895a600c67e16f114fff430ee
+contact_sheet_sha256: c24229edb6a0d214beb5e8ec6392be80580e27193c5651a88a5431cacf4777a8
+zip_sha256: 80d64e3e5186688c81a1215098506812130715024320ea1ae859bfb72bbffc88
+generated_image_sha256: 7cc25ec1721268977a0fb8d5c3e0f2103699763803c221e63100d6ae08ec6019
+repo_head: 9d7fd23
+```
+
 The Phase 11/12 chain remains local-only: No provider calls, No social platform publishing, No credential storage, No public hosting or DNS changes, and No production service changes.
 
 ## Phase 14 reference-lock dashboard smoke
@@ -145,8 +165,10 @@ The Phase 11/12 chain remains local-only: No provider calls, No social platform 
 Command:
 
 ```bash
-python3 scripts/dashboard_browser_smoke.py --phase 14 --port 8765 --evidence-dir outputs/dashboard-browser-smoke-phase14
+python3 scripts/dashboard_browser_smoke.py --phase 14 --port 8878 --evidence-dir outputs/dashboard-browser-smoke-phase14
 ```
+
+Use a dedicated smoke port such as `8878` when `8765` is already used by the persistent dashboard service.
 
 Expected evidence artifact:
 
@@ -194,6 +216,26 @@ reference_lock_sha256: 98f1c0864696137752a23776df0c915cfa57c2e2a4e9f6f30f7b7d923
 contact_sheet_sha256: 218a6e20fa87c923fccdaad42906d97aac88673eb79dae5c08104c0b13f1a19d
 zip_sha256: 3bc10ee743f5dc00c6df973cdb6be6d773051b4bfdb6b1cab7dfcc48e887a13c
 master_reference_sha256: f56df955a1e5809aba0ff0fa0bb49b94dbb793175f9b40d48e1534c9e9724280
+```
+
+Latest bundle-first revalidation:
+
+```text
+ok: true
+campaign_id: dashboard-phase14-reference-lock-001
+reference_locked_visible: true
+reference_crops_ready_visible: true
+handoff_ready_visible: true
+reference_crop_count: 2
+phase14-reference-lock-dashboard-smoke.json
+phase14-reference-lock-dashboard-smoke.png
+screenshot_sha256: a5e974e53d849e09858ab7f50076d1b659541a6b9a1bd514217704d14a9bfb7e
+manifest_sha256: 0c2c914b41cdd047f47f096c1c9655529b313d03b5d150cdea69b8c747ca503a
+reference_lock_sha256: 98f1c0864696137752a23776df0c915cfa57c2e2a4e9f6f30f7b7d92311dac94
+contact_sheet_sha256: 218a6e20fa87c923fccdaad42906d97aac88673eb79dae5c08104c0b13f1a19d
+zip_sha256: 47b204cd3dfc6f72c03ecf795df649fcb98bc2944deb85fc7cb7d77a2c02e118
+master_reference_sha256: f56df955a1e5809aba0ff0fa0bb49b94dbb793175f9b40d48e1534c9e9724280
+repo_head: 9d7fd23
 ```
 
 ## End-state interpretation
