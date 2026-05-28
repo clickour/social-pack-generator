@@ -44,7 +44,7 @@ def test_phase_5e_runbook_documents_local_dashboard_end_to_end_usage() -> None:
         "social-pack-dashboard --host 127.0.0.1 --port 8765",
         "http://127.0.0.1:8765/",
         "Draft campaign",
-        "Generate pack",
+        "Bundle pack",
         "Refresh status",
         "scripts/dashboard_browser_smoke.py",
         "outputs/dashboard-final-smoke-001",

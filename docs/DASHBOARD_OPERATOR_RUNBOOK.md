@@ -74,7 +74,7 @@ It writes `phase11-dashboard-full-smoke.png` and `phase11-dashboard-full-smoke.j
 Run the product/SKU same-source reference-lock dashboard smoke:
 
 ```bash
-python3 scripts/dashboard_browser_smoke.py --phase 14 --port 8877 --evidence-dir outputs/dashboard-browser-smoke-phase14
+python3 scripts/dashboard_browser_smoke.py --phase 14 --port 8878 --evidence-dir outputs/dashboard-browser-smoke-phase14
 ```
 
 The Phase 14 smoke clicks the reference-lock path:
@@ -164,7 +164,7 @@ Freeze the Phase 15B dashboard path with a real browser smoke:
 
 ```bash
 python3 scripts/dashboard_browser_smoke.py --phase 16 \
-  --port 8774 \
+  --port 8879 \
   --evidence-dir outputs/dashboard-browser-smoke-phase16
 ```
 
@@ -176,7 +176,7 @@ Freeze the Phase 24/25 cleanup apply dashboard path with a real browser smoke:
 
 ```bash
 python3 scripts/dashboard_browser_smoke.py --phase 27 \
-  --port 8765 \
+  --port 8880 \
   --evidence-dir outputs/dashboard-browser-smoke-phase27
 ```
 
