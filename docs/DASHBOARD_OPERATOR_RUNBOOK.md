@@ -107,6 +107,7 @@ This dashboard preserves the same non-actions as the CLI handoff pipeline:
 - If the browser smoke fails before navigation, verify Playwright Chromium is installed with `python3 -m playwright install chromium`.
 - If `Draft campaign` fails, remove any stale `outputs/<campaign-id>.campaign.json` or choose a new campaign id.
 - If `Bundle pack` fails, run the CLI command shown in the dashboard command card directly to see the underlying CLI error.
+- If `POST /api/packs/bundle` returns `404 Not Found` on the persistent service, restart `social-pack-dashboard.service`; a long-running localhost-only process can keep an older route table loaded after dashboard code changes.
 - If a smoke command returns 404 or appears to hit stale routes, make sure the smoke is not reusing port `8765` while the persistent dashboard service is already running. Re-run with a dedicated port such as `--port 8877`.
 - If status is missing, verify `outputs/<campaign-id>/manifest.json` and `outputs/<campaign-id>/QA/prompt-evidence.json` exist.
 

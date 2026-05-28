@@ -259,7 +259,7 @@
             <form id="campaignForm" data-live-region="dashboard-result">
               <div class="field-grid">
                 <input type="hidden" name="output_root" value="outputs">
-                <input type="hidden" name="campaign_path" value="outputs/dashboard-live-001.campaign.json">
+                <input type="hidden" name="campaign_path" value="">
                 <label><span data-i18n="field.campaignId">Campaign ID</span><input name="campaign_id" value="dashboard-live-001" placeholder="my-first-campaign" required></label>
                 <label><span data-i18n="field.brandName">Brand name</span><input name="brand_name" value="Dashboard Brand" required></label>
                 <label><span data-i18n="field.preset">Preset</span><select name="preset" id="presetSelect"><option value="travel_tourism">Travel & Tourism</option><option value="b2b_saas">B2B SaaS</option><option value="food_beverage">Food & Beverage</option></select></label>
@@ -838,12 +838,25 @@ source_metadata: ...</pre></article>
       const field = document.querySelector(`[name="${name}"]`);
       return String(field?.value || fallback).trim();
     }
+    function derivedCampaignPath(outputRoot, campaignId) {
+      return `${outputRoot}/${campaignId}.campaign.json`;
+    }
+    function syncCampaignPathField() {
+      const form = document.getElementById('campaignForm');
+      if (!form) return '';
+      const campaignId = documentFieldValue('campaign_id');
+      const outputRoot = documentFieldValue('output_root', 'outputs');
+      const campaignPath = derivedCampaignPath(outputRoot, campaignId);
+      const campaignPathField = form.querySelector('input[name="campaign_path"]');
+      if (campaignPathField) campaignPathField.value = campaignPath;
+      return campaignPath;
+    }
     function formPayload() {
       const form = document.getElementById('campaignForm');
       const data = new FormData(form);
       const campaignId = String(data.get('campaign_id') || '').trim();
       const outputRoot = String(data.get('output_root') || 'outputs').trim();
-      const campaignPath = String(data.get('campaign_path') || `${outputRoot}/${campaignId}.campaign.json`).trim();
+      const campaignPath = syncCampaignPathField() || derivedCampaignPath(outputRoot, campaignId);
       const platforms = [...form.querySelectorAll('input[name="platforms"]:checked')].map((item) => item.value);
       return {
         campaign_id: campaignId,
@@ -1080,8 +1093,11 @@ source_metadata: ...</pre></article>
     document.getElementById('inspectPack')?.addEventListener('click', () => runPackAction('inspect').then((result) => renderActionResult('inspectViewer', result)).catch((error) => resultText('inspectViewer', String(error))));
     document.getElementById('uiLanguageSelect')?.addEventListener('change', (event) => applyDashboardLanguage(event.target.value));
     document.getElementById('promptLanguageSelect')?.addEventListener('change', (event) => renderPromptLanguagePreview(event.target.value));
+    document.querySelector('input[name="campaign_id"]')?.addEventListener('input', syncCampaignPathField);
+    document.querySelector('input[name="output_root"]')?.addEventListener('input', syncCampaignPathField);
     applyDashboardLanguage(localStorage.getItem('social-pack-dashboard-language') || 'zh-TW');
     renderPromptLanguagePreview(document.getElementById('promptLanguageSelect')?.value || 'zh-TW');
+    syncCampaignPathField();
     async function checkLocalShell() {
       const health = document.getElementById('healthStatus');
       const registry = document.getElementById('registryStatus');

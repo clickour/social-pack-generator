@@ -127,7 +127,7 @@ def phase_5d_browser_smoke(port: int, evidence_dir: Path) -> dict:
             page.fill('input[name="campaign_id"]', campaign_id)
             page.fill('input[name="brand_name"]', "Dashboard Final Smoke Brand")
             page.fill('textarea[name="topic"]', "Finalize the localhost social pack dashboard")
-            page.evaluate("(payload) => { document.querySelector('input[name=\"output_root\"]').value = payload.output_root; document.querySelector('input[name=\"campaign_path\"]').value = payload.campaign_path; }", {"output_root": "outputs", "campaign_path": f"outputs/{campaign_id}.campaign.json"})
+            page.evaluate("(payload) => { document.querySelector('input[name=\"output_root\"]').value = payload.output_root; }", {"output_root": "outputs"})
             page.click("#draftCampaign")
             page.wait_for_function("document.querySelector('#draftResult').textContent.includes('campaign_path')")
             page.click("#generatePack")
@@ -191,7 +191,7 @@ def phase_11_full_dashboard_handoff_smoke(port: int, evidence_dir: Path) -> dict
             page.fill('input[name="campaign_id"]', campaign_id)
             page.fill('input[name="brand_name"]', "Dashboard Phase 11 Brand")
             page.fill('textarea[name="topic"]', "Complete full dashboard handoff smoke")
-            page.evaluate("(payload) => { document.querySelector('input[name=\"output_root\"]').value = payload.output_root; document.querySelector('input[name=\"campaign_path\"]').value = payload.campaign_path; }", {"output_root": "outputs", "campaign_path": f"outputs/{campaign_id}.campaign.json"})
+            page.evaluate("(payload) => { document.querySelector('input[name=\"output_root\"]').value = payload.output_root; }", {"output_root": "outputs"})
             page.wait_for_selector('input[name="platforms"][value="ig-carousel"]')
             page.evaluate("""
                 () => document.querySelectorAll('input[name="platforms"]').forEach((item) => { item.checked = false; })
@@ -301,7 +301,7 @@ def phase_14_reference_lock_dashboard_smoke(port: int, evidence_dir: Path) -> di
             page.fill('input[name="brand_name"]', "Dashboard Phase 14 Product Brand")
             page.select_option('select[name="preset"]', "food_beverage")
             page.fill('textarea[name="topic"]', "Reference-lock product SKU consistency dashboard smoke")
-            page.evaluate("(payload) => { document.querySelector('input[name=\"output_root\"]').value = payload.output_root; document.querySelector('input[name=\"campaign_path\"]').value = payload.campaign_path; }", {"output_root": "outputs", "campaign_path": f"outputs/{campaign_id}.campaign.json"})
+            page.evaluate("(payload) => { document.querySelector('input[name=\"output_root\"]').value = payload.output_root; }", {"output_root": "outputs"})
             page.wait_for_selector('input[name="platforms"][value="ig-carousel"]')
             page.evaluate("""
                 () => document.querySelectorAll('input[name="platforms"]').forEach((item) => { item.checked = false; })

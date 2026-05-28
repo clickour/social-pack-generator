@@ -107,3 +107,25 @@ def test_dashboard_prototype_phase_5c_uses_relative_backend_posts_and_renders_li
     lowered = html.lower()
     for token in forbidden:
         assert token not in lowered
+
+
+def test_dashboard_prototype_derives_campaign_path_from_live_campaign_id() -> None:
+    html = PROTOTYPE.read_text(encoding="utf-8")
+    required = [
+        'name="campaign_path" value=""',
+        'function derivedCampaignPath(outputRoot, campaignId)',
+        'function syncCampaignPathField()',
+        'const campaignPath = syncCampaignPathField() || derivedCampaignPath(outputRoot, campaignId);',
+        'document.querySelector(\'input[name="campaign_id"]\')?.addEventListener(\'input\', syncCampaignPathField);',
+        'document.querySelector(\'input[name="output_root"]\')?.addEventListener(\'input\', syncCampaignPathField);',
+        'syncCampaignPathField();',
+    ]
+    for marker in required:
+        assert marker in html
+
+    forbidden = [
+        'name="campaign_path" value="outputs/dashboard-live-001.campaign.json"',
+        'String(data.get(\'campaign_path\') || `${outputRoot}/${campaignId}.campaign.json`).trim();',
+    ]
+    for marker in forbidden:
+        assert marker not in html
