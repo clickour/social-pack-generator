@@ -322,3 +322,63 @@ repo_head: 7d108ee
 ```
 
 The Phase 27 smoke freezes the dashboard cleanup apply gate while preserving explicit approval semantics and local-only non-actions.
+
+## Cross-campaign bundle-first reuse validation
+
+To verify that the bundle-first direct-output path is reusable beyond the original smoke fixtures, two additional destination campaigns were run locally with `social-pack bundle`.
+
+### Second validation — Taipei weekend route
+
+Command:
+
+```bash
+social-pack bundle outputs/dashboard-second-validation-taipei-001.campaign.json \
+  --output-root outputs \
+  --renderer pillow-placeholder \
+  --force
+```
+
+Observed result:
+
+```text
+ok: true
+campaign_id: dashboard-second-validation-taipei-001
+handoff_ready: true
+execution_policy: local_direct_output_only
+selected_platforms: instagram_carousel
+manifest: outputs/dashboard-second-validation-taipei-001/manifest.json
+prompt_evidence_sha256: f0873561ed3f1276e086d1cfa3ff9bd2380384a475dba536e039defaa2ac7333
+contact_sheet_sha256: 59301cabc3503b6360100075fff8e2ed7278d039b309f9a23aa46de0e3a4b9a2
+render_png_sha256: 00930c92b48ac5e058467746a60061b0cb408bfbf2e1333c1f0895de3313e1cf
+zip_sha256: 9188ba5b47bcf87d1edd7370ebe22f77f6d7a847b4299cbbc08773a8de4b8bb6
+non_actions: no paid image/video generation / no social platform publishing / no platform credential storage / no production service changes / no archive copy
+```
+
+### Third validation — Tainan weekend route
+
+Command:
+
+```bash
+social-pack bundle outputs/dashboard-third-validation-tainan-001.campaign.json \
+  --output-root outputs \
+  --renderer pillow-placeholder \
+  --force
+```
+
+Observed result:
+
+```text
+ok: true
+campaign_id: dashboard-third-validation-tainan-001
+handoff_ready: true
+execution_policy: local_direct_output_only
+selected_platforms: instagram_carousel
+manifest: outputs/dashboard-third-validation-tainan-001/manifest.json
+prompt_evidence_sha256: 80019ab798a540e334403a82f5b957b05e93c38c2049e7eeef1b285dd81a6711
+contact_sheet_sha256: 800d68712e313a6d367904a69beee26b11d8f1049dea32eeda1d708f77f8d2bb
+render_png_sha256: 00930c92b48ac5e058467746a60061b0cb408bfbf2e1333c1f0895de3313e1cf
+zip_sha256: 65aa4d3654cd2657c873750a56c4331ee8b1712a4ef99662e38abced2528cdc2
+non_actions: no paid image/video generation / no social platform publishing / no platform credential storage / no production service changes / no archive copy
+```
+
+Interpretation: the same bundle-first chain can be reused on additional destination/topic inputs and still produce a valid manifest, preview HTML, rendered PNG, contact sheet, and ZIP without introducing provider, publishing, or credential side effects.
