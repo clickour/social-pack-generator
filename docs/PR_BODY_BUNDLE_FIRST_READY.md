@@ -22,13 +22,14 @@ The project now exposes a single direct-output path for normal pack creation whi
 - Dashboard smoke Phase 14 → PASS
 - Dashboard smoke Phase 16 → PASS
 - Dashboard smoke Phase 27 → PASS
-- Additional bundle-first reuse validations → Taipei / Tainan / Kyoto PASS
+- Additional bundle-first reuse validations → Taipei / Tainan / Kyoto / Osaka PASS
 
 ## Cross-campaign reuse
-The bundle-first direct-output flow was revalidated beyond the original smoke fixtures on three additional destination/topic samples:
+The bundle-first direct-output flow was revalidated beyond the original smoke fixtures on four additional destination/topic samples:
 - Taipei weekend route
 - Tainan food and old-town weekend route
 - Kyoto slow-travel weekend route
+- Osaka food and city-energy weekend route
 
 Each run produced a valid manifest, preview HTML, rendered PNG, contact sheet, and ZIP artifact while preserving the local-only non-actions.
 

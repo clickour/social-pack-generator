@@ -408,4 +408,31 @@ zip_sha256: b492924b4aa49e3be6ee767f5b879e3506ca0bc052b8122a760acb780a4b2810
 non_actions: no paid image/video generation / no social platform publishing / no platform credential storage / no production service changes / no archive copy
 ```
 
-Interpretation: the same bundle-first chain can be reused on additional destination/topic inputs and still produce a valid manifest, preview HTML, rendered PNG, contact sheet, and ZIP without introducing provider, publishing, or credential side effects. At this point the reuse evidence covers three extra destination samples: Taipei, Tainan, and Kyoto.
+### Fifth validation — Osaka food and city-energy weekend route
+
+Command:
+
+```bash
+social-pack bundle outputs/dashboard-fifth-validation-osaka-001.campaign.json \
+  --output-root outputs \
+  --renderer pillow-placeholder \
+  --force
+```
+
+Observed result:
+
+```text
+ok: true
+campaign_id: dashboard-fifth-validation-osaka-001
+handoff_ready: true
+execution_policy: local_direct_output_only
+selected_platforms: instagram_carousel
+manifest: outputs/dashboard-fifth-validation-osaka-001/manifest.json
+prompt_evidence_sha256: 41cd04457d0b078606f1c570b9e4f430c53617c05249117c5ee772aa030c7ab0
+contact_sheet_sha256: 87112cefd5700f4e18fa2763c37246d704a43573c2080b6ab9212d5185bfdd6e
+render_png_sha256: 00930c92b48ac5e058467746a60061b0cb408bfbf2e1333c1f0895de3313e1cf
+zip_sha256: b337191a4058df4b51e4425d153692b0ccdba7b4c900f7787ac4b73156470ea0
+non_actions: no paid image/video generation / no social platform publishing / no platform credential storage / no production service changes / no archive copy
+```
+
+Interpretation: the same bundle-first chain can be reused on additional destination/topic inputs and still produce a valid manifest, preview HTML, rendered PNG, contact sheet, and ZIP without introducing provider, publishing, or credential side effects. At this point the reuse evidence covers four extra destination samples: Taipei, Tainan, Kyoto, and Osaka.

@@ -47,6 +47,7 @@ Additional local bundle-first runs passed on:
 - Taipei weekend route
 - Tainan food and old-town weekend route
 - Kyoto slow-travel weekend route
+- Osaka food and city-energy weekend route
 
 Each extra run produced:
 - valid manifest
