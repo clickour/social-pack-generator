@@ -282,8 +282,10 @@ repo_head: 8a66222
 Command:
 
 ```bash
-python3 scripts/dashboard_browser_smoke.py --phase 27 --port 8765 --evidence-dir outputs/dashboard-browser-smoke-phase27
+python3 scripts/dashboard_browser_smoke.py --phase 27 --port 8880 --evidence-dir outputs/dashboard-browser-smoke-phase27
 ```
+
+Use a dedicated smoke port such as `8880` when `8765` is already occupied by the persistent dashboard service.
 
 Expected evidence artifact:
 
@@ -301,6 +303,22 @@ deleted_items_visible
 archive_deleted
 pack_preserved
 manifest_non_actions
+```
+
+Latest observed Phase 27 smoke result:
+
+```text
+ok: true
+campaign_id: dashboard-phase27-cleanup-001
+cleanup_candidates_visible: true
+deleted_items_visible: true
+archive_deleted: true
+pack_preserved: true
+phase27-cleanup-dashboard-smoke.json
+phase27-cleanup-dashboard-smoke.png
+screenshot_sha256: bbe165bdacba1cda27a70c8985eddd28055c7f597fa77bb1c1309167c315aab6
+cleanup_evidence_sha256: e4da80180ba17b7930e31ff8129a6546ed772253b0c5f2be8aa5e4af543cb7fc
+repo_head: 7d108ee
 ```
 
 The Phase 27 smoke freezes the dashboard cleanup apply gate while preserving explicit approval semantics and local-only non-actions.
