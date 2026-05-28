@@ -458,7 +458,7 @@ def phase_16_batch_handoff_dashboard_smoke(port: int, evidence_dir: Path) -> dic
             browser = playwright.chromium.launch()
             page = browser.new_page(viewport={"width": 1500, "height": 1250})
             page.goto(base_url)
-            page.fill('input[name="output_root"]', "outputs")
+            page.evaluate("(payload) => { document.querySelector('input[name=\"output_root\"]').value = payload.output_root; }", {"output_root": "outputs"})
             page.click('[data-nav="handoff"]')
             page.fill('input[name="batch_path"]', str(batch_file.relative_to(ROOT)))
             page.fill('input[name="batch_id"]', batch_id)

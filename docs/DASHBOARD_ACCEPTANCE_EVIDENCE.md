@@ -247,10 +247,35 @@ This is a local MVP end state, not a production-hosted dashboard. The system is 
 Operator command:
 
 ```bash
-python3 scripts/dashboard_browser_smoke.py --phase 16 --port 8774 --evidence-dir outputs/dashboard-browser-smoke-phase16
+python3 scripts/dashboard_browser_smoke.py --phase 16 --port 8879 --evidence-dir outputs/dashboard-browser-smoke-phase16
 ```
 
+Use a dedicated smoke port such as `8879` when `8765` is already occupied by the persistent dashboard service.
+
 Expected evidence: `phase16-batch-handoff-dashboard-smoke.json`, screenshot PNG, `batch_summary_sha256`, per-ZIP hashes, `batch-run` pipeline, and `local_batch_handoff_only`. No provider calls, No social platform publishing, no credential storage, and no public hosting remain required.
+
+Latest observed Phase 16 smoke result:
+
+```text
+ok: true
+batch_id: dashboard-phase16-batch-handoff-001
+execution_policy: local_batch_handoff_only
+batch_handoff_ready_visible: true
+local_batch_handoff_visible: true
+summary.total: 2
+summary.succeeded: 2
+summary.handoff_ready: 2
+zip_count: 2
+phase16-batch-handoff-dashboard-smoke.json
+phase16-batch-handoff-dashboard-smoke.png
+screenshot_sha256: 4c55f342894ae96e9c6c562d2486509c3073409c6defe629007c967d94d47726
+batch_file_sha256: 7a5669852fcddca8a422d5902fa99c48fe3876cd88624463277803b69f2216d6
+batch_summary_sha256: 9042500df8887f0a8a7a8428315c391f51311590cfb4f1f0c0d2933617319277
+dashboard_status_summary_sha256: 9042500df8887f0a8a7a8428315c391f51311590cfb4f1f0c0d2933617319277
+dashboard-phase16-batch-a-001.zip: 8387dbecff4bddef98b97990c2926bead8b8e8017382e8d6e6ed1487e3e44922
+dashboard-phase16-batch-b-001.zip: 05420e352b21641b70177ff441adf543b85c5d64fbf336886d13200d2461fa3d
+repo_head: 8a66222
+```
 
 ## Phase 27 cleanup apply dashboard smoke
 
