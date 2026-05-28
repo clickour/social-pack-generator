@@ -1633,6 +1633,38 @@ def test_export_zip_creates_handoff_archive_and_final_hash(tmp_path: Path) -> No
     assert "QA/contact-sheet.html" in sha_text
 
 
+def test_bundle_runs_full_direct_output_chain_and_creates_final_delivery_bundle(tmp_path: Path) -> None:
+    output_root = tmp_path / "outputs"
+    result = run_cli("bundle", str(EXAMPLE), "--output-root", str(output_root), "--renderer", "pillow-placeholder")
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["campaign_id"] == "local-cafe-spring-launch-001"
+    assert payload["execution_policy"] == "local_direct_output_only"
+    assert payload["pipeline"] == ["generate", "render-png", "gen-contact-sheet", "export-zip", "inspect"]
+    assert payload["bundle_status"] == "handoff_ready"
+    assert payload["handoff_ready"] is True
+    assert Path(payload["pack_dir"]).exists()
+    assert Path(payload["zip_path"]).exists()
+    assert len(payload["final_artifact_hash"]) == 64
+
+    pack_dir = Path(payload["pack_dir"])
+    zip_path = Path(payload["zip_path"])
+    assert hashlib.sha256(zip_path.read_bytes()).hexdigest() == payload["final_artifact_hash"]
+    manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["contact_sheet"]["path"] == "QA/contact-sheet.html"
+    assert manifest["contact_sheet"]["dimension_qa"] == "pass"
+    assert manifest["final_artifact"]["sha256"] == payload["final_artifact_hash"]
+    assert manifest["final_artifact"]["path"].endswith("local-cafe-spring-launch-001.zip")
+
+    with zipfile.ZipFile(zip_path) as zf:
+        names = set(zf.namelist())
+        assert "local-cafe-spring-launch-001/manifest.json" in names
+        assert "local-cafe-spring-launch-001/sha256.txt" in names
+        assert "local-cafe-spring-launch-001/QA/contact-sheet.html" in names
+        assert "local-cafe-spring-launch-001/renders/x_thread.png" in names
+
+
 def test_inspect_reports_handoff_ready_after_full_local_pipeline(tmp_path: Path) -> None:
     pack_dir = generate_pack_with_contact_sheet(tmp_path)
     export = run_cli("export-zip", str(pack_dir))

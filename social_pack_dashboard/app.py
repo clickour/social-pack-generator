@@ -44,6 +44,11 @@ class PackGenerateRequest(BaseModel):
     render_html: bool = True
 
 
+class PackBundleRequest(PackGenerateRequest):
+    renderer: str = "pillow-placeholder"
+    force: bool = True
+
+
 class BatchGenerateRequest(BaseModel):
     batch_path: str
     output_root: str = "outputs"
@@ -308,6 +313,13 @@ def create_app() -> FastAPI:
         except CliBridgeError as exc:
             raise _http_error(exc) from exc
         return {"ok": True, "cli_result": payload, "non_actions": DASHBOARD_NON_ACTIONS}
+
+    @app.post("/api/packs/bundle")
+    def pack_bundle(request: PackBundleRequest) -> dict[str, Any]:
+        args = ["bundle", request.campaign_path, "--output-root", request.output_root, "--renderer", request.renderer]
+        if request.force:
+            args.append("--force")
+        return _cli_response(args)
 
     @app.post("/api/batches/generate")
     def batch_generate(request: BatchGenerateRequest) -> dict[str, Any]:

@@ -24,7 +24,7 @@ http://127.0.0.1:8765/
 1. Fill the campaign form.
 2. Click **Draft campaign**.
 3. Confirm `draftResult` shows a local campaign path.
-4. Click **Generate pack**.
+4. Click **Bundle pack / 一鍵直出**.
 5. Confirm `generateResult` shows local CLI success.
 6. Click **Refresh status**.
 7. Confirm `packStatus` shows `workflow_state: prompt_evidence_ready` and a prompt evidence packet count.
@@ -41,23 +41,23 @@ outputs/dashboard-final-smoke-001.campaign.json
 Run the original Phase 5D draft/generate/status smoke:
 
 ```bash
-python3 scripts/dashboard_browser_smoke.py --phase 5d --port 8765 --evidence-dir outputs/dashboard-browser-smoke
+python3 scripts/dashboard_browser_smoke.py --phase 5d --port 8877 --evidence-dir outputs/dashboard-browser-smoke
 ```
 
-The smoke starts a localhost backend, opens the browser, clicks Draft campaign / Generate pack / Refresh status, writes a screenshot, and records JSON evidence with `screenshot_sha256`, `pack_manifest_sha256`, and `prompt_evidence_packet_count`.
+The smoke starts a localhost backend, opens the browser, clicks Draft campaign / Bundle pack / Refresh status, writes a screenshot, and records JSON evidence with `screenshot_sha256`, `pack_manifest_sha256`, and `prompt_evidence_packet_count`. Use a dedicated smoke port such as `8877` when the persistent dashboard service is already running on `8765`.
 
 ## Phase 11 full dashboard handoff smoke
 
 Run the full Phase 10/11 local handoff smoke:
 
 ```bash
-python3 scripts/dashboard_browser_smoke.py --phase 11 --port 8765 --evidence-dir outputs/dashboard-browser-smoke-phase11
+python3 scripts/dashboard_browser_smoke.py --phase 11 --port 8877 --evidence-dir outputs/dashboard-browser-smoke-phase11
 ```
 
 The Phase 11 smoke clicks the complete dashboard path:
 
 1. Draft campaign
-2. Generate pack
+2. Bundle pack
 3. Inspect evidence
 4. Export prompts
 5. Attach generated image
@@ -74,13 +74,13 @@ It writes `phase11-dashboard-full-smoke.png` and `phase11-dashboard-full-smoke.j
 Run the product/SKU same-source reference-lock dashboard smoke:
 
 ```bash
-python3 scripts/dashboard_browser_smoke.py --phase 14 --port 8765 --evidence-dir outputs/dashboard-browser-smoke-phase14
+python3 scripts/dashboard_browser_smoke.py --phase 14 --port 8877 --evidence-dir outputs/dashboard-browser-smoke-phase14
 ```
 
 The Phase 14 smoke clicks the reference-lock path:
 
 1. Draft campaign
-2. Generate pack
+2. Bundle pack
 3. Attach master image
 4. Confirm `reference_locked`
 5. Render reference crops
@@ -106,7 +106,8 @@ This dashboard preserves the same non-actions as the CLI handoff pipeline:
 
 - If the browser smoke fails before navigation, verify Playwright Chromium is installed with `python3 -m playwright install chromium`.
 - If `Draft campaign` fails, remove any stale `outputs/<campaign-id>.campaign.json` or choose a new campaign id.
-- If `Generate pack` fails, run the CLI command shown in the dashboard command card directly to see the underlying CLI error.
+- If `Bundle pack` fails, run the CLI command shown in the dashboard command card directly to see the underlying CLI error.
+- If a smoke command returns 404 or appears to hit stale routes, make sure the smoke is not reusing port `8765` while the persistent dashboard service is already running. Re-run with a dedicated port such as `--port 8877`.
 - If status is missing, verify `outputs/<campaign-id>/manifest.json` and `outputs/<campaign-id>/QA/prompt-evidence.json` exist.
 
 ## Phase 15A — Batch campaign operations

@@ -268,7 +268,7 @@
               <div class="option-list" id="platformOptions"><label><input type="checkbox" name="platforms" value="ig-carousel" checked> Instagram Carousel</label><label><input type="checkbox" name="platforms" value="x-thread" checked> X Thread</label></div>
               <div class="actions">
                 <button type="button" id="draftCampaign" class="primary" data-i18n="action.draftCampaign">Draft campaign</button>
-                <button type="button" id="generatePack" class="secondary" data-i18n="action.generatePack">Generate pack</button>
+                <button type="button" id="generatePack" class="secondary" data-i18n="action.bundlePack">Bundle pack</button>
                 <button type="button" id="refreshStatus" class="secondary" data-i18n="action.refreshStatus">Refresh status</button>
               </div>
             </form>
@@ -323,7 +323,7 @@ source_metadata: ...</pre></article>
             <article class="endpoint" data-endpoint="GET /health"><h3 data-i18n="handoff.healthTitle">Health</h3><p data-i18n="handoff.healthDescription">Confirms localhost shell and non-actions.</p><code>GET /health</code></article>
             <article class="endpoint" data-step="phase-23-dashboard-maintenance" data-endpoint="GET /api/maintenance/outputs"><h3 data-i18n="handoff.maintenanceTitle">Outputs maintenance</h3><p data-i18n="handoff.maintenanceDescription">Report-only disk usage and cleanup candidates for local outputs. No files are deleted.</p><code>GET /api/maintenance/outputs</code><div class="field-grid"><label><span data-i18n="field.maintenanceOutputRoot">Output root</span><input name="maintenance_output_root" value="outputs"></label><label><span data-i18n="field.maxAgeDays">Max age days</span><input name="maintenance_max_age_days" value="30"></label><label class="span-2"><span data-i18n="field.cleanupCandidateIds">Cleanup candidate IDs</span><input name="cleanup_candidate_ids" value="candidate-001"></label><label class="span-2"><span data-i18n="field.cleanupEvidenceOutput">Cleanup evidence output</span><input name="cleanup_evidence_output" value="outputs/_cleanup/cleanup-evidence.json"></label></div><div class="actions"><button type="button" id="refreshOutputsMaintenance" data-i18n="action.refreshOutputsMaintenance">Refresh outputs maintenance</button><button type="button" id="applyOutputsCleanup" class="secondary" data-i18n="action.applyOutputsCleanup">Apply outputs cleanup</button></div><pre class="result" id="outputsMaintenanceResult" aria-live="polite" data-i18n="result.outputsMaintenanceWaiting">outputs maintenance: report-only, waiting</pre><p data-i18n="handoff.explicitApproval">explicit approval only · rollback_notes required</p></article>
             <article class="endpoint" data-step="phase-19-internal-ops"><h3 data-i18n="handoff.internalOpsTitle">Internal ops</h3><p id="internalOpsStatus" data-i18n="handoff.internalOpsDescription">localhost-only service template, tunnel command, and smoke test are ready for internal operators.</p><div class="copy-row"><code class="command" id="copyTunnelCommand">ssh -L 8765:127.0.0.1:8765 hero4090Ai</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div><div class="copy-row"><code class="command">systemctl --user status social-pack-dashboard.service</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div><div class="copy-row"><code class="command">python3 scripts/internal_dashboard_smoke.py</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div></article>
-            <article class="endpoint" data-endpoint="POST /api/packs/generate"><h3 data-i18n="handoff.generateTitle">Generate</h3><p data-i18n="handoff.generateDescription">Wraps local dry-run generation and HTML preview output.</p><code>POST /api/packs/generate</code><pre class="result" id="generateResult" aria-live="polite" data-i18n="handoff.generateWaiting">generate result: waiting</pre></article>
+            <article class="endpoint" data-endpoint="POST /api/packs/bundle"><h3 data-i18n="handoff.generateTitle">Bundle</h3><p data-i18n="handoff.generateDescription">Runs the full direct-output chain from validated campaign brief to ZIP bundle.</p><code>POST /api/packs/bundle</code><pre class="result" id="generateResult" aria-live="polite" data-i18n="handoff.generateWaiting">bundle result: waiting</pre></article>
             <article class="endpoint" data-endpoint="GET /api/packs/{campaign_id}/status"><h3 data-i18n="handoff.statusTitle">Status</h3><p data-i18n="handoff.statusDescription">Reads manifest and prompt evidence for current workflow state.</p><code>GET /api/packs/{campaign_id}/status</code><pre class="result" id="packStatus" aria-live="polite" data-i18n="handoff.statusWaiting">pack status: waiting</pre></article>
             <article class="endpoint" data-step="batch-generate" data-endpoint="POST /api/batches/generate"><h3 data-i18n="handoff.batchTitle">Phase 15A batch-generate</h3><p data-i18n="handoff.batchDescription">Runs local_batch_generate_only for a batch JSON file. No provider calls. No social platform posting.</p><div class="field-grid"><label class="span-2"><span data-i18n="field.batchFilePath">Batch file path</span><input name="batch_path" value="outputs/phase15-batch.json"></label><label><span data-i18n="field.batchId">Batch ID</span><input name="batch_id" value="phase15-local-batch-001"></label></div><div class="actions"><button type="button" id="generateBatch" data-i18n="action.generateBatch">Generate batch</button><button type="button" id="refreshBatchStatus" class="secondary" data-i18n="action.refreshBatchStatus">Batch status</button></div><code>POST /api/batches/generate</code><pre class="result" id="batchResult" aria-live="polite" data-i18n="result.batchWaiting">batch result: waiting</pre></article>
             <article class="endpoint" data-step="phase-10e-zip-handoff" data-endpoint="POST /api/packs/export-zip"><h3 data-i18n="handoff.zipTitle">ZIP handoff</h3><p data-i18n="handoff.zipDescription">Exports a local ZIP, runs final inspect, and exposes download links for manual delivery.</p><code>POST /api/packs/export-zip</code><div class="actions"><button type="button" id="exportZip" data-i18n="action.exportZip">Export ZIP</button><button type="button" id="inspectPack" class="secondary" data-i18n="action.inspectPack">Inspect pack</button></div><pre class="result" id="inspectViewer" aria-live="polite" data-i18n="result.inspectWaiting">inspect result: waiting</pre></article>
@@ -399,7 +399,7 @@ source_metadata: ...</pre></article>
         'field.topic': '主題',
         'field.campaignPath': 'Campaign 路徑',
         'action.draftCampaign': '建立 campaign 草稿',
-        'action.generatePack': '生成素材包',
+        'action.bundlePack': '一鍵直出',
         'action.refreshStatus': '刷新狀態',
         'draftEndpoint.title': 'Draft endpoint',
         'draftEndpoint.description': '包裝 CLI，並寫出本機 campaign JSON 草稿。',
@@ -548,7 +548,7 @@ source_metadata: ...</pre></article>
         'field.topic': 'トピック',
         'field.campaignPath': 'Campaign パス',
         'action.draftCampaign': 'campaign ドラフト作成',
-        'action.generatePack': 'パック生成',
+        'action.bundlePack': 'パック直出',
         'action.refreshStatus': '状態を更新',
         'draftEndpoint.title': 'Draft endpoint',
         'draftEndpoint.description': 'CLI をラップし、ローカル campaign JSON ドラフトを書き出します。',
@@ -697,7 +697,7 @@ source_metadata: ...</pre></article>
         'field.topic': 'Topic',
         'field.campaignPath': 'Campaign path',
         'action.draftCampaign': 'Draft campaign',
-        'action.generatePack': 'Generate pack',
+        'action.bundlePack': 'Bundle pack',
         'action.refreshStatus': 'Refresh status',
         'draftEndpoint.title': 'Draft endpoint',
         'draftEndpoint.description': 'Wraps the CLI and writes a local campaign JSON draft.',
@@ -944,7 +944,7 @@ source_metadata: ...</pre></article>
     }
     async function generatePackFromDraft() {
       const payload = formPayload();
-      const response = await fetch('/api/packs/generate', {
+      const response = await fetch('/api/packs/bundle', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ campaign_path: payload.campaign_path, output_root: payload.output_root, render_html: true }),

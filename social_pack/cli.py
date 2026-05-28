@@ -1932,6 +1932,38 @@ def cmd_batch_run(args: argparse.Namespace) -> int:
     emit(payload)
     return 0 if failed == 0 else 1
 
+
+def cmd_bundle(args: argparse.Namespace) -> int:
+    generated = generate_pack(
+        Path(args.campaign),
+        Path(args.output_root),
+        dry_run=False,
+        render_html=True,
+        allow_publish=bool(args.allow_publish),
+        force=bool(args.force),
+    )
+    pack_dir = Path(generated["output_dir"])
+    _silent_cli_call(cmd_render_png, argparse.Namespace(pack_dir=str(pack_dir), renderer=args.renderer))
+    _silent_cli_call(cmd_gen_contact_sheet, argparse.Namespace(pack_dir=str(pack_dir)))
+    _silent_cli_call(cmd_export_zip, argparse.Namespace(pack_dir=str(pack_dir), output=None, force=True))
+    inspect_payload = inspect_pack(pack_dir)
+    if not inspect_payload.get("handoff_ready"):
+        raise CliError("inspect did not reach handoff_ready")
+
+    payload = dict(inspect_payload)
+    payload.update(
+        {
+            "bundle_status": "handoff_ready",
+            "pipeline": ["generate", "render-png", "gen-contact-sheet", "export-zip", "inspect"],
+            "execution_policy": "local_direct_output_only",
+            "non_actions": NON_ACTIONS,
+            "zip_path": inspect_payload["final_artifact"]["path"],
+            "final_artifact_hash": inspect_payload["final_artifact"]["sha256"],
+        }
+    )
+    emit(payload)
+    return 0
+
 def _preview_sample_data_span(preview_path: Path) -> tuple[str, int, int, dict[str, Any]]:
     text = preview_path.read_text(encoding="utf-8")
     match = re.search(r'(<script type="application/json" id="sample-data">\n)(.*?)(\n\s*</script>)', text, re.S)
@@ -2489,6 +2521,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_generate.add_argument("--allow-publish", action="store_true", help="Acknowledge publishing-like delivery modes; no actual platform calls are made.")
     p_generate.add_argument("--force", action="store_true")
     p_generate.set_defaults(func=cmd_generate)
+
+    p_bundle = sub.add_parser("bundle", help="Run the full direct-output pipeline and emit a handoff-ready bundle.")
+    p_bundle.add_argument("campaign")
+    p_bundle.add_argument("--output-root", default="outputs")
+    p_bundle.add_argument("--renderer", default="pillow-placeholder", choices=["pillow-placeholder", "playwright"])
+    p_bundle.add_argument("--allow-publish", action="store_true", help="Acknowledge publishing-like delivery modes; no actual platform calls are made.")
+    p_bundle.add_argument("--force", action="store_true")
+    p_bundle.set_defaults(func=cmd_bundle)
 
     p_batch = sub.add_parser("batch-generate", help="Generate multiple local packs from a batch JSON file and write a summary report.")
     p_batch.add_argument("batch")

@@ -11,10 +11,10 @@ python3 -m pip install -e '.[dashboard]'
 social-pack-dashboard --host 127.0.0.1 --port 8765
 ```
 
-Phase 10 mirrors the CLI handoff workflow in the browser while staying localhost-only:
+Phase 10 mirrors the CLI handoff workflow in the browser while staying localhost-only. The dashboard primary action is now **Bundle pack / 一鍵直出**, which calls the same direct-output CLI entry point as `social-pack bundle`:
 
 ```text
-Draft campaign → Generate pack → Inspect evidence → Export prompts → Attach generated image → Prepare raster previews → Render PNG → Contact sheet → Export ZIP → Inspect
+Draft campaign → Bundle pack → Inspect evidence → Export prompts → Attach generated image → Prepare raster previews → Render PNG → Contact sheet → Export ZIP → Inspect
 ```
 
 The dashboard exposes ZIP download, manifest JSON, and contact-sheet artifact links from `GET /api/packs/{campaign_id}/artifact`. These are local file responses only; no provider calls, no social platform publishing, no credential storage, no production service changes, and no public hosting are performed.
@@ -142,7 +142,26 @@ facebook_post: 1200×630
 pinterest_pin: 1000×1500
 ```
 
-## 3. Generate a local pack
+## 3. Bundle-first local handoff pack
+
+Recommended one-shot direct-output command:
+
+```bash
+social-pack bundle examples/campaign.example.json \
+  --output-root outputs \
+  --renderer pillow-placeholder \
+  --force
+```
+
+`bundle` runs the local direct-output chain in one pass:
+
+```text
+generate → render-png → gen-contact-sheet → export-zip → inspect
+```
+
+This is the same execution path used by the dashboard's **Bundle pack / 一鍵直出** action.
+
+The lower-level scaffold command remains available for incremental/debug workflows:
 
 ```bash
 social-pack generate examples/campaign.example.json \
@@ -292,13 +311,9 @@ A handoff-ready pack returns `handoff_ready: true` and verifies:
 rm -rf outputs/local-cafe-spring-launch-001 outputs/local-cafe-spring-launch-001.zip
 social-pack validate examples/campaign.example.json
 social-pack validate-adapters contracts/platform-adapters.json
-social-pack generate examples/campaign.example.json --output-root outputs --dry-run --render-html
+social-pack bundle examples/campaign.example.json --output-root outputs --renderer pillow-placeholder --force
 # Optional for product/SKU packs after human approval of the master image:
 # social-pack attach-master-image outputs/local-cafe-spring-launch-001 --source /path/to/approved-master-product.png --identity-lock product-sku
-social-pack render-png outputs/local-cafe-spring-launch-001 --renderer pillow-placeholder
-social-pack gen-contact-sheet outputs/local-cafe-spring-launch-001
-social-pack export-zip outputs/local-cafe-spring-launch-001
-social-pack inspect outputs/local-cafe-spring-launch-001
 ```
 
 ## 10. Safety boundaries
@@ -326,7 +341,7 @@ Copy the example campaign and update campaign data:
 cp examples/campaign.example.json /tmp/my-campaign.json
 $EDITOR /tmp/my-campaign.json
 social-pack validate /tmp/my-campaign.json
-social-pack generate /tmp/my-campaign.json --output-root outputs --dry-run --render-html
+social-pack bundle /tmp/my-campaign.json --output-root outputs --renderer pillow-placeholder --force
 ```
 
 Keep credentials out of campaign files. `account_ref` may be a non-secret identifier only.

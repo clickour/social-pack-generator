@@ -37,7 +37,7 @@ REQUIRED_I18N_KEYS = [
     "field.preset",
     "field.topic",
     "action.draftCampaign",
-    "action.generatePack",
+    "action.bundlePack",
     "action.refreshStatus",
     "draftEndpoint.title",
     "draftEndpoint.description",

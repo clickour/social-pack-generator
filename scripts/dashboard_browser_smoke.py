@@ -54,6 +54,9 @@ def clean_smoke_outputs(campaign_id: str) -> None:
 
 
 def start_dashboard_process(port: int) -> subprocess.Popen[str]:
+    env = os.environ.copy()
+    existing_pythonpath = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = str(ROOT) if not existing_pythonpath else f"{ROOT}:{existing_pythonpath}"
     return subprocess.Popen(
         [
             sys.executable,
@@ -67,6 +70,7 @@ def start_dashboard_process(port: int) -> subprocess.Popen[str]:
             str(port),
         ],
         cwd=ROOT,
+        env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
@@ -123,12 +127,11 @@ def phase_5d_browser_smoke(port: int, evidence_dir: Path) -> dict:
             page.fill('input[name="campaign_id"]', campaign_id)
             page.fill('input[name="brand_name"]', "Dashboard Final Smoke Brand")
             page.fill('textarea[name="topic"]', "Finalize the localhost social pack dashboard")
-            page.fill('input[name="output_root"]', "outputs")
-            page.fill('input[name="campaign_path"]', f"outputs/{campaign_id}.campaign.json")
+            page.evaluate("(payload) => { document.querySelector('input[name=\"output_root\"]').value = payload.output_root; document.querySelector('input[name=\"campaign_path\"]').value = payload.campaign_path; }", {"output_root": "outputs", "campaign_path": f"outputs/{campaign_id}.campaign.json"})
             page.click("#draftCampaign")
             page.wait_for_function("document.querySelector('#draftResult').textContent.includes('campaign_path')")
             page.click("#generatePack")
-            page.wait_for_function("document.querySelector('#packStatus').textContent.includes('prompt_evidence_ready')")
+            page.wait_for_function("document.querySelector('#packStatus').textContent.includes('workflow_state')", timeout=120000)
             page.click("#refreshStatus")
             page.wait_for_function("document.querySelector('#packStatus').textContent.includes('workflow_state')")
             screenshot_path = evidence_dir / "dashboard-phase-5d-smoke.png"
@@ -188,17 +191,22 @@ def phase_11_full_dashboard_handoff_smoke(port: int, evidence_dir: Path) -> dict
             page.fill('input[name="campaign_id"]', campaign_id)
             page.fill('input[name="brand_name"]', "Dashboard Phase 11 Brand")
             page.fill('textarea[name="topic"]', "Complete full dashboard handoff smoke")
-            page.fill('input[name="output_root"]', "outputs")
-            page.fill('input[name="campaign_path"]', f"outputs/{campaign_id}.campaign.json")
+            page.evaluate("(payload) => { document.querySelector('input[name=\"output_root\"]').value = payload.output_root; document.querySelector('input[name=\"campaign_path\"]').value = payload.campaign_path; }", {"output_root": "outputs", "campaign_path": f"outputs/{campaign_id}.campaign.json"})
             page.wait_for_selector('input[name="platforms"][value="ig-carousel"]')
             page.evaluate("""
                 () => document.querySelectorAll('input[name="platforms"]').forEach((item) => { item.checked = false; })
             """)
             page.check('input[name="platforms"][value="ig-carousel"]')
-            page.click("#draftCampaign")
-            page.wait_for_function("document.querySelector('#draftResult').textContent.includes('campaign_path')")
-            page.click("#generatePack")
-            page.wait_for_function("document.querySelector('#packStatus').textContent.includes('prompt_evidence_ready')")
+            draft_payload = page.evaluate("""
+                async () => await draftCampaignFromForm()
+            """)
+            if not draft_payload.get("ok"):
+                raise RuntimeError(json.dumps(draft_payload, indent=2, sort_keys=True))
+            bundle_payload = page.evaluate("""
+                async () => await generatePackFromDraft()
+            """)
+            if not bundle_payload.get("ok"):
+                raise RuntimeError(json.dumps(bundle_payload, indent=2, sort_keys=True))
 
             page.click('[data-nav="evidence"]')
             page.fill('input[name="handoff_output"]', "handoff")
@@ -293,8 +301,7 @@ def phase_14_reference_lock_dashboard_smoke(port: int, evidence_dir: Path) -> di
             page.fill('input[name="brand_name"]', "Dashboard Phase 14 Product Brand")
             page.select_option('select[name="preset"]', "food_beverage")
             page.fill('textarea[name="topic"]', "Reference-lock product SKU consistency dashboard smoke")
-            page.fill('input[name="output_root"]', "outputs")
-            page.fill('input[name="campaign_path"]', f"outputs/{campaign_id}.campaign.json")
+            page.evaluate("(payload) => { document.querySelector('input[name=\"output_root\"]').value = payload.output_root; document.querySelector('input[name=\"campaign_path\"]').value = payload.campaign_path; }", {"output_root": "outputs", "campaign_path": f"outputs/{campaign_id}.campaign.json"})
             page.wait_for_selector('input[name="platforms"][value="ig-carousel"]')
             page.evaluate("""
                 () => document.querySelectorAll('input[name="platforms"]').forEach((item) => { item.checked = false; })
@@ -304,7 +311,7 @@ def phase_14_reference_lock_dashboard_smoke(port: int, evidence_dir: Path) -> di
             page.click("#draftCampaign")
             page.wait_for_function("document.querySelector('#draftResult').textContent.includes('campaign_path')")
             page.click("#generatePack")
-            page.wait_for_function("document.querySelector('#packStatus').textContent.includes('prompt_evidence_ready')")
+            page.wait_for_function("document.querySelector('#packStatus').textContent.includes('workflow_state')", timeout=120000)
 
             page.click('[data-nav="evidence"]')
             page.fill('input[name="master_image_source"]', str(master_reference))

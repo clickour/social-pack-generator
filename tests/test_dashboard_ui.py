@@ -34,7 +34,7 @@ def test_dashboard_prototype_phase_5b_maps_backend_endpoints_without_external_ne
         'data-endpoint="GET /health"',
         'data-endpoint="GET /api/registries"',
         'data-endpoint="POST /api/campaigns/draft"',
-        'data-endpoint="POST /api/packs/generate"',
+        'data-endpoint="POST /api/packs/bundle"',
         'data-endpoint="GET /api/packs/{campaign_id}/status"',
         "fetch('/health'",
         "fetch('/api/registries'",
@@ -93,7 +93,7 @@ def test_dashboard_prototype_phase_5c_uses_relative_backend_posts_and_renders_li
     html = PROTOTYPE.read_text(encoding="utf-8")
     required = [
         "fetch('/api/campaigns/draft'",
-        "fetch('/api/packs/generate'",
+        "fetch('/api/packs/bundle'",
         "fetch(`/api/packs/${encodeURIComponent(campaignId)}/status`",
         "method: 'POST'",
         "renderRegistryOptions",
