@@ -22,6 +22,15 @@ The project now exposes a single direct-output path for normal pack creation whi
 - Dashboard smoke Phase 14 → PASS
 - Dashboard smoke Phase 16 → PASS
 - Dashboard smoke Phase 27 → PASS
+- Additional bundle-first reuse validations → Taipei / Tainan / Kyoto PASS
+
+## Cross-campaign reuse
+The bundle-first direct-output flow was revalidated beyond the original smoke fixtures on three additional destination/topic samples:
+- Taipei weekend route
+- Tainan food and old-town weekend route
+- Kyoto slow-travel weekend route
+
+Each run produced a valid manifest, preview HTML, rendered PNG, contact sheet, and ZIP artifact while preserving the local-only non-actions.
 
 ## Operator notes
 Recommended smoke ports:
@@ -38,6 +47,6 @@ This milestone remains local-only:
 - no public hosting or DNS rollout
 
 ## Follow-ups
-1. Validate a second campaign/topic to prove template reuse under the bundle-first flow.
-2. Keep acceptance evidence refreshed whenever smoke logic or dashboard contracts change.
-3. Preserve local verification as the pre-publish gate if external delivery is added later.
+1. Keep acceptance evidence refreshed whenever smoke logic, hashes, or dashboard contracts change.
+2. Preserve local verification as the pre-publish gate if external delivery is added later.
+3. If broader template confidence is desired, continue growing the destination validation matrix.
