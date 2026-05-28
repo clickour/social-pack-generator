@@ -450,6 +450,8 @@ def create_app() -> FastAPI:
             "manifest": "application/json",
             "zip": "application/zip",
         }[kind]
+        if kind == "contact_sheet":
+            return FileResponse(path, media_type=media_type)
         return FileResponse(path, media_type=media_type, filename=path.name)
 
     @app.get("/api/packs/{campaign_id}/status")

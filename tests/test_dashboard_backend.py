@@ -144,6 +144,76 @@ def test_dashboard_status_endpoint_reads_pack_manifest_and_prompt_evidence(tmp_p
     assert payload["workflow_state"] == "prompt_evidence_ready"
 
 
+def test_dashboard_artifact_endpoint_serves_contact_sheet_inline_and_zip_as_attachment(tmp_path: Path) -> None:
+    from social_pack_dashboard.app import create_app
+
+    campaign_path = tmp_path / "artifact-campaign.json"
+    output_root = tmp_path / "outputs"
+    new_campaign = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "social_pack" / "cli.py"),
+            "new-campaign",
+            "--campaign-id",
+            "dashboard-artifact-001",
+            "--brand-name",
+            "Artifact Brand",
+            "--topic",
+            "Artifact delivery verification",
+            "--preset",
+            "travel_tourism",
+            "--platforms",
+            "ig-carousel,ig-story",
+            "--output",
+            str(campaign_path),
+        ],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    assert new_campaign.returncode == 0, new_campaign.stderr
+
+    bundle = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "social_pack" / "cli.py"),
+            "bundle",
+            str(campaign_path),
+            "--output-root",
+            str(output_root),
+            "--renderer",
+            "pillow-placeholder",
+            "--force",
+        ],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    assert bundle.returncode == 0, bundle.stderr
+
+    client = TestClient(create_app())
+
+    contact_sheet = client.get(
+        "/api/packs/dashboard-artifact-001/artifact",
+        params={"output_root": str(output_root), "kind": "contact_sheet"},
+    )
+    assert contact_sheet.status_code == 200
+    assert "text/html" in contact_sheet.headers["content-type"]
+    assert "attachment" not in contact_sheet.headers.get("content-disposition", "").lower()
+
+    zip_artifact = client.get(
+        "/api/packs/dashboard-artifact-001/artifact",
+        params={"output_root": str(output_root), "kind": "zip"},
+    )
+    assert zip_artifact.status_code == 200
+    assert "application/zip" in zip_artifact.headers["content-type"]
+    assert "attachment" in zip_artifact.headers.get("content-disposition", "").lower()
+
+
 def test_dashboard_console_script_and_docs_are_registered() -> None:
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert "dashboard = [\"fastapi" in pyproject
