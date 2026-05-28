@@ -14,7 +14,8 @@ Social Pack Generator 的 **bundle-first dashboard milestone** 已完成並推�
 - Phase 14 — PASS
 - Phase 16 — PASS
 - Phase 27 — PASS
-- 主回歸：`118/118` passing
+- 主回歸：`231/231` passing
+- 額外 reusable samples：Taipei / Tainan / Kyoto — PASS
 
 ### 這輪順手修掉的問題
 - hidden input 導致 Playwright `page.fill()` timeout → 改 `page.evaluate(...)`
@@ -45,4 +46,4 @@ python3 scripts/dashboard_browser_smoke.py --phase 27 --port 8880
 - `docs/PR_BUNDLE_FIRST_MILESTONE.md`
 
 ## Ultra-short version
-bundle-first dashboard milestone 已完成：CLI / Dashboard / API / docs / evidence 全對齊，Phase 11/14/16/27 smoke 全 PASS，dedicated ports 改為 8877–8880，local-only 邊界維持不變。
+bundle-first dashboard milestone 已完成：CLI / Dashboard / API / docs / evidence 全對齊，`231/231` tests PASS，Phase 11/14/16/27 smoke 全 PASS，Taipei / Tainan / Kyoto reuse validations 全 PASS，dedicated ports 改為 8877–8880，local-only 邊界維持不變。
