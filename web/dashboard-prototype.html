@@ -947,7 +947,7 @@ source_metadata: ...</pre></article>
       const response = await fetch('/api/packs/bundle', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ campaign_path: payload.campaign_path, output_root: payload.output_root, render_html: true }),
+        body: JSON.stringify({ campaign_path: payload.campaign_path, output_root: payload.output_root }),
       });
       const result = await response.json();
       resultText('generateResult', result);

@@ -44,7 +44,9 @@ class PackGenerateRequest(BaseModel):
     render_html: bool = True
 
 
-class PackBundleRequest(PackGenerateRequest):
+class PackBundleRequest(BaseModel):
+    campaign_path: str
+    output_root: str = "outputs"
     renderer: str = "pillow-placeholder"
     force: bool = True
 

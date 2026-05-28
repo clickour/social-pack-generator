@@ -20,7 +20,6 @@ def test_dashboard_bundle_endpoint_wraps_cli_bundle_command() -> None:
             json={
                 "campaign_path": "outputs/dashboard-live-001.campaign.json",
                 "output_root": "outputs",
-                "render_html": True,
                 "renderer": "pillow-placeholder",
                 "force": True,
             },
