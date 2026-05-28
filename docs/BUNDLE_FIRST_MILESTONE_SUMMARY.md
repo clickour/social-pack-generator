@@ -36,6 +36,7 @@ Documented fresh passing evidence for:
 - Phase 14: reference-lock smoke
 - Phase 16: batch handoff smoke
 - Phase 27: cleanup apply smoke
+- Cross-campaign reuse: Taipei / Tainan additional bundle-first validations
 
 ## Key implementation decisions
 
@@ -65,8 +66,7 @@ For hidden form controls, smoke scripts now use JavaScript assignment via `page.
 ## Validation summary
 
 ### Automated regression
-- CLI tests: `91/91` passing
-- Dashboard / bundle tests: `118/118` passing
+- Full regression: `231/231` passing
 
 ### Browser smoke status
 - Phase 11: **PASS**
@@ -79,6 +79,13 @@ For hidden form controls, smoke scripts now use JavaScript assignment via `page.
 - Reference lock existence and crop generation are visible in status payloads.
 - Batch handoff completes and produces ZIP artifacts.
 - Cleanup apply correctly exposes deletion results while preserving pack outputs.
+
+### Cross-campaign reuse checks
+- Taipei weekend route validation: **PASS**
+- Tainan weekend route validation: **PASS**
+- Kyoto weekend route validation: **PASS**
+
+The same bundle-first chain was re-run on additional destination/topic inputs beyond the original smoke fixtures. All three extra runs produced a valid manifest, preview HTML, rendered PNG, contact sheet, and ZIP artifact while preserving the local-only non-actions.
 
 ## Current operating boundary
 This milestone remains intentionally local-only:
@@ -109,6 +116,8 @@ python3 scripts/dashboard_browser_smoke.py --phase 27 --port 8880
 ## Discord-ready summary
 > Social Pack Generator 的 bundle-first dashboard 里程碑已完成。CLI `social-pack bundle`、Dashboard `Bundle pack / 一鍵直出`、API `POST /api/packs/bundle` 已對齊；文件與驗證鏈也已同步更新。Phase 11 / 14 / 16 / 27 dashboard smoke 全數 PASS，並已改用 dedicated ports（8877–8880）避免與常駐 `8765` service 衝突。整體流程維持 local-only：無 provider calls、無自動發布、無 public hosting。
 
+> 補充驗證：bundle-first 流程已在 Taipei / Tainan 額外 campaign 上再次跑通，確認不是只對 smoke fixtures 成立，而是可在多個 destination/topic 上重用。
+
 ## PR-ready summary
 ### Summary
 This milestone completes the bundle-first operator path across CLI, dashboard UI, API, documentation, and acceptance evidence.
@@ -118,12 +127,14 @@ This milestone completes the bundle-first operator path across CLI, dashboard UI
 - `POST /api/packs/bundle` dashboard route
 - bundle-first UI wording and i18n updates
 - refreshed acceptance evidence for phases 11, 14, 16, and 27
+- cross-campaign reuse validation on Taipei and Tainan sample campaigns
 - dedicated smoke-port guidance to avoid localhost service collisions
 - smoke-script reliability fixes for hidden inputs and payload-driven verification
 
 ### Validation
-- `118/118` tests passing
+- `231/231` tests passing
 - dashboard smoke phases 11 / 14 / 16 / 27 all PASS
+- additional bundle-first reuse validations on Taipei, Tainan, and Kyoto PASS
 
 ### Constraints
 Local-only milestone. No provider calls, auto-publishing, or public deployment.
@@ -145,5 +156,6 @@ Local-only milestone. No provider calls, auto-publishing, or public deployment.
 
 ## Recommended next steps
 1. Add a second campaign validation run on a new destination/topic to prove template reuse.
-2. Keep acceptance evidence current whenever smoke scripts or dashboard contracts change.
-3. If external delivery is added later, preserve bundle-first local verification as the pre-publish gate.
+2. Add a fourth destination/topic validation sample for broader reuse confidence.
+3. Keep acceptance evidence current whenever smoke scripts or dashboard contracts change.
+4. If external delivery is added later, preserve bundle-first local verification as the pre-publish gate.

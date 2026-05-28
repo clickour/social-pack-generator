@@ -381,4 +381,31 @@ zip_sha256: 65aa4d3654cd2657c873750a56c4331ee8b1712a4ef99662e38abced2528cdc2
 non_actions: no paid image/video generation / no social platform publishing / no platform credential storage / no production service changes / no archive copy
 ```
 
-Interpretation: the same bundle-first chain can be reused on additional destination/topic inputs and still produce a valid manifest, preview HTML, rendered PNG, contact sheet, and ZIP without introducing provider, publishing, or credential side effects.
+### Fourth validation — Kyoto slow-travel weekend route
+
+Command:
+
+```bash
+social-pack bundle outputs/dashboard-fourth-validation-kyoto-001.campaign.json \
+  --output-root outputs \
+  --renderer pillow-placeholder \
+  --force
+```
+
+Observed result:
+
+```text
+ok: true
+campaign_id: dashboard-fourth-validation-kyoto-001
+handoff_ready: true
+execution_policy: local_direct_output_only
+selected_platforms: instagram_carousel
+manifest: outputs/dashboard-fourth-validation-kyoto-001/manifest.json
+prompt_evidence_sha256: b4371bac73b4aa720c9e902988eb3543eb11c77aa841151f0d822b9f1d123c5c
+contact_sheet_sha256: 86aaf5bbe486920403aede7c35e4c4bfd7ba0ad072e90748df55f5b7be1da6fd
+render_png_sha256: 00930c92b48ac5e058467746a60061b0cb408bfbf2e1333c1f0895de3313e1cf
+zip_sha256: b492924b4aa49e3be6ee767f5b879e3506ca0bc052b8122a760acb780a4b2810
+non_actions: no paid image/video generation / no social platform publishing / no platform credential storage / no production service changes / no archive copy
+```
+
+Interpretation: the same bundle-first chain can be reused on additional destination/topic inputs and still produce a valid manifest, preview HTML, rendered PNG, contact sheet, and ZIP without introducing provider, publishing, or credential side effects. At this point the reuse evidence covers three extra destination samples: Taipei, Tainan, and Kyoto.
