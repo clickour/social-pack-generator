@@ -6,9 +6,11 @@ import hashlib
 import html
 import io
 import json
+import os
 import re
 import shutil
 import struct
+import subprocess
 import sys
 import zipfile
 from datetime import datetime, timezone
@@ -827,7 +829,7 @@ def attach_generated_image_to_pack(pack_dir: Path, platform: str, source: Path, 
         "platform": platform,
         "path": out.relative_to(pack_dir).as_posix(),
         "provider": provider,
-        "source_kind": "manual_dcimage_bot_output" if provider == "dcimage" else "manual_image_agent_output",
+        "source_kind": _source_kind_for_provider(provider),
         "handoff_json": str(handoff_json) if handoff_json else None,
         "width": actual_width,
         "height": actual_height,
@@ -1396,6 +1398,167 @@ def image_prompt_handoff_bundle(path: Path, platforms_text: str | None = None) -
         "platforms": selected,
         "bundle": bundle,
     }, bundle
+
+
+def write_image_prompt_handoff_bundle(output_dir: Path, bundle: dict[str, Any], format: str = "json") -> list[str]:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    handoffs = bundle["handoffs"]
+    if format == "json":
+        bundle_path = output_dir / "image-prompt-handoff-bundle.json"
+        write_text(bundle_path, json.dumps(bundle, ensure_ascii=False, indent=2) + "\n")
+        written = [str(bundle_path)]
+        for handoff in handoffs:
+            platform_path = output_dir / f"{handoff['platform']}.handoff.json"
+            write_text(platform_path, json.dumps(handoff, ensure_ascii=False, indent=2) + "\n")
+            written.append(str(platform_path))
+        return written
+    commands = [handoff["dcimage_command"] for handoff in handoffs]
+    commands_path = output_dir / "dcimage-commands.txt"
+    write_text(commands_path, "\n".join(commands) + "\n")
+    written = [str(commands_path)]
+    for handoff in handoffs:
+        platform_path = output_dir / f"{handoff['platform']}.imagine.txt"
+        write_text(platform_path, handoff["dcimage_command"] + "\n")
+        written.append(str(platform_path))
+    return written
+
+
+def _provider_generated_output_dir(pack_dir: Path, handoff_output: str, generated_output: str) -> Path:
+    return pack_dir / handoff_output / generated_output
+
+
+def _provider_output_path(pack_dir: Path, handoff_output: str, generated_output: str, platform: str) -> Path:
+    return _provider_generated_output_dir(pack_dir, handoff_output, generated_output) / f"{platform}.png"
+
+
+def _source_kind_for_provider(provider: str) -> str:
+    if provider == "dcimage":
+        return "manual_dcimage_bot_output"
+    if provider == "command":
+        return "generated_command_bridge_output"
+    if provider == "mock":
+        return "generated_mock_adapter_output"
+    if provider == "image-agent":
+        return "manual_image_agent_output"
+    return "manual_image_agent_output"
+
+
+def _run_command_provider(command_template: str, *, pack_dir: Path, handoff_json: Path, output_path: Path, handoff: dict[str, Any]) -> None:
+    if not command_template.strip():
+        raise CliError("command provider requires --command-template")
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    command = command_template.format(
+        output_path=str(output_path),
+        handoff_json=str(handoff_json),
+        platform=handoff["platform"],
+        pack_dir=str(pack_dir),
+        campaign_id=handoff["campaign_id"],
+    )
+    env = os.environ.copy()
+    env.update({
+        "SOCIAL_PACK_HANDOFF_JSON": str(handoff_json),
+        "SOCIAL_PACK_OUTPUT_PATH": str(output_path),
+        "SOCIAL_PACK_PLATFORM": str(handoff["platform"]),
+        "SOCIAL_PACK_PACK_DIR": str(pack_dir),
+        "SOCIAL_PACK_CAMPAIGN_ID": str(handoff["campaign_id"]),
+        "SOCIAL_PACK_IMAGE_API_PAYLOAD": json.dumps(handoff.get("image_api_payload", {}), ensure_ascii=False),
+    })
+    result = subprocess.run(command, shell=True, cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    if result.returncode != 0:
+        raise CliError(f"command image provider failed ({result.returncode}): {command}\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}")
+    if not output_path.exists():
+        raise CliError(f"command image provider did not write output PNG: {output_path}")
+
+
+def _run_mock_provider(pack_dir: Path, handoff_output: str, generated_output: str, handoff: dict[str, Any]) -> Path:
+    platform = handoff["platform"]
+    canvas_by_adapter = png_canvas_by_adapter(load_registry())
+    if platform not in canvas_by_adapter:
+        raise CliError(f"platform {platform} has no PNG canvas in template registry")
+    width, height = canvas_by_adapter[platform]
+    output_path = _provider_output_path(pack_dir, handoff_output, generated_output, platform)
+    render_placeholder_png(output_path, platform, width, height, f"{handoff['campaign_id']} mock effect")
+    return output_path
+
+
+def _call_cli_json(func: Any, args: argparse.Namespace) -> dict[str, Any]:
+    buffer = io.StringIO()
+    with contextlib.redirect_stdout(buffer):
+        func(args)
+    raw = buffer.getvalue().strip()
+    if not raw:
+        return {"ok": True}
+    return json.loads(raw)
+
+
+def run_effect_image_pipeline(
+    pack_dir: Path,
+    *,
+    provider: str,
+    platforms_text: str | None = None,
+    handoff_output: str = "handoff",
+    generated_output: str = "generated",
+    command_template: str | None = None,
+    renderer: str = "playwright",
+    visual_style: str = "watercolor_illustration",
+    headline: str | None = None,
+    body: str | None = None,
+    tag: str | None = None,
+    force: bool = False,
+) -> dict[str, Any]:
+    result, bundle = image_prompt_handoff_bundle(pack_dir, platforms_text)
+    if bundle is None:
+        raise CliError(result.get("error", "prompt handoff bundle could not be created"))
+
+    handoff_dir = pack_dir / handoff_output
+    written_handoffs = write_image_prompt_handoff_bundle(handoff_dir, bundle, format="json")
+    generated_dir = _provider_generated_output_dir(pack_dir, handoff_output, generated_output)
+    generated_dir.mkdir(parents=True, exist_ok=True)
+
+    attached_assets: list[dict[str, Any]] = []
+    generated_files: list[str] = []
+    for handoff in bundle["handoffs"]:
+        platform = handoff["platform"]
+        handoff_json = handoff_dir / f"{platform}.handoff.json"
+        output_path = _provider_output_path(pack_dir, handoff_output, generated_output, platform)
+        if output_path.exists() and force:
+            output_path.unlink()
+        if provider == "mock":
+            output_path = _run_mock_provider(pack_dir, handoff_output, generated_output, handoff)
+        elif provider == "command":
+            _run_command_provider(command_template or "", pack_dir=pack_dir, handoff_json=handoff_json, output_path=output_path, handoff=handoff)
+        else:
+            raise CliError(f"unsupported effect image provider: {provider}")
+        generated_files.append(str(output_path))
+        attached_assets.append(attach_generated_image_to_pack(pack_dir, platform, output_path, provider, handoff_json, force=True))
+
+    prepared = prepare_raster_previews(pack_dir, ",".join(bundle["platforms"]), visual_style, headline, body, tag)
+    render_result = _call_cli_json(cmd_render_png, argparse.Namespace(pack_dir=str(pack_dir), renderer=renderer))
+    contact_sheet_result = _call_cli_json(cmd_gen_contact_sheet, argparse.Namespace(pack_dir=str(pack_dir)))
+    zip_result = _call_cli_json(cmd_export_zip, argparse.Namespace(pack_dir=str(pack_dir), output=None, force=True))
+    inspect_result = inspect_pack(pack_dir)
+
+    return {
+        "ok": True,
+        "summary": "pass" if inspect_result.get("handoff_ready") else "partial",
+        "pack_dir": str(pack_dir),
+        "provider": provider,
+        "platforms": bundle["platforms"],
+        "handoff_output_dir": str(handoff_dir),
+        "handoff_written_files": written_handoffs,
+        "generated_output_dir": str(generated_dir),
+        "generated_files": generated_files,
+        "generated_assets": attached_assets,
+        "prepared_previews": prepared,
+        "render_result": render_result,
+        "contact_sheet_result": contact_sheet_result,
+        "zip_result": zip_result,
+        "inspect_result": inspect_result,
+        "final_artifact": inspect_result.get("final_artifact"),
+        "handoff_ready": inspect_result.get("handoff_ready"),
+        "execution_policy": "effect_image_pipeline_local_or_explicit_adapter",
+        "non_actions": NON_ACTIONS,
+    }
 
 
 
@@ -2039,6 +2202,25 @@ def prepare_raster_previews(
     return prepared
 
 
+def cmd_generate_effect_images(args: argparse.Namespace) -> int:
+    payload = run_effect_image_pipeline(
+        Path(args.pack_dir),
+        provider=args.provider,
+        platforms_text=args.platforms,
+        handoff_output=args.handoff_output,
+        generated_output=args.generated_output,
+        command_template=args.command_template,
+        renderer=args.renderer,
+        visual_style=args.visual_style,
+        headline=args.headline,
+        body=args.body,
+        tag=args.tag,
+        force=args.force,
+    )
+    emit(payload)
+    return 0 if payload.get("handoff_ready") else 1
+
+
 def cmd_prepare_raster_previews(args: argparse.Namespace) -> int:
     pack_dir = Path(args.pack_dir)
     prepared = prepare_raster_previews(
@@ -2592,6 +2774,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_export_prompts.add_argument("--format", choices=["dcimage", "json"], default="json")
     p_export_prompts.add_argument("--output", help="Optional output directory for batch handoff artifacts.")
     p_export_prompts.set_defaults(func=cmd_export_image_prompts)
+
+    p_generate_effect_images = sub.add_parser("generate-effect-images", help="One-step effect-image pipeline: export handoffs, run a provider adapter, attach generated PNGs, QA, ZIP, and inspect.")
+    p_generate_effect_images.add_argument("pack_dir")
+    p_generate_effect_images.add_argument("--provider", choices=["mock", "command"], default="mock")
+    p_generate_effect_images.add_argument("--platforms", help="Optional comma-separated platform adapter ids. Defaults to all prompt evidence packets.")
+    p_generate_effect_images.add_argument("--handoff-output", default="handoff")
+    p_generate_effect_images.add_argument("--generated-output", default="generated")
+    p_generate_effect_images.add_argument("--command-template", help="Shell command template for provider=command. Supports {handoff_json}, {output_path}, {platform}, {pack_dir}, {campaign_id}.")
+    p_generate_effect_images.add_argument("--renderer", choices=["pillow-placeholder", "playwright"], default="playwright")
+    p_generate_effect_images.add_argument("--visual-style", default="watercolor_illustration")
+    p_generate_effect_images.add_argument("--headline")
+    p_generate_effect_images.add_argument("--body")
+    p_generate_effect_images.add_argument("--tag")
+    p_generate_effect_images.add_argument("--force", action="store_true")
+    p_generate_effect_images.set_defaults(func=cmd_generate_effect_images)
 
     p_attach_generated = sub.add_parser("attach-generated-image", help="Attach a manually returned DCimage/image-agent PNG to a pack without provider calls.")
     p_attach_generated.add_argument("pack_dir")

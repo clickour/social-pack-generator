@@ -109,6 +109,22 @@ def test_dashboard_prototype_phase_5c_uses_relative_backend_posts_and_renders_li
         assert token not in lowered
 
 
+def test_dashboard_prototype_exposes_one_step_effect_image_controls() -> None:
+    html = PROTOTYPE.read_text(encoding="utf-8")
+    required = [
+        'id="generateEffectImages"',
+        'name="effect_image_provider"',
+        'name="effect_command_template"',
+        "runPackAction('generate-effect-images')",
+        "/api/packs/generate-effect-images",
+        "field.effectImageProvider",
+        "field.effectCommandTemplate",
+        "action.generateEffectImages",
+    ]
+    for marker in required:
+        assert marker in html
+
+
 def test_dashboard_prototype_derives_campaign_path_from_live_campaign_id() -> None:
     html = PROTOTYPE.read_text(encoding="utf-8")
     required = [

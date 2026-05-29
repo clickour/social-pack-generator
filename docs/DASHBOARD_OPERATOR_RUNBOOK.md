@@ -29,6 +29,52 @@ http://127.0.0.1:8765/
 6. Click **Refresh status**.
 7. Confirm `packStatus` shows `workflow_state: prompt_evidence_ready` and a prompt evidence packet count.
 
+## One-step effect image workflow
+
+When you want the dashboard to orchestrate effect-image generation end-to-end instead of stopping at prompt handoff:
+
+1. Create the draft and bundle first.
+2. Go to **03 · Evidence**.
+3. Set **Effect image provider**:
+   - `mock` for deterministic local demo / test generation
+   - `command` for a real local bridge script or bot wrapper
+4. If using `command`, fill **Effect command template**, for example:
+
+```bash
+python3 tools/generate_effect_image.py --handoff {handoff_json} --output {output_path}
+```
+
+Supported placeholders:
+- `{handoff_json}`
+- `{output_path}`
+- `{platform}`
+- `{pack_dir}`
+- `{campaign_id}`
+
+5. Click **Generate effect images / 一鍵生成效果圖**.
+6. The new orchestration path will:
+   - export prompt handoff JSON
+   - run the provider adapter
+   - attach generated PNGs back into the pack
+   - prepare raster previews
+   - render PNG via Playwright
+   - generate the contact sheet
+   - export ZIP
+   - run final inspect
+
+CLI source of truth:
+
+```bash
+social-pack generate-effect-images outputs/<campaign-id> \
+  --provider mock|command \
+  --platforms instagram_carousel,instagram_story \
+  --handoff-output handoff \
+  --generated-output generated \
+  --renderer playwright \
+  [--command-template 'python3 tools/generate_effect_image.py --handoff {handoff_json} --output {output_path}'] \
+  --force
+```
+
 Default Phase 5D smoke output:
 
 ```text

@@ -302,7 +302,7 @@ must_avoid: ...
 source_metadata: ...</pre></article>
             <article class="pack-card" data-pack-card="sample-product" data-step="phase-13-reference-lock"><h3 data-i18n="evidence.productTitle">Product sample</h3><p data-i18n="evidence.productDescription">Reference-lock optional. Attach a master image before downstream handoff for SKU consistency.</p><div class="field-grid"><label class="span-2"><span data-i18n="field.masterImagePath">Master image path</span><input name="master_image_source" value="/absolute/path/to/approved-master.png"></label><label><span data-i18n="field.identityLock">Identity lock</span><select name="identity_lock"><option value="product-sku">product-sku</option><option value="subject">subject</option><option value="custom">custom</option></select></label></div><div class="actions"><button type="button" id="attachMasterImage" data-i18n="action.attachMasterImage">Attach master image</button><button type="button" id="renderReferenceCrops" class="secondary" data-i18n="action.renderReferenceCrops">Render reference crops</button></div><span class="metric">reference_lock</span><span class="metric">reference_crops_ready</span></article>
             <article class="card" data-step="prompt-evidence"><h3 data-i18n="evidence.commandsTitle">Evidence commands</h3><div class="copy-row"><code class="command" data-command="generate">social-pack generate campaign.json --output-root outputs --dry-run --render-html</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div><div class="copy-row"><code class="command" data-command="inspect-evidence">social-pack inspect-evidence outputs/&lt;campaign-id&gt;</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div></article>
-            <article class="card" data-step="phase-10c-connected-controls"><h3 data-i18n="evidence.connectedTitle">Connected image handoff</h3><p data-i18n="evidence.connectedDescription">Run local evidence checks, export safe prompt handoff files, then import reviewed raster images.</p><div class="field-grid"><label><span data-i18n="field.handoffOutput">Handoff output</span><input name="handoff_output" value="handoff"></label><label><span data-i18n="field.generatedPlatform">Generated platform</span><input name="generated_image_platform" value="instagram_carousel"></label><label class="span-2"><span data-i18n="field.generatedImagePath">Generated image path</span><input name="generated_image_source" value="/absolute/path/to/generated.png"></label></div><div class="actions"><button type="button" id="inspectEvidence" data-i18n="action.inspectEvidence">Inspect evidence</button><button type="button" id="exportPrompts" class="secondary" data-i18n="action.exportPrompts">Export prompts</button><button type="button" id="attachGeneratedImage" class="secondary" data-i18n="action.attachGeneratedImage">Attach generated image</button></div><pre class="result" id="evidenceResult" aria-live="polite" data-i18n="result.evidenceWaiting">evidence actions: waiting</pre></article>
+            <article class="card" data-step="phase-10c-connected-controls"><h3 data-i18n="evidence.connectedTitle">Connected image handoff</h3><p data-i18n="evidence.connectedDescription">Run local evidence checks, export safe prompt handoff files, then import reviewed raster images.</p><div class="field-grid"><label><span data-i18n="field.handoffOutput">Handoff output</span><input name="handoff_output" value="handoff"></label><label><span data-i18n="field.generatedPlatform">Generated platform</span><input name="generated_image_platform" value="instagram_carousel"></label><label><span data-i18n="field.effectImageProvider">Effect image provider</span><select name="effect_image_provider"><option value="mock">mock</option><option value="command">command</option></select></label><label class="span-2"><span data-i18n="field.generatedImagePath">Generated image path</span><input name="generated_image_source" value="/absolute/path/to/generated.png"></label><label class="span-2"><span data-i18n="field.effectCommandTemplate">Effect command template</span><input name="effect_command_template" value="python3 tools/generate_effect_image.py --handoff {handoff_json} --output {output_path}"></label></div><div class="actions"><button type="button" id="inspectEvidence" data-i18n="action.inspectEvidence">Inspect evidence</button><button type="button" id="exportPrompts" class="secondary" data-i18n="action.exportPrompts">Export prompts</button><button type="button" id="attachGeneratedImage" class="secondary" data-i18n="action.attachGeneratedImage">Attach generated image</button><button type="button" id="generateEffectImages" class="secondary" data-i18n="action.generateEffectImages">Generate effect images</button></div><pre class="result" id="evidenceResult" aria-live="polite" data-i18n="result.evidenceWaiting">evidence actions: waiting</pre></article>
           </div>
         </section>
 
@@ -458,6 +458,8 @@ source_metadata: ...</pre></article>
         'field.handoffOutput': 'Handoff 輸出',
         'field.generatedPlatform': '生成素材平台',
         'field.generatedImagePath': '生成圖片路徑',
+        'field.effectImageProvider': '效果圖 provider',
+        'field.effectCommandTemplate': '效果圖指令模板',
         'field.renderer': 'Renderer',
         'field.rasterPlatform': 'Raster 平台',
         'field.maintenanceOutputRoot': '維護輸出根目錄',
@@ -471,6 +473,7 @@ source_metadata: ...</pre></article>
         'action.inspectEvidence': '檢查 evidence',
         'action.exportPrompts': '匯出 prompts',
         'action.attachGeneratedImage': '附加生成圖片',
+        'action.generateEffectImages': '一鍵生成效果圖',
         'action.prepareRasterPreviews': '準備 raster previews',
         'action.renderPng': '渲染 PNG',
         'action.generateContactSheet': '產生 contact sheet',
@@ -607,6 +610,8 @@ source_metadata: ...</pre></article>
         'field.handoffOutput': 'Handoff 出力',
         'field.generatedPlatform': '生成画像プラットフォーム',
         'field.generatedImagePath': '生成画像パス',
+        'field.effectImageProvider': '効果画像プロバイダ',
+        'field.effectCommandTemplate': '効果画像コマンドテンプレート',
         'field.renderer': 'Renderer',
         'field.rasterPlatform': 'Raster プラットフォーム',
         'field.maintenanceOutputRoot': 'メンテナンス出力ルート',
@@ -620,6 +625,7 @@ source_metadata: ...</pre></article>
         'action.inspectEvidence': 'evidence を検査',
         'action.exportPrompts': 'prompts を export',
         'action.attachGeneratedImage': '生成画像を添付',
+        'action.generateEffectImages': '効果画像を一括生成',
         'action.prepareRasterPreviews': 'raster previews を準備',
         'action.renderPng': 'PNG をレンダリング',
         'action.generateContactSheet': 'contact sheet を生成',
@@ -756,6 +762,8 @@ source_metadata: ...</pre></article>
         'field.handoffOutput': 'Handoff output',
         'field.generatedPlatform': 'Generated platform',
         'field.generatedImagePath': 'Generated image path',
+        'field.effectImageProvider': 'Effect image provider',
+        'field.effectCommandTemplate': 'Effect command template',
         'field.renderer': 'Renderer',
         'field.rasterPlatform': 'Raster platform',
         'field.maintenanceOutputRoot': 'Output root',
@@ -769,6 +777,7 @@ source_metadata: ...</pre></article>
         'action.inspectEvidence': 'Inspect evidence',
         'action.exportPrompts': 'Export prompts',
         'action.attachGeneratedImage': 'Attach generated image',
+        'action.generateEffectImages': 'Generate effect images',
         'action.prepareRasterPreviews': 'Prepare raster previews',
         'action.renderPng': 'Render PNG',
         'action.generateContactSheet': 'Contact sheet',
@@ -869,6 +878,8 @@ source_metadata: ...</pre></article>
         handoff_output: documentFieldValue('handoff_output', 'handoff'),
         generated_image_platform: documentFieldValue('generated_image_platform', 'instagram_carousel'),
         generated_image_source: documentFieldValue('generated_image_source'),
+        effect_image_provider: documentFieldValue('effect_image_provider', 'mock'),
+        effect_command_template: documentFieldValue('effect_command_template'),
         render_renderer: documentFieldValue('render_renderer', 'pillow-placeholder'),
         raster_platforms: documentFieldValue('raster_platforms'),
         master_image_source: documentFieldValue('master_image_source'),
@@ -909,6 +920,7 @@ source_metadata: ...</pre></article>
       if (action === 'inspect-evidence') return postJson('/api/packs/inspect-evidence', base);
       if (action === 'export-image-prompts') return postJson('/api/packs/export-image-prompts', { ...base, format: 'json', output: `${packDir()}/${payload.handoff_output || 'handoff'}` });
       if (action === 'attach-generated-image') return postJson('/api/packs/attach-generated-image', { ...base, platform: payload.generated_image_platform, source: payload.generated_image_source, provider: 'manual' });
+      if (action === 'generate-effect-images') return postJson('/api/packs/generate-effect-images', { ...base, provider: payload.effect_image_provider || 'mock', platforms: payload.raster_platforms ? payload.raster_platforms.split(',').map((item) => item.trim()).filter(Boolean) : [], handoff_output: payload.handoff_output || 'handoff', generated_output: 'generated', command_template: payload.effect_command_template || null, renderer: 'playwright', visual_style: 'watercolor_illustration', headline: 'Dashboard hero', body: 'Readable dashboard body.', tag: 'Review', force: true });
       if (action === 'attach-master-image') return postJson('/api/packs/attach-master-image', { ...base, source: payload.master_image_source, identity_lock: payload.identity_lock || 'product-sku' });
       if (action === 'render-reference-crops') return postJson('/api/packs/render-reference-crops', base);
       if (action === 'prepare-raster-previews') return postJson('/api/packs/prepare-raster-previews', { ...base, platforms: payload.raster_platforms ? payload.raster_platforms.split(',').map((item) => item.trim()).filter(Boolean) : [], headline: 'Dashboard hero', body: 'Readable dashboard body.', tag: 'Review' });
@@ -1084,6 +1096,7 @@ source_metadata: ...</pre></article>
     document.getElementById('inspectEvidence')?.addEventListener('click', () => runPackAction('inspect-evidence').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
     document.getElementById('exportPrompts')?.addEventListener('click', () => runPackAction('export-image-prompts').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
     document.getElementById('attachGeneratedImage')?.addEventListener('click', () => runPackAction('attach-generated-image').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
+    document.getElementById('generateEffectImages')?.addEventListener('click', () => runPackAction('generate-effect-images').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
     document.getElementById('attachMasterImage')?.addEventListener('click', () => runPackAction('attach-master-image').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
     document.getElementById('renderReferenceCrops')?.addEventListener('click', () => runPackAction('render-reference-crops').then((result) => renderActionResult('qaViewer', result)).catch((error) => resultText('qaViewer', String(error))));
     document.getElementById('prepareRasterPreviews')?.addEventListener('click', () => runPackAction('prepare-raster-previews').then((result) => renderActionResult('qaViewer', result)).catch((error) => resultText('qaViewer', String(error))));

@@ -214,6 +214,82 @@ def test_dashboard_artifact_endpoint_serves_contact_sheet_inline_and_zip_as_atta
     assert "attachment" in zip_artifact.headers.get("content-disposition", "").lower()
 
 
+def test_dashboard_generate_effect_images_endpoint_runs_mock_provider_pipeline(tmp_path: Path) -> None:
+    from social_pack_dashboard.app import create_app
+
+    campaign_path = tmp_path / "effect-campaign.json"
+    output_root = tmp_path / "outputs"
+    new_campaign = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "social_pack" / "cli.py"),
+            "new-campaign",
+            "--campaign-id",
+            "dashboard-effect-001",
+            "--brand-name",
+            "Effect Brand",
+            "--topic",
+            "One-step effect image generation",
+            "--preset",
+            "travel_tourism",
+            "--platforms",
+            "ig-carousel,ig-story",
+            "--output",
+            str(campaign_path),
+        ],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    assert new_campaign.returncode == 0, new_campaign.stderr
+
+    bundle = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "social_pack" / "cli.py"),
+            "bundle",
+            str(campaign_path),
+            "--output-root",
+            str(output_root),
+            "--renderer",
+            "pillow-placeholder",
+            "--force",
+        ],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    assert bundle.returncode == 0, bundle.stderr
+
+    client = TestClient(create_app())
+    response = client.post(
+        "/api/packs/generate-effect-images",
+        json={
+            "pack_dir": str(output_root / "dashboard-effect-001"),
+            "provider": "mock",
+            "platforms": ["instagram_carousel", "instagram_story"],
+            "handoff_output": "handoff",
+            "generated_output": "generated",
+            "renderer": "playwright",
+            "force": True,
+        },
+    )
+
+    assert response.status_code == 200, response.text
+    payload = response.json()["cli_result"]
+    assert payload["ok"] is True
+    assert payload["provider"] == "mock"
+    assert payload["handoff_ready"] is True
+    assert payload["inspect_result"]["handoff_ready"] is True
+    assert len(payload["generated_files"]) == 2
+    assert (output_root / "dashboard-effect-001" / "handoff" / "image-prompt-handoff-bundle.json").exists()
+    assert (output_root / "dashboard-effect-001" / "handoff" / "generated" / "instagram_carousel.png").exists()
+
+
 def test_dashboard_console_script_and_docs_are_registered() -> None:
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert "dashboard = [\"fastapi" in pyproject

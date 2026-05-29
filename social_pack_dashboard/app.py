@@ -102,6 +102,20 @@ class RenderPngRequest(PackDirRequest):
     renderer: str = "pillow-placeholder"
 
 
+class GenerateEffectImagesRequest(PackDirRequest):
+    provider: str = "mock"
+    platforms: list[str] = Field(default_factory=list)
+    handoff_output: str = "handoff"
+    generated_output: str = "generated"
+    command_template: str | None = None
+    renderer: str = "playwright"
+    visual_style: str = "watercolor_illustration"
+    headline: str | None = None
+    body: str | None = None
+    tag: str | None = None
+    force: bool = True
+
+
 class OutputsCleanupApplyRequest(BaseModel):
     output_root: str = "outputs"
     max_age_days: int = 30
@@ -423,6 +437,36 @@ def create_app() -> FastAPI:
     @app.post("/api/packs/render-png")
     def pack_render_png(request: RenderPngRequest) -> dict[str, Any]:
         return _cli_response(["render-png", request.pack_dir, "--renderer", request.renderer])
+
+    @app.post("/api/packs/generate-effect-images")
+    def pack_generate_effect_images(request: GenerateEffectImagesRequest) -> dict[str, Any]:
+        args = [
+            "generate-effect-images",
+            request.pack_dir,
+            "--provider",
+            request.provider,
+            "--handoff-output",
+            request.handoff_output,
+            "--generated-output",
+            request.generated_output,
+            "--renderer",
+            request.renderer,
+            "--visual-style",
+            request.visual_style,
+        ]
+        if request.platforms:
+            args.extend(["--platforms", ",".join(request.platforms)])
+        if request.command_template:
+            args.extend(["--command-template", request.command_template])
+        if request.headline:
+            args.extend(["--headline", request.headline])
+        if request.body:
+            args.extend(["--body", request.body])
+        if request.tag:
+            args.extend(["--tag", request.tag])
+        if request.force:
+            args.append("--force")
+        return _cli_response(args, allowed_returncodes={0, 1})
 
     @app.post("/api/packs/contact-sheet")
     def pack_contact_sheet(request: PackDirRequest) -> dict[str, Any]:
