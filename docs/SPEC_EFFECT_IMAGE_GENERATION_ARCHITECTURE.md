@@ -44,7 +44,7 @@ social-pack generate-effect-images outputs/<campaign-id> \
   --handoff-output handoff \
   --generated-output generated \
   --renderer playwright \
-  [--command-template 'python3 tools/generate_effect_image.py --handoff {handoff_json} --output {output_path} --provider comfyui --comfyui-endpoint 127.0.0.1:8188 --checkpoint sd_xl_base_1.0.safetensors'] \
+  [--command-template 'python3 tools/generate_effect_image.py --handoff {handoff_json} --output {output_path} --provider comfyui --comfyui-endpoint 127.0.0.1:8188 --checkpoint v1-5-pruned-emaonly.safetensors'] \
   [--force]
 ```
 
@@ -52,7 +52,7 @@ Native ComfyUI provider env contract:
 ```bash
 export SOCIAL_PACK_COMFYUI_PROVIDER_MODE=comfyui
 export SOCIAL_PACK_COMFYUI_ENDPOINT=127.0.0.1:8188
-export SOCIAL_PACK_COMFYUI_CHECKPOINT=sd_xl_base_1.0.safetensors
+export SOCIAL_PACK_COMFYUI_CHECKPOINT=v1-5-pruned-emaonly.safetensors
 # optional
 export SOCIAL_PACK_COMFYUI_WORKFLOW_JSON=/absolute/path/to/workflow-api.json
 export SOCIAL_PACK_COMFYUI_BRIDGE_SCRIPT=tools/generate_effect_image.py
@@ -98,6 +98,7 @@ Avoid duplicating pipeline logic in the dashboard backend. The dashboard should 
   - preserve local direct-output bundle / QA / ZIP semantics
   - verify generated images match expected canvas dimensions before attachment
   - for native ComfyUI, tolerate provider-side 8px latent alignment internally but normalize the final PNG back to the requested platform canvas before attachment
+  - for native ComfyUI, choose a checkpoint that actually exists in the local inventory and vary the sampler seed per invocation so repeated runs do not collapse into cache-only history records
 - Ask first:
   - hard-wiring a specific commercial provider or secret format
   - enabling non-local default network calls from the dashboard shell
@@ -115,6 +116,7 @@ Avoid duplicating pipeline logic in the dashboard backend. The dashboard should 
 3. **Keep generated image validation strict.**
    - The adapter must produce PNGs matching each selected platform's required canvas.
    - For ComfyUI-style latent workflows, round generation canvases to provider-compatible multiples first, then crop back to the requested handoff canvas before attachment.
+   - Native ComfyUI defaults should point at a real local checkpoint, and workflow seeds must vary per invocation so rerunning the same handoff still yields attachable output instead of cache-only history.
 4. **Keep dashboard as a thin wrapper.**
    - New endpoint: `POST /api/packs/generate-effect-images`
    - New UI button: one-step effect image generation.

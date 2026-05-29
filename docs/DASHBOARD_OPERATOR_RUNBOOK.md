@@ -44,7 +44,7 @@ When you want the dashboard to orchestrate effect-image generation end-to-end in
 ```bash
 export SOCIAL_PACK_COMFYUI_PROVIDER_MODE=comfyui
 export SOCIAL_PACK_COMFYUI_ENDPOINT=127.0.0.1:8188
-export SOCIAL_PACK_COMFYUI_CHECKPOINT=sd_xl_base_1.0.safetensors
+export SOCIAL_PACK_COMFYUI_CHECKPOINT=v1-5-pruned-emaonly.safetensors
 # optional
 export SOCIAL_PACK_COMFYUI_WORKFLOW_JSON=/absolute/path/to/workflow-api.json
 export SOCIAL_PACK_COMFYUI_BRIDGE_SCRIPT=tools/generate_effect_image.py
@@ -61,13 +61,14 @@ export SOCIAL_PACK_COMFYUI_PROVIDER_MODE=mock
 5. If using `command`, fill **Effect command template**, for example:
 
 ```bash
-python3 tools/generate_effect_image.py --handoff {handoff_json} --output {output_path} --provider comfyui --comfyui-endpoint 127.0.0.1:8188 --checkpoint sd_xl_base_1.0.safetensors
+python3 tools/generate_effect_image.py --handoff {handoff_json} --output {output_path} --provider comfyui --comfyui-endpoint 127.0.0.1:8188 --checkpoint v1-5-pruned-emaonly.safetensors
 ```
 
 The repo bridge script supports:
 - `--provider mock` → local placeholder PNG with the exact platform canvas
 - `--provider comfyui` → submit a local ComfyUI workflow over REST, wait for `/history/<prompt_id>`, download `/view?...` into `{output_path}`, then normalize back to the requested platform canvas if ComfyUI returns an 8px-aligned size
 - `--workflow-json /absolute/path/to/workflow-api.json` → optional custom ComfyUI API-format workflow template
+- native ComfyUI runs now generate a fresh sampler seed for each invocation so rerunning the same handoff does not get stuck in `execution_cached` with no output images exposed in `/history`
 
 Supported placeholders for `command` mode:
 - `{handoff_json}`
@@ -182,7 +183,9 @@ This dashboard preserves the same non-actions as the CLI handoff pipeline:
 - If a smoke command returns 404 or appears to hit stale routes, make sure the smoke is not reusing port `8765` while the persistent dashboard service is already running. Re-run with a dedicated port such as `--port 8877`.
 - If status is missing, verify `outputs/<campaign-id>/manifest.json` and `outputs/<campaign-id>/QA/prompt-evidence.json` exist.
 - If native `comfyui` fails immediately, check `SOCIAL_PACK_COMFYUI_PROVIDER_MODE` (`mock|comfyui`), verify `SOCIAL_PACK_COMFYUI_BRIDGE_SCRIPT` exists, and confirm `SOCIAL_PACK_COMFYUI_TIMEOUT` / `SOCIAL_PACK_COMFYUI_POLL_INTERVAL` are positive numbers.
+- If native `comfyui` returns `HTTP Error 400` on `/prompt`, verify the selected checkpoint exists in the local ComfyUI inventory. On hero4090Ai the known-good local default is `v1-5-pruned-emaonly.safetensors`.
 - If native `comfyui` returns a near-match canvas such as `1080x1344` or `1080x1352` for an `1080x1350` handoff, update to a build that normalizes 8px-aligned ComfyUI outputs back to the requested platform canvas before attachment.
+- If native `comfyui` reports success but `history/<prompt_id>` exposes no images and status shows `execution_cached`, rerun with a build that injects a fresh sampler seed per invocation instead of reusing a fixed seed.
 
 ## Phase 15A — Batch campaign operations
 
