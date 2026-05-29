@@ -6,6 +6,7 @@ import json
 import subprocess
 import sys
 import threading
+import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -90,6 +91,23 @@ def test_build_default_comfyui_workflow_rounds_up_non_multiple_of_8_canvas(tmp_p
 
     assert workflow["5"]["inputs"]["width"] == 1080
     assert workflow["5"]["inputs"]["height"] == 1352
+
+
+def test_build_default_comfyui_workflow_uses_unique_seed_per_invocation(tmp_path: Path) -> None:
+    handoff_path = make_handoff(tmp_path, width=1080, height=1350, platform="instagram_carousel")
+    handoff = json.loads(handoff_path.read_text(encoding="utf-8"))
+
+    first = build_default_comfyui_workflow(handoff, checkpoint="sd15.safetensors")
+    time.sleep(0.001)
+    second = build_default_comfyui_workflow(handoff, checkpoint="sd15.safetensors")
+
+    first_seed = first["3"]["inputs"]["seed"]
+    second_seed = second["3"]["inputs"]["seed"]
+    assert isinstance(first_seed, int)
+    assert isinstance(second_seed, int)
+    assert first_seed > 0
+    assert second_seed > 0
+    assert first_seed != second_seed
 
 
 class _ComfyHandler(BaseHTTPRequestHandler):

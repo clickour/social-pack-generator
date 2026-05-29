@@ -9,6 +9,7 @@ import sys
 import zipfile
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "social_pack" / "cli.py"
@@ -2296,8 +2297,8 @@ def test_generate_effect_images_command_provider_supports_bridge_script_mock_mod
         assert png_size(png_path) in {(1080, 1350), (1080, 1920)}
 
 
-def test_generate_effect_images_native_comfyui_provider_uses_repo_bridge_defaults(tmp_path: Path) -> None:
-    campaign_path = tmp_path / "effect-comfyui-campaign.json"
+def test_generate_effect_images_native_comfyui_provider_uses_env_contract(tmp_path: Path) -> None:
+    campaign_path = tmp_path / "effect-comfyui.campaign.json"
     output_root = tmp_path / "outputs"
     new_campaign = run_cli(
         "new-campaign",
@@ -2306,11 +2307,11 @@ def test_generate_effect_images_native_comfyui_provider_uses_repo_bridge_default
         "--brand-name",
         "Effect ComfyUI Brand",
         "--topic",
-        "Native ComfyUI provider",
+        "Native ComfyUI provider contract",
         "--preset",
         "travel_tourism",
         "--platforms",
-        "ig-carousel,ig-story",
+        "ig-carousel,x-thread",
         "--output",
         str(campaign_path),
     )
@@ -2358,6 +2359,28 @@ def test_generate_effect_images_native_comfyui_provider_uses_repo_bridge_default
     assert provider_config["endpoint"] == "127.0.0.1:8199"
     assert provider_config["checkpoint"] == "custom-checkpoint.safetensors"
     assert provider_config["workflow_json"] == str(workflow_json)
+
+
+def test_comfyui_provider_config_defaults_to_local_sd15_checkpoint() -> None:
+    from social_pack.cli import comfyui_provider_config
+
+    keys = {
+        "SOCIAL_PACK_COMFYUI_BRIDGE_SCRIPT": "tools/generate_effect_image.py",
+        "SOCIAL_PACK_COMFYUI_PROVIDER_MODE": "",
+        "SOCIAL_PACK_COMFYUI_ENDPOINT": "",
+        "SOCIAL_PACK_COMFYUI_CHECKPOINT": "",
+        "SOCIAL_PACK_COMFYUI_WORKFLOW_JSON": "",
+        "SOCIAL_PACK_COMFYUI_TIMEOUT": "",
+        "SOCIAL_PACK_COMFYUI_POLL_INTERVAL": "",
+    }
+    with patch.dict(os.environ, keys, clear=False):
+        config = comfyui_provider_config()
+
+    assert config["provider_mode"] == "comfyui"
+    assert config["endpoint"] == "127.0.0.1:8188"
+    assert config["checkpoint"] == "v1-5-pruned-emaonly.safetensors"
+    assert config["workflow_json"] is None
+    assert config["bridge_script"].endswith("tools/generate_effect_image.py")
 
 
 def test_generate_effect_images_native_comfyui_provider_rejects_invalid_env_contract(tmp_path: Path) -> None:

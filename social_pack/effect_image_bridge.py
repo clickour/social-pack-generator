@@ -45,6 +45,10 @@ def _crop_png_to_requested_canvas(output_path: Path, handoff: JSONDict) -> None:
         cropped.save(output_path, format="PNG", optimize=True)
 
 
+def _default_comfyui_seed() -> int:
+    return max(1, time.time_ns() % 2_147_483_647)
+
+
 
 def load_handoff(path: Path) -> JSONDict:
     if not path.exists() or not path.is_file():
@@ -102,14 +106,15 @@ def render_mock_effect_image(handoff_path: Path, output_path: Path) -> Path:
 
 
 
-def build_default_comfyui_workflow(handoff: JSONDict, *, checkpoint: str) -> JSONDict:
+def build_default_comfyui_workflow(handoff: JSONDict, *, checkpoint: str, seed: int | None = None) -> JSONDict:
     width, height = comfyui_generation_canvas_from_handoff(handoff)
     payload = prompt_payload_from_handoff(handoff)
+    workflow_seed = _default_comfyui_seed() if seed is None else seed
     return {
         "3": {
             "class_type": "KSampler",
             "inputs": {
-                "seed": 1,
+                "seed": workflow_seed,
                 "steps": 24,
                 "cfg": 5,
                 "sampler_name": "euler",
@@ -131,9 +136,9 @@ def build_default_comfyui_workflow(handoff: JSONDict, *, checkpoint: str) -> JSO
 
 
 
-def _load_workflow_template(workflow_path: Path | None, handoff: JSONDict, checkpoint: str) -> JSONDict:
+def _load_workflow_template(workflow_path: Path | None, handoff: JSONDict, checkpoint: str, seed: int) -> JSONDict:
     if workflow_path is None:
-        return build_default_comfyui_workflow(handoff, checkpoint=checkpoint)
+        return build_default_comfyui_workflow(handoff, checkpoint=checkpoint, seed=seed)
     try:
         workflow = json.loads(workflow_path.read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
@@ -142,15 +147,16 @@ def _load_workflow_template(workflow_path: Path | None, handoff: JSONDict, check
         raise BridgeError(f"workflow JSON is invalid: {workflow_path}: {exc}") from exc
     if not isinstance(workflow, dict):
         raise BridgeError("workflow JSON must be a ComfyUI API-format object")
-    return inject_handoff_into_workflow(workflow, handoff, checkpoint=checkpoint)
+    return inject_handoff_into_workflow(workflow, handoff, checkpoint=checkpoint, seed=seed)
 
 
 
-def inject_handoff_into_workflow(workflow: JSONDict, handoff: JSONDict, *, checkpoint: str) -> JSONDict:
+def inject_handoff_into_workflow(workflow: JSONDict, handoff: JSONDict, *, checkpoint: str, seed: int | None = None) -> JSONDict:
     width, height = comfyui_generation_canvas_from_handoff(handoff)
     payload = prompt_payload_from_handoff(handoff)
     prompt = str(payload.get("prompt", ""))
     negative = str(payload.get("negative_prompt", ""))
+    workflow_seed = _default_comfyui_seed() if seed is None else seed
     positive_written = False
     negative_written = False
     workflow = json.loads(json.dumps(workflow))
@@ -162,6 +168,8 @@ def inject_handoff_into_workflow(workflow: JSONDict, handoff: JSONDict, *, check
         inputs = node.setdefault("inputs", {})
         if class_type == "CheckpointLoaderSimple":
             inputs["ckpt_name"] = checkpoint
+        elif class_type == "KSampler":
+            inputs["seed"] = workflow_seed
         elif class_type == "EmptyLatentImage":
             inputs["width"] = width
             inputs["height"] = height
@@ -219,7 +227,8 @@ def run_comfyui_effect_image(
     timeout_seconds: float = 120.0,
 ) -> Path:
     handoff = load_handoff(handoff_path)
-    workflow = _load_workflow_template(workflow_path, handoff, checkpoint)
+    workflow_seed = _default_comfyui_seed()
+    workflow = _load_workflow_template(workflow_path, handoff, checkpoint, workflow_seed)
     base = _normalize_endpoint(endpoint)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 

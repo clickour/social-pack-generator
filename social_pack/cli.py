@@ -1432,7 +1432,7 @@ def comfyui_provider_config() -> dict[str, Any]:
     bridge_script_raw = os.environ.get("SOCIAL_PACK_COMFYUI_BRIDGE_SCRIPT", "tools/generate_effect_image.py").strip() or "tools/generate_effect_image.py"
     provider_mode = os.environ.get("SOCIAL_PACK_COMFYUI_PROVIDER_MODE", "comfyui").strip() or "comfyui"
     endpoint = os.environ.get("SOCIAL_PACK_COMFYUI_ENDPOINT", "127.0.0.1:8188").strip() or "127.0.0.1:8188"
-    checkpoint = os.environ.get("SOCIAL_PACK_COMFYUI_CHECKPOINT", "sd_xl_base_1.0.safetensors").strip() or "sd_xl_base_1.0.safetensors"
+    checkpoint = os.environ.get("SOCIAL_PACK_COMFYUI_CHECKPOINT", "v1-5-pruned-emaonly.safetensors").strip() or "v1-5-pruned-emaonly.safetensors"
     workflow_json = os.environ.get("SOCIAL_PACK_COMFYUI_WORKFLOW_JSON", "").strip() or None
     timeout_raw = os.environ.get("SOCIAL_PACK_COMFYUI_TIMEOUT", "120").strip() or "120"
     poll_interval_raw = os.environ.get("SOCIAL_PACK_COMFYUI_POLL_INTERVAL", "0.5").strip() or "0.5"
