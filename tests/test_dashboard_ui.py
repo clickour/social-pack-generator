@@ -123,7 +123,36 @@ def test_dashboard_prototype_exposes_one_step_effect_image_controls() -> None:
         "tools/generate_effect_image.py --handoff {handoff_json} --output {output_path} --provider comfyui",
         "command (bridge / ComfyUI)",
         '--comfyui-endpoint 127.0.0.1:8188',
-        '<option value="comfyui">comfyui</option>',
+        '<option value=\"comfyui\">comfyui</option>',
+    ]
+    for marker in required:
+        assert marker in html
+
+
+def test_dashboard_prototype_surfaces_beginner_friendly_comfyui_default_guidance() -> None:
+    html = PROTOTYPE.read_text(encoding="utf-8")
+    required = [
+        'id="effectProviderHint"',
+        'data-i18n="evidence.effectProviderHint"',
+        'id="effectCommandTemplateHelp"',
+        'data-i18n="evidence.effectCommandTemplateHelp"',
+        'v1-5-pruned-emaonly.safetensors',
+        'Recommended local default',
+        '127.0.0.1:8188',
+    ]
+    for marker in required:
+        assert marker in html
+
+
+def test_dashboard_prototype_syncs_effect_provider_hint_and_command_template() -> None:
+    html = PROTOTYPE.read_text(encoding="utf-8")
+    required = [
+        'function defaultComfyuiCommandTemplate()',
+        'function syncEffectImageProviderGuidance()',
+        "document.querySelector('select[name=\"effect_image_provider\"]')?.addEventListener('change', syncEffectImageProviderGuidance);",
+        'syncEffectImageProviderGuidance();',
+        "effectProviderHint",
+        "effectCommandTemplateHelp",
     ]
     for marker in required:
         assert marker in html

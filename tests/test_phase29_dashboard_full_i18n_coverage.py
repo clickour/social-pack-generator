@@ -60,6 +60,8 @@ REQUIRED_I18N_KEYS = [
     "evidence.commandsTitle",
     "evidence.connectedTitle",
     "evidence.connectedDescription",
+    "evidence.effectProviderHint",
+    "evidence.effectCommandTemplateHelp",
     "qa.eyebrow",
     "qa.title",
     "qa.contactSheetTitle",
