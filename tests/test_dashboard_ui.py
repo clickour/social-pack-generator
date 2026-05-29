@@ -122,7 +122,8 @@ def test_dashboard_prototype_exposes_one_step_effect_image_controls() -> None:
         "action.generateEffectImages",
         "tools/generate_effect_image.py --handoff {handoff_json} --output {output_path} --provider comfyui",
         "command (bridge / ComfyUI)",
-        "--comfyui-endpoint 127.0.0.1:8188",
+        '--comfyui-endpoint 127.0.0.1:8188',
+        '<option value="comfyui">comfyui</option>',
     ]
     for marker in required:
         assert marker in html

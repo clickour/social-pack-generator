@@ -39,13 +39,30 @@ social-pack-dashboard --host 127.0.0.1 --port 8765
 New CLI target to add:
 ```bash
 social-pack generate-effect-images outputs/<campaign-id> \
-  --provider mock|command \
+  --provider mock|comfyui|command \
   --platforms instagram_carousel,instagram_story \
   --handoff-output handoff \
   --generated-output generated \
   --renderer playwright \
   [--command-template 'python3 tools/generate_effect_image.py --handoff {handoff_json} --output {output_path} --provider comfyui --comfyui-endpoint 127.0.0.1:8188 --checkpoint sd_xl_base_1.0.safetensors'] \
   [--force]
+```
+
+Native ComfyUI provider env contract:
+```bash
+export SOCIAL_PACK_COMFYUI_PROVIDER_MODE=comfyui
+export SOCIAL_PACK_COMFYUI_ENDPOINT=127.0.0.1:8188
+export SOCIAL_PACK_COMFYUI_CHECKPOINT=sd_xl_base_1.0.safetensors
+# optional
+export SOCIAL_PACK_COMFYUI_WORKFLOW_JSON=/absolute/path/to/workflow-api.json
+export SOCIAL_PACK_COMFYUI_BRIDGE_SCRIPT=tools/generate_effect_image.py
+export SOCIAL_PACK_COMFYUI_TIMEOUT=120
+export SOCIAL_PACK_COMFYUI_POLL_INTERVAL=0.5
+```
+
+Smoke without a live ComfyUI instance:
+```bash
+export SOCIAL_PACK_COMFYUI_PROVIDER_MODE=mock
 ```
 
 ## Project Structure

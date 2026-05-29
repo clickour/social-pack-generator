@@ -2296,6 +2296,122 @@ def test_generate_effect_images_command_provider_supports_bridge_script_mock_mod
         assert png_size(png_path) in {(1080, 1350), (1080, 1920)}
 
 
+def test_generate_effect_images_native_comfyui_provider_uses_repo_bridge_defaults(tmp_path: Path) -> None:
+    campaign_path = tmp_path / "effect-comfyui-campaign.json"
+    output_root = tmp_path / "outputs"
+    new_campaign = run_cli(
+        "new-campaign",
+        "--campaign-id",
+        "effect-comfyui-001",
+        "--brand-name",
+        "Effect ComfyUI Brand",
+        "--topic",
+        "Native ComfyUI provider",
+        "--preset",
+        "travel_tourism",
+        "--platforms",
+        "ig-carousel,ig-story",
+        "--output",
+        str(campaign_path),
+    )
+    assert new_campaign.returncode == 0, new_campaign.stderr
+
+    bundle = run_cli(
+        "bundle",
+        str(campaign_path),
+        "--output-root",
+        str(output_root),
+        "--renderer",
+        "pillow-placeholder",
+        "--force",
+    )
+    assert bundle.returncode == 0, bundle.stderr
+
+    pack_dir = output_root / "effect-comfyui-001"
+    workflow_json = tmp_path / "workflow-api.json"
+    workflow_json.write_text("{}", encoding="utf-8")
+    env = dict(os.environ)
+    env["SOCIAL_PACK_COMFYUI_PROVIDER_MODE"] = "mock"
+    env["SOCIAL_PACK_COMFYUI_BRIDGE_SCRIPT"] = "tools/generate_effect_image.py"
+    env["SOCIAL_PACK_COMFYUI_ENDPOINT"] = "127.0.0.1:8199"
+    env["SOCIAL_PACK_COMFYUI_CHECKPOINT"] = "custom-checkpoint.safetensors"
+    env["SOCIAL_PACK_COMFYUI_WORKFLOW_JSON"] = str(workflow_json)
+    result = run_cli(
+        "generate-effect-images",
+        str(pack_dir),
+        "--provider",
+        "comfyui",
+        "--renderer",
+        "pillow-placeholder",
+        "--force",
+        env=env,
+    )
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["provider"] == "comfyui"
+    assert payload["handoff_ready"] is True
+    assert len(payload["generated_files"]) == 2
+    provider_config = payload["provider_config"]
+    assert provider_config["provider_mode"] == "mock"
+    assert provider_config["bridge_script"].endswith("tools/generate_effect_image.py")
+    assert provider_config["endpoint"] == "127.0.0.1:8199"
+    assert provider_config["checkpoint"] == "custom-checkpoint.safetensors"
+    assert provider_config["workflow_json"] == str(workflow_json)
+
+
+def test_generate_effect_images_native_comfyui_provider_rejects_invalid_env_contract(tmp_path: Path) -> None:
+    campaign_path = tmp_path / "effect-comfyui-invalid-env.campaign.json"
+    output_root = tmp_path / "outputs"
+    new_campaign = run_cli(
+        "new-campaign",
+        "--campaign-id",
+        "effect-comfyui-invalid-env-001",
+        "--brand-name",
+        "Effect ComfyUI Brand",
+        "--topic",
+        "Invalid ComfyUI env contract",
+        "--preset",
+        "travel_tourism",
+        "--platforms",
+        "ig-carousel",
+        "--output",
+        str(campaign_path),
+    )
+    assert new_campaign.returncode == 0, new_campaign.stderr
+
+    bundle = run_cli(
+        "bundle",
+        str(campaign_path),
+        "--output-root",
+        str(output_root),
+        "--renderer",
+        "pillow-placeholder",
+        "--force",
+    )
+    assert bundle.returncode == 0, bundle.stderr
+
+    pack_dir = output_root / "effect-comfyui-invalid-env-001"
+    env = dict(os.environ)
+    env["SOCIAL_PACK_COMFYUI_PROVIDER_MODE"] = "bad-mode"
+    env["SOCIAL_PACK_COMFYUI_BRIDGE_SCRIPT"] = "tools/missing_bridge.py"
+    env["SOCIAL_PACK_COMFYUI_TIMEOUT"] = "not-a-number"
+    result = run_cli(
+        "generate-effect-images",
+        str(pack_dir),
+        "--provider",
+        "comfyui",
+        "--renderer",
+        "pillow-placeholder",
+        "--force",
+        env=env,
+    )
+    assert result.returncode == 2
+    payload = json.loads(result.stderr)
+    assert payload["ok"] is False
+    assert "SOCIAL_PACK_COMFYUI_PROVIDER_MODE" in payload["error"]
+
+
 def test_platform_adapter_contract_includes_media_requirements_for_supported_campaign_adapters() -> None:
     contract = json.loads(ADAPTER_CONTRACT.read_text(encoding="utf-8"))
     by_id = {adapter["id"]: adapter for adapter in contract["adapters"]}

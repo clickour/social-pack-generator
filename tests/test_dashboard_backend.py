@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -288,6 +289,80 @@ def test_dashboard_generate_effect_images_endpoint_runs_mock_provider_pipeline(t
     assert len(payload["generated_files"]) == 2
     assert (output_root / "dashboard-effect-001" / "handoff" / "image-prompt-handoff-bundle.json").exists()
     assert (output_root / "dashboard-effect-001" / "handoff" / "generated" / "instagram_carousel.png").exists()
+
+
+def test_dashboard_generate_effect_images_endpoint_supports_native_comfyui_provider(tmp_path: Path) -> None:
+    from social_pack_dashboard.app import create_app
+    from unittest.mock import patch
+
+    campaign_path = tmp_path / "effect-comfyui-campaign.json"
+    output_root = tmp_path / "outputs"
+    new_campaign = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "social_pack" / "cli.py"),
+            "new-campaign",
+            "--campaign-id",
+            "dashboard-effect-comfyui-001",
+            "--brand-name",
+            "Effect Brand",
+            "--topic",
+            "Native ComfyUI provider",
+            "--preset",
+            "travel_tourism",
+            "--platforms",
+            "ig-carousel,ig-story",
+            "--output",
+            str(campaign_path),
+        ],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    assert new_campaign.returncode == 0, new_campaign.stderr
+
+    bundle = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "social_pack" / "cli.py"),
+            "bundle",
+            str(campaign_path),
+            "--output-root",
+            str(output_root),
+            "--renderer",
+            "pillow-placeholder",
+            "--force",
+        ],
+        cwd=ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    assert bundle.returncode == 0, bundle.stderr
+
+    env = dict(os.environ)
+    env["SOCIAL_PACK_COMFYUI_PROVIDER_MODE"] = "mock"
+    client = TestClient(create_app())
+    with patch.dict("os.environ", env, clear=False):
+        response = client.post(
+            "/api/packs/generate-effect-images",
+            json={
+                "pack_dir": str(output_root / "dashboard-effect-comfyui-001"),
+                "provider": "comfyui",
+                "renderer": "pillow-placeholder",
+                "force": True,
+            },
+        )
+
+    assert response.status_code == 200, response.text
+    payload = response.json()["cli_result"]
+    assert payload["ok"] is True
+    assert payload["provider"] == "comfyui"
+    assert payload["handoff_ready"] is True
+    assert payload["provider_config"]["provider_mode"] == "mock"
 
 
 def test_dashboard_console_script_and_docs_are_registered() -> None:

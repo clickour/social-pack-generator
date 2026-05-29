@@ -15,6 +15,7 @@ import sys
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
+from shlex import quote as shell_quote
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1427,6 +1428,49 @@ def _provider_generated_output_dir(pack_dir: Path, handoff_output: str, generate
     return pack_dir / handoff_output / generated_output
 
 
+def comfyui_provider_config() -> dict[str, Any]:
+    bridge_script_raw = os.environ.get("SOCIAL_PACK_COMFYUI_BRIDGE_SCRIPT", "tools/generate_effect_image.py").strip() or "tools/generate_effect_image.py"
+    provider_mode = os.environ.get("SOCIAL_PACK_COMFYUI_PROVIDER_MODE", "comfyui").strip() or "comfyui"
+    endpoint = os.environ.get("SOCIAL_PACK_COMFYUI_ENDPOINT", "127.0.0.1:8188").strip() or "127.0.0.1:8188"
+    checkpoint = os.environ.get("SOCIAL_PACK_COMFYUI_CHECKPOINT", "sd_xl_base_1.0.safetensors").strip() or "sd_xl_base_1.0.safetensors"
+    workflow_json = os.environ.get("SOCIAL_PACK_COMFYUI_WORKFLOW_JSON", "").strip() or None
+    timeout_raw = os.environ.get("SOCIAL_PACK_COMFYUI_TIMEOUT", "120").strip() or "120"
+    poll_interval_raw = os.environ.get("SOCIAL_PACK_COMFYUI_POLL_INTERVAL", "0.5").strip() or "0.5"
+
+    if provider_mode not in {"mock", "comfyui"}:
+        raise CliError("SOCIAL_PACK_COMFYUI_PROVIDER_MODE must be one of: mock, comfyui")
+    try:
+        timeout = float(timeout_raw)
+    except ValueError as exc:
+        raise CliError("SOCIAL_PACK_COMFYUI_TIMEOUT must be a number") from exc
+    try:
+        poll_interval = float(poll_interval_raw)
+    except ValueError as exc:
+        raise CliError("SOCIAL_PACK_COMFYUI_POLL_INTERVAL must be a number") from exc
+    if timeout <= 0:
+        raise CliError("SOCIAL_PACK_COMFYUI_TIMEOUT must be > 0")
+    if poll_interval <= 0:
+        raise CliError("SOCIAL_PACK_COMFYUI_POLL_INTERVAL must be > 0")
+
+    bridge_script_path = (ROOT / bridge_script_raw).resolve() if not Path(bridge_script_raw).is_absolute() else Path(bridge_script_raw)
+    if not bridge_script_path.exists() or not bridge_script_path.is_file():
+        raise CliError(f"SOCIAL_PACK_COMFYUI_BRIDGE_SCRIPT does not exist: {bridge_script_path}")
+    if workflow_json:
+        workflow_path = Path(workflow_json)
+        if not workflow_path.exists() or not workflow_path.is_file():
+            raise CliError(f"SOCIAL_PACK_COMFYUI_WORKFLOW_JSON does not exist: {workflow_path}")
+
+    return {
+        "bridge_script": str(bridge_script_path),
+        "provider_mode": provider_mode,
+        "endpoint": endpoint,
+        "checkpoint": checkpoint,
+        "workflow_json": workflow_json,
+        "timeout": timeout,
+        "poll_interval": poll_interval,
+    }
+
+
 def _provider_output_path(pack_dir: Path, handoff_output: str, generated_output: str, platform: str) -> Path:
     return _provider_generated_output_dir(pack_dir, handoff_output, generated_output) / f"{platform}.png"
 
@@ -1436,6 +1480,8 @@ def _source_kind_for_provider(provider: str) -> str:
         return "manual_dcimage_bot_output"
     if provider == "command":
         return "generated_command_bridge_output"
+    if provider == "comfyui":
+        return "generated_comfyui_bridge_output"
     if provider == "mock":
         return "generated_mock_adapter_output"
     if provider == "image-agent":
@@ -1468,6 +1514,50 @@ def _run_command_provider(command_template: str, *, pack_dir: Path, handoff_json
         raise CliError(f"command image provider failed ({result.returncode}): {command}\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}")
     if not output_path.exists():
         raise CliError(f"command image provider did not write output PNG: {output_path}")
+
+
+def _run_comfyui_provider(*, pack_dir: Path, handoff_json: Path, output_path: Path, handoff: dict[str, Any], config: dict[str, Any]) -> None:
+    bridge_script = str(config["bridge_script"])
+    provider_mode = str(config["provider_mode"])
+    command = [
+        sys.executable,
+        bridge_script,
+        "--handoff",
+        str(handoff_json),
+        "--output",
+        str(output_path),
+        "--provider",
+        provider_mode,
+    ]
+    if provider_mode == "comfyui":
+        command.extend([
+            "--comfyui-endpoint",
+            str(config["endpoint"]),
+            "--checkpoint",
+            str(config["checkpoint"]),
+            "--timeout",
+            str(config["timeout"]),
+            "--poll-interval",
+            str(config["poll_interval"]),
+        ])
+        if config.get("workflow_json"):
+            command.extend(["--workflow-json", str(config["workflow_json"])])
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env.update({
+        "SOCIAL_PACK_HANDOFF_JSON": str(handoff_json),
+        "SOCIAL_PACK_OUTPUT_PATH": str(output_path),
+        "SOCIAL_PACK_PLATFORM": str(handoff["platform"]),
+        "SOCIAL_PACK_PACK_DIR": str(pack_dir),
+        "SOCIAL_PACK_CAMPAIGN_ID": str(handoff["campaign_id"]),
+        "SOCIAL_PACK_IMAGE_API_PAYLOAD": json.dumps(handoff.get("image_api_payload", {}), ensure_ascii=False),
+    })
+    result = subprocess.run(command, cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    if result.returncode != 0:
+        rendered = " ".join(shell_quote(part) for part in command)
+        raise CliError(f"comfyui image provider failed ({result.returncode}): {rendered}\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}")
+    if not output_path.exists():
+        raise CliError(f"comfyui image provider did not write output PNG: {output_path}")
 
 
 def _run_mock_provider(pack_dir: Path, handoff_output: str, generated_output: str, handoff: dict[str, Any]) -> Path:
@@ -1514,6 +1604,7 @@ def run_effect_image_pipeline(
     written_handoffs = write_image_prompt_handoff_bundle(handoff_dir, bundle, format="json")
     generated_dir = _provider_generated_output_dir(pack_dir, handoff_output, generated_output)
     generated_dir.mkdir(parents=True, exist_ok=True)
+    provider_config = comfyui_provider_config() if provider == "comfyui" else None
 
     attached_assets: list[dict[str, Any]] = []
     generated_files: list[str] = []
@@ -1527,6 +1618,9 @@ def run_effect_image_pipeline(
             output_path = _run_mock_provider(pack_dir, handoff_output, generated_output, handoff)
         elif provider == "command":
             _run_command_provider(command_template or "", pack_dir=pack_dir, handoff_json=handoff_json, output_path=output_path, handoff=handoff)
+        elif provider == "comfyui":
+            assert provider_config is not None
+            _run_comfyui_provider(pack_dir=pack_dir, handoff_json=handoff_json, output_path=output_path, handoff=handoff, config=provider_config)
         else:
             raise CliError(f"unsupported effect image provider: {provider}")
         generated_files.append(str(output_path))
@@ -1543,6 +1637,7 @@ def run_effect_image_pipeline(
         "summary": "pass" if inspect_result.get("handoff_ready") else "partial",
         "pack_dir": str(pack_dir),
         "provider": provider,
+        "provider_config": provider_config,
         "platforms": bundle["platforms"],
         "handoff_output_dir": str(handoff_dir),
         "handoff_written_files": written_handoffs,
@@ -2777,7 +2872,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_generate_effect_images = sub.add_parser("generate-effect-images", help="One-step effect-image pipeline: export handoffs, run a provider adapter, attach generated PNGs, QA, ZIP, and inspect.")
     p_generate_effect_images.add_argument("pack_dir")
-    p_generate_effect_images.add_argument("--provider", choices=["mock", "command"], default="mock")
+    p_generate_effect_images.add_argument("--provider", choices=["mock", "command", "comfyui"], default="mock")
     p_generate_effect_images.add_argument("--platforms", help="Optional comma-separated platform adapter ids. Defaults to all prompt evidence packets.")
     p_generate_effect_images.add_argument("--handoff-output", default="handoff")
     p_generate_effect_images.add_argument("--generated-output", default="generated")

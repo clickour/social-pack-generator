@@ -37,27 +37,47 @@ When you want the dashboard to orchestrate effect-image generation end-to-end in
 2. Go to **03 · Evidence**.
 3. Set **Effect image provider**:
    - `mock` for deterministic local demo / test generation
-   - `command` for a real local bridge script or bot wrapper
-4. If using `command`, fill **Effect command template**, for example:
+   - `comfyui` for the repo's built-in bridge defaults
+   - `command` only when you need a custom local bridge script or bot wrapper
+4. For the native `comfyui` provider, configure environment variables before launching the dashboard/CLI:
+
+```bash
+export SOCIAL_PACK_COMFYUI_PROVIDER_MODE=comfyui
+export SOCIAL_PACK_COMFYUI_ENDPOINT=127.0.0.1:8188
+export SOCIAL_PACK_COMFYUI_CHECKPOINT=sd_xl_base_1.0.safetensors
+# optional
+export SOCIAL_PACK_COMFYUI_WORKFLOW_JSON=/absolute/path/to/workflow-api.json
+export SOCIAL_PACK_COMFYUI_BRIDGE_SCRIPT=tools/generate_effect_image.py
+export SOCIAL_PACK_COMFYUI_TIMEOUT=120
+export SOCIAL_PACK_COMFYUI_POLL_INTERVAL=0.5
+```
+
+For deterministic smoke without a live ComfyUI server:
+
+```bash
+export SOCIAL_PACK_COMFYUI_PROVIDER_MODE=mock
+```
+
+5. If using `command`, fill **Effect command template**, for example:
 
 ```bash
 python3 tools/generate_effect_image.py --handoff {handoff_json} --output {output_path} --provider comfyui --comfyui-endpoint 127.0.0.1:8188 --checkpoint sd_xl_base_1.0.safetensors
 ```
 
-This bridge script supports:
+The repo bridge script supports:
 - `--provider mock` → local placeholder PNG with the exact platform canvas
 - `--provider comfyui` → submit a local ComfyUI workflow over REST, wait for `/history/<prompt_id>`, then download `/view?...` into `{output_path}`
 - `--workflow-json /absolute/path/to/workflow-api.json` → optional custom ComfyUI API-format workflow template
 
-Supported placeholders:
+Supported placeholders for `command` mode:
 - `{handoff_json}`
 - `{output_path}`
 - `{platform}`
 - `{pack_dir}`
 - `{campaign_id}`
 
-5. Click **Generate effect images / 一鍵生成效果圖**.
-6. The new orchestration path will:
+6. Click **Generate effect images / 一鍵生成效果圖**.
+7. The orchestration path will:
    - export prompt handoff JSON
    - run the provider adapter
    - attach generated PNGs back into the pack
@@ -71,7 +91,7 @@ CLI source of truth:
 
 ```bash
 social-pack generate-effect-images outputs/<campaign-id> \
-  --provider mock|command \
+  --provider mock|comfyui|command \
   --platforms instagram_carousel,instagram_story \
   --handoff-output handoff \
   --generated-output generated \
@@ -161,6 +181,7 @@ This dashboard preserves the same non-actions as the CLI handoff pipeline:
 - If `POST /api/packs/bundle` returns `404 Not Found` on the persistent service, restart `social-pack-dashboard.service`; a long-running localhost-only process can keep an older route table loaded after dashboard code changes.
 - If a smoke command returns 404 or appears to hit stale routes, make sure the smoke is not reusing port `8765` while the persistent dashboard service is already running. Re-run with a dedicated port such as `--port 8877`.
 - If status is missing, verify `outputs/<campaign-id>/manifest.json` and `outputs/<campaign-id>/QA/prompt-evidence.json` exist.
+- If native `comfyui` fails immediately, check `SOCIAL_PACK_COMFYUI_PROVIDER_MODE` (`mock|comfyui`), verify `SOCIAL_PACK_COMFYUI_BRIDGE_SCRIPT` exists, and confirm `SOCIAL_PACK_COMFYUI_TIMEOUT` / `SOCIAL_PACK_COMFYUI_POLL_INTERVAL` are positive numbers.
 
 ## Phase 15A — Batch campaign operations
 
