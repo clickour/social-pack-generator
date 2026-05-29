@@ -41,8 +41,13 @@ When you want the dashboard to orchestrate effect-image generation end-to-end in
 4. If using `command`, fill **Effect command template**, for example:
 
 ```bash
-python3 tools/generate_effect_image.py --handoff {handoff_json} --output {output_path}
+python3 tools/generate_effect_image.py --handoff {handoff_json} --output {output_path} --provider comfyui --comfyui-endpoint 127.0.0.1:8188 --checkpoint sd_xl_base_1.0.safetensors
 ```
+
+This bridge script supports:
+- `--provider mock` → local placeholder PNG with the exact platform canvas
+- `--provider comfyui` → submit a local ComfyUI workflow over REST, wait for `/history/<prompt_id>`, then download `/view?...` into `{output_path}`
+- `--workflow-json /absolute/path/to/workflow-api.json` → optional custom ComfyUI API-format workflow template
 
 Supported placeholders:
 - `{handoff_json}`

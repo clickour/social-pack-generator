@@ -44,7 +44,7 @@ social-pack generate-effect-images outputs/<campaign-id> \
   --handoff-output handoff \
   --generated-output generated \
   --renderer playwright \
-  [--command-template 'python3 tools/generate_image.py --handoff {handoff_json} --output {output_path}'] \
+  [--command-template 'python3 tools/generate_effect_image.py --handoff {handoff_json} --output {output_path} --provider comfyui --comfyui-endpoint 127.0.0.1:8188 --checkpoint sd_xl_base_1.0.safetensors'] \
   [--force]
 ```
 

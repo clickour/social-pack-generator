@@ -2237,6 +2237,65 @@ def test_inspect_validates_generated_assets_and_blocks_tampering(tmp_path: Path)
     assert "sha256 mismatch x_thread" in failed_checks["generated_assets_ready"]["detail"]
 
 
+def test_generate_effect_images_command_provider_supports_bridge_script_mock_mode(tmp_path: Path) -> None:
+    campaign_path = tmp_path / "effect-command-campaign.json"
+    output_root = tmp_path / "outputs"
+    new_campaign = run_cli(
+        "new-campaign",
+        "--campaign-id",
+        "effect-command-001",
+        "--brand-name",
+        "Effect Command Brand",
+        "--topic",
+        "Bridge script command provider",
+        "--preset",
+        "travel_tourism",
+        "--platforms",
+        "ig-carousel,ig-story",
+        "--output",
+        str(campaign_path),
+    )
+    assert new_campaign.returncode == 0, new_campaign.stderr
+
+    bundle = run_cli(
+        "bundle",
+        str(campaign_path),
+        "--output-root",
+        str(output_root),
+        "--renderer",
+        "pillow-placeholder",
+        "--force",
+    )
+    assert bundle.returncode == 0, bundle.stderr
+
+    pack_dir = output_root / "effect-command-001"
+    result = run_cli(
+        "generate-effect-images",
+        str(pack_dir),
+        "--provider",
+        "command",
+        "--handoff-output",
+        "handoff-command-bridge",
+        "--generated-output",
+        "generated-command-bridge",
+        "--renderer",
+        "pillow-placeholder",
+        "--command-template",
+        "python3 tools/generate_effect_image.py --handoff {handoff_json} --output {output_path} --provider mock",
+        "--force",
+    )
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["ok"] is True
+    assert payload["provider"] == "command"
+    assert payload["handoff_ready"] is True
+    assert len(payload["generated_files"]) == 2
+    for path_text in payload["generated_files"]:
+        png_path = Path(path_text)
+        assert png_path.exists(), path_text
+        assert png_size(png_path) in {(1080, 1350), (1080, 1920)}
+
+
 def test_platform_adapter_contract_includes_media_requirements_for_supported_campaign_adapters() -> None:
     contract = json.loads(ADAPTER_CONTRACT.read_text(encoding="utf-8"))
     by_id = {adapter["id"]: adapter for adapter in contract["adapters"]}
