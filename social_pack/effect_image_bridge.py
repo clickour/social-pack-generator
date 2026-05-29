@@ -17,6 +17,34 @@ class BridgeError(Exception):
 JSONDict = dict[str, Any]
 
 
+def _round_up_multiple(value: int, multiple: int) -> int:
+    if value <= 0:
+        raise BridgeError(f"value must be positive for round-up: {value}")
+    return ((value + multiple - 1) // multiple) * multiple
+
+
+def comfyui_generation_canvas_from_handoff(handoff: JSONDict) -> tuple[int, int]:
+    width, height = canvas_from_handoff(handoff)
+    return _round_up_multiple(width, 8), _round_up_multiple(height, 8)
+
+
+def _crop_png_to_requested_canvas(output_path: Path, handoff: JSONDict) -> None:
+    expected_width, expected_height = canvas_from_handoff(handoff)
+    with Image.open(output_path) as image:
+        actual_width, actual_height = image.size
+        if (actual_width, actual_height) == (expected_width, expected_height):
+            return
+        if actual_width < expected_width or actual_height < expected_height:
+            raise BridgeError(
+                "ComfyUI output canvas "
+                f"{actual_width}x{actual_height} is smaller than requested {expected_width}x{expected_height}"
+            )
+        left = max(0, (actual_width - expected_width) // 2)
+        top = max(0, (actual_height - expected_height) // 2)
+        cropped = image.crop((left, top, left + expected_width, top + expected_height))
+        cropped.save(output_path, format="PNG", optimize=True)
+
+
 
 def load_handoff(path: Path) -> JSONDict:
     if not path.exists() or not path.is_file():
@@ -75,7 +103,7 @@ def render_mock_effect_image(handoff_path: Path, output_path: Path) -> Path:
 
 
 def build_default_comfyui_workflow(handoff: JSONDict, *, checkpoint: str) -> JSONDict:
-    width, height = canvas_from_handoff(handoff)
+    width, height = comfyui_generation_canvas_from_handoff(handoff)
     payload = prompt_payload_from_handoff(handoff)
     return {
         "3": {
@@ -119,7 +147,7 @@ def _load_workflow_template(workflow_path: Path | None, handoff: JSONDict, check
 
 
 def inject_handoff_into_workflow(workflow: JSONDict, handoff: JSONDict, *, checkpoint: str) -> JSONDict:
-    width, height = canvas_from_handoff(handoff)
+    width, height = comfyui_generation_canvas_from_handoff(handoff)
     payload = prompt_payload_from_handoff(handoff)
     prompt = str(payload.get("prompt", ""))
     negative = str(payload.get("negative_prompt", ""))
@@ -230,4 +258,5 @@ def run_comfyui_effect_image(
     )
     png_bytes = _bytes_request(f"{base}/view?{query}")
     output_path.write_bytes(png_bytes)
+    _crop_png_to_requested_canvas(output_path, handoff)
     return output_path

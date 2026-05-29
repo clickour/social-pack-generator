@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import io
 import json
 import subprocess
 import sys
@@ -9,7 +10,9 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from social_pack.effect_image_bridge import build_default_comfyui_workflow, render_mock_effect_image
+from PIL import Image
+
+from social_pack.effect_image_bridge import build_default_comfyui_workflow, render_mock_effect_image, run_comfyui_effect_image
 
 ROOT = Path(__file__).resolve().parents[1]
 BRIDGE = ROOT / "tools" / "generate_effect_image.py"
@@ -17,6 +20,12 @@ BRIDGE = ROOT / "tools" / "generate_effect_image.py"
 PNG_1X1 = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO0p2L8AAAAASUVORK5CYII="
 )
+
+
+def solid_png_bytes(width: int, height: int, color: str = "#d8c6aa") -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", (width, height), color=color).save(buffer, format="PNG", optimize=True)
+    return buffer.getvalue()
 
 
 def make_handoff(tmp_path: Path, *, platform: str = "instagram_carousel", width: int = 1080, height: int = 1350) -> Path:
@@ -73,8 +82,19 @@ def test_build_default_comfyui_workflow_uses_handoff_prompt_negative_and_canvas(
     assert workflow["7"]["inputs"]["text"] == handoff["image_api_payload"]["negative_prompt"]
 
 
+def test_build_default_comfyui_workflow_rounds_up_non_multiple_of_8_canvas(tmp_path: Path) -> None:
+    handoff_path = make_handoff(tmp_path, width=1080, height=1350, platform="instagram_carousel")
+    handoff = json.loads(handoff_path.read_text(encoding="utf-8"))
+
+    workflow = build_default_comfyui_workflow(handoff, checkpoint="sd15.safetensors")
+
+    assert workflow["5"]["inputs"]["width"] == 1080
+    assert workflow["5"]["inputs"]["height"] == 1352
+
+
 class _ComfyHandler(BaseHTTPRequestHandler):
     prompt_payload: dict[str, object] | None = None
+    png_bytes: bytes = PNG_1X1
 
     def do_POST(self) -> None:  # noqa: N802
         if self.path != "/prompt":
@@ -116,9 +136,9 @@ class _ComfyHandler(BaseHTTPRequestHandler):
         if parsed.path == "/view":
             self.send_response(200)
             self.send_header("Content-Type", "image/png")
-            self.send_header("Content-Length", str(len(PNG_1X1)))
+            self.send_header("Content-Length", str(len(type(self).png_bytes)))
             self.end_headers()
-            self.wfile.write(PNG_1X1)
+            self.wfile.write(type(self).png_bytes)
             return
         self.send_error(404)
 
@@ -130,6 +150,8 @@ def test_bridge_script_comfyui_provider_posts_workflow_and_downloads_png(tmp_pat
     handoff_path = make_handoff(tmp_path)
     output_path = tmp_path / "comfyui-output.png"
 
+    _ComfyHandler.prompt_payload = None
+    _ComfyHandler.png_bytes = solid_png_bytes(1080, 1350)
     server = ThreadingHTTPServer(("127.0.0.1", 0), _ComfyHandler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -159,6 +181,7 @@ def test_bridge_script_comfyui_provider_posts_workflow_and_downloads_png(tmp_pat
         server.shutdown()
         thread.join(timeout=5)
         server.server_close()
+        _ComfyHandler.png_bytes = PNG_1X1
 
     assert result.returncode == 0, result.stderr
     payload = json.loads(result.stdout)
@@ -166,10 +189,38 @@ def test_bridge_script_comfyui_provider_posts_workflow_and_downloads_png(tmp_pat
     assert payload["provider"] == "comfyui"
     assert payload["output_path"] == str(output_path)
     assert output_path.exists()
-    assert output_path.read_bytes() == PNG_1X1
+    assert png_size(output_path) == (1080, 1350)
     prompt_payload = _ComfyHandler.prompt_payload
     assert isinstance(prompt_payload, dict)
     workflow = prompt_payload["prompt"]
     assert workflow["4"]["inputs"]["ckpt_name"] == "sdxl.safetensors"
     assert workflow["6"]["inputs"]["text"] == "Draw a premium effect image for instagram_carousel"
     assert workflow["7"]["inputs"]["text"] == "no blur padding"
+
+
+def test_run_comfyui_effect_image_crops_rounded_canvas_back_to_requested_dimensions(tmp_path: Path) -> None:
+    handoff_path = make_handoff(tmp_path, width=1080, height=1350, platform="instagram_carousel")
+    output_path = tmp_path / "comfyui-cropped.png"
+
+    _ComfyHandler.prompt_payload = None
+    _ComfyHandler.png_bytes = solid_png_bytes(1080, 1352)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _ComfyHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        run_comfyui_effect_image(
+            handoff_path,
+            output_path,
+            endpoint=f"http://127.0.0.1:{server.server_port}",
+            checkpoint="sd15.safetensors",
+            timeout_seconds=5,
+            poll_interval=0.01,
+        )
+    finally:
+        server.shutdown()
+        thread.join(timeout=5)
+        server.server_close()
+        _ComfyHandler.png_bytes = PNG_1X1
+
+    assert output_path.exists()
+    assert png_size(output_path) == (1080, 1350)
