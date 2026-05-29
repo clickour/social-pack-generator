@@ -97,6 +97,7 @@ Avoid duplicating pipeline logic in the dashboard backend. The dashboard should 
   - keep existing CLI commands as the underlying source of truth
   - preserve local direct-output bundle / QA / ZIP semantics
   - verify generated images match expected canvas dimensions before attachment
+  - for native ComfyUI, tolerate provider-side 8px latent alignment internally but normalize the final PNG back to the requested platform canvas before attachment
 - Ask first:
   - hard-wiring a specific commercial provider or secret format
   - enabling non-local default network calls from the dashboard shell
@@ -113,6 +114,7 @@ Avoid duplicating pipeline logic in the dashboard backend. The dashboard should 
    - `command`: operator-supplied local command template for real image generation.
 3. **Keep generated image validation strict.**
    - The adapter must produce PNGs matching each selected platform's required canvas.
+   - For ComfyUI-style latent workflows, round generation canvases to provider-compatible multiples first, then crop back to the requested handoff canvas before attachment.
 4. **Keep dashboard as a thin wrapper.**
    - New endpoint: `POST /api/packs/generate-effect-images`
    - New UI button: one-step effect image generation.

@@ -66,7 +66,7 @@ python3 tools/generate_effect_image.py --handoff {handoff_json} --output {output
 
 The repo bridge script supports:
 - `--provider mock` → local placeholder PNG with the exact platform canvas
-- `--provider comfyui` → submit a local ComfyUI workflow over REST, wait for `/history/<prompt_id>`, then download `/view?...` into `{output_path}`
+- `--provider comfyui` → submit a local ComfyUI workflow over REST, wait for `/history/<prompt_id>`, download `/view?...` into `{output_path}`, then normalize back to the requested platform canvas if ComfyUI returns an 8px-aligned size
 - `--workflow-json /absolute/path/to/workflow-api.json` → optional custom ComfyUI API-format workflow template
 
 Supported placeholders for `command` mode:
@@ -182,6 +182,7 @@ This dashboard preserves the same non-actions as the CLI handoff pipeline:
 - If a smoke command returns 404 or appears to hit stale routes, make sure the smoke is not reusing port `8765` while the persistent dashboard service is already running. Re-run with a dedicated port such as `--port 8877`.
 - If status is missing, verify `outputs/<campaign-id>/manifest.json` and `outputs/<campaign-id>/QA/prompt-evidence.json` exist.
 - If native `comfyui` fails immediately, check `SOCIAL_PACK_COMFYUI_PROVIDER_MODE` (`mock|comfyui`), verify `SOCIAL_PACK_COMFYUI_BRIDGE_SCRIPT` exists, and confirm `SOCIAL_PACK_COMFYUI_TIMEOUT` / `SOCIAL_PACK_COMFYUI_POLL_INTERVAL` are positive numbers.
+- If native `comfyui` returns a near-match canvas such as `1080x1344` or `1080x1352` for an `1080x1350` handoff, update to a build that normalizes 8px-aligned ComfyUI outputs back to the requested platform canvas before attachment.
 
 ## Phase 15A — Batch campaign operations
 
