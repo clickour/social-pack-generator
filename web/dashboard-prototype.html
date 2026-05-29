@@ -302,7 +302,7 @@ must_avoid: ...
 source_metadata: ...</pre></article>
             <article class="pack-card" data-pack-card="sample-product" data-step="phase-13-reference-lock"><h3 data-i18n="evidence.productTitle">Product sample</h3><p data-i18n="evidence.productDescription">Reference-lock optional. Attach a master image before downstream handoff for SKU consistency.</p><div class="field-grid"><label class="span-2"><span data-i18n="field.masterImagePath">Master image path</span><input name="master_image_source" value="/absolute/path/to/approved-master.png"></label><label><span data-i18n="field.identityLock">Identity lock</span><select name="identity_lock"><option value="product-sku">product-sku</option><option value="subject">subject</option><option value="custom">custom</option></select></label></div><div class="actions"><button type="button" id="attachMasterImage" data-i18n="action.attachMasterImage">Attach master image</button><button type="button" id="renderReferenceCrops" class="secondary" data-i18n="action.renderReferenceCrops">Render reference crops</button></div><span class="metric">reference_lock</span><span class="metric">reference_crops_ready</span></article>
             <article class="card" data-step="prompt-evidence"><h3 data-i18n="evidence.commandsTitle">Evidence commands</h3><div class="copy-row"><code class="command" data-command="generate">social-pack generate campaign.json --output-root outputs --dry-run --render-html</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div><div class="copy-row"><code class="command" data-command="inspect-evidence">social-pack inspect-evidence outputs/&lt;campaign-id&gt;</code><button data-command-action="copy" data-i18n="copy.button">Copy</button></div></article>
-            <article class="card" data-step="phase-10c-connected-controls"><h3 data-i18n="evidence.connectedTitle">Connected image handoff</h3><p data-i18n="evidence.connectedDescription">Run local evidence checks, export safe prompt handoff files, then import reviewed raster images.</p><div class="field-grid"><label><span data-i18n="field.handoffOutput">Handoff output</span><input name="handoff_output" value="handoff"></label><label><span data-i18n="field.generatedPlatform">Generated platform</span><input name="generated_image_platform" value="instagram_carousel"></label><label><span data-i18n="field.effectImageProvider">Effect image provider</span><select name="effect_image_provider"><option value="mock">mock</option><option value="comfyui">comfyui</option><option value="command">command (bridge / ComfyUI)</option></select></label><label class="span-2"><span data-i18n="field.generatedImagePath">Generated image path</span><input name="generated_image_source" value="/absolute/path/to/generated.png"></label><label class="span-2"><span data-i18n="field.effectCommandTemplate">Effect command template</span><input name="effect_command_template" value="python3 tools/generate_effect_image.py --handoff {handoff_json} --output {output_path} --provider comfyui --comfyui-endpoint 127.0.0.1:8188 --checkpoint v1-5-pruned-emaonly.safetensors"></label></div><p id="effectProviderHint" class="status-line" data-i18n="evidence.effectProviderHint">Recommended local default: ComfyUI on 127.0.0.1:8188 with checkpoint v1-5-pruned-emaonly.safetensors.</p><p id="effectCommandTemplateHelp" data-i18n="evidence.effectCommandTemplateHelp">If you switch to command mode, keep the same local checkpoint in the template unless your ComfyUI inventory says otherwise.</p><div class="actions"><button type="button" id="inspectEvidence" data-i18n="action.inspectEvidence">Inspect evidence</button><button type="button" id="exportPrompts" class="secondary" data-i18n="action.exportPrompts">Export prompts</button><button type="button" id="attachGeneratedImage" class="secondary" data-i18n="action.attachGeneratedImage">Attach generated image</button><button type="button" id="generateEffectImages" class="secondary" data-i18n="action.generateEffectImages">Generate effect images</button></div><pre class="result" id="evidenceResult" aria-live="polite" data-i18n="result.evidenceWaiting">evidence actions: waiting</pre></article>
+            <article class="card" data-step="phase-10c-connected-controls"><h3 data-i18n="evidence.connectedTitle">Connected image handoff</h3><p data-i18n="evidence.connectedDescription">Run local evidence checks, export safe prompt handoff files, then import reviewed raster images.</p><div class="field-grid"><label><span data-i18n="field.handoffOutput">Handoff output</span><input name="handoff_output" value="handoff"></label><label><span data-i18n="field.generatedPlatform">Generated platform</span><input name="generated_image_platform" value="instagram_carousel"></label><label><span data-i18n="field.effectImageProvider">Effect image provider</span><select name="effect_image_provider"><option value="mock">mock</option><option value="comfyui">comfyui</option><option value="command">command (bridge / ComfyUI)</option></select></label><label class="span-2"><span data-i18n="field.generatedImagePath">Generated image path</span><input name="generated_image_source" value="/absolute/path/to/generated.png"></label><label class="span-2"><span data-i18n="field.effectCommandTemplate">Effect command template</span><input name="effect_command_template" value="python3 tools/generate_effect_image.py --handoff {handoff_json} --output {output_path} --provider comfyui --comfyui-endpoint 127.0.0.1:8188 --checkpoint v1-5-pruned-emaonly.safetensors"></label></div><p id="effectProviderHint" class="status-line" data-i18n="evidence.effectProviderHint">Recommended local default: ComfyUI on 127.0.0.1:8188 with checkpoint v1-5-pruned-emaonly.safetensors.</p><p id="effectCommandTemplateHelp" data-i18n="evidence.effectCommandTemplateHelp">If you switch to command mode, keep the same local checkpoint in the template unless your ComfyUI inventory says otherwise.</p><p id="effectProviderBackendStatus" class="status-line" data-endpoint="GET /api/providers/effect-image-status" data-i18n="evidence.effectProviderBackendStatusWaiting">Local provider preflight: waiting for backend check.</p><div class="actions"><button type="button" id="inspectEvidence" data-i18n="action.inspectEvidence">Inspect evidence</button><button type="button" id="exportPrompts" class="secondary" data-i18n="action.exportPrompts">Export prompts</button><button type="button" id="attachGeneratedImage" class="secondary" data-i18n="action.attachGeneratedImage">Attach generated image</button><button type="button" id="generateEffectImages" class="secondary" data-i18n="action.generateEffectImages">Generate effect images</button></div><pre class="result" id="evidenceResult" aria-live="polite" data-i18n="result.evidenceWaiting">evidence actions: waiting</pre></article>
           </div>
         </section>
 
@@ -422,10 +422,11 @@ source_metadata: ...</pre></article>
         'evidence.productTitle': '產品範例',
         'evidence.productDescription': 'Reference-lock 可選。下游交付前先附上 master image，確保 SKU 一致性。',
         'evidence.commandsTitle': 'Evidence 指令',
-        'evidence.connectedTitle': '影像交付串接',
-        'evidence.connectedDescription': '執行本機 evidence 檢查、匯出安全 prompt handoff 檔案，再匯入已審查的 raster images。',
+        'evidence.connectedTitle': '連接影像交付',
+        'evidence.connectedDescription': '先做本機 evidence 檢查、匯出安全 prompt handoff 檔，再匯入審核過的 raster 圖。',
         'evidence.effectProviderHint': '建議本機預設：ComfyUI 使用 127.0.0.1:8188，checkpoint 為 v1-5-pruned-emaonly.safetensors。',
-        'evidence.effectCommandTemplateHelp': '若切換到 command 模式，除非你的本機 ComfyUI inventory 顯示別的 checkpoint，否則先沿用同一個本機 checkpoint。',
+        'evidence.effectCommandTemplateHelp': '切到 command 模式時，除非你的 ComfyUI inventory 明確指出別的 checkpoint，否則請保留同一個本機 checkpoint。',
+        'evidence.effectProviderBackendStatusWaiting': '本機 provider preflight：等待後端檢查。',
         'qa.eyebrow': 'QA contact sheet 檢視器',
         'qa.title': '尺寸、雜湊、裁切與生成素材',
         'qa.contactSheetTitle': 'Contact sheet',
@@ -580,6 +581,7 @@ source_metadata: ...</pre></article>
         'evidence.connectedDescription': 'ローカル evidence checks、安全な prompt handoff ファイルの export、レビュー済み raster images の import を行います。',
         'evidence.effectProviderHint': '推奨ローカル既定値：ComfyUI を 127.0.0.1:8188 で使い、checkpoint は v1-5-pruned-emaonly.safetensors を選びます。',
         'evidence.effectCommandTemplateHelp': 'command モードに切り替える場合も、ローカルの ComfyUI inventory が別の checkpoint を示していない限り、この checkpoint をそのまま使ってください。',
+        'evidence.effectProviderBackendStatusWaiting': 'ローカル provider preflight：backend チェック待ちです。',
         'qa.eyebrow': 'QA contact sheet ビューア',
         'qa.title': '寸法、ハッシュ、クロップ、生成素材',
         'qa.contactSheetTitle': 'Contact sheet',
@@ -734,6 +736,7 @@ source_metadata: ...</pre></article>
         'evidence.connectedDescription': 'Run local evidence checks, export safe prompt handoff files, then import reviewed raster images.',
         'evidence.effectProviderHint': 'Recommended local default: ComfyUI on 127.0.0.1:8188 with checkpoint v1-5-pruned-emaonly.safetensors.',
         'evidence.effectCommandTemplateHelp': 'If you switch to command mode, keep the same local checkpoint in the template unless your ComfyUI inventory says otherwise.',
+        'evidence.effectProviderBackendStatusWaiting': 'Local provider preflight: waiting for backend check.',
         'qa.eyebrow': 'QA contact sheet viewer',
         'qa.title': 'Dimensions, hashes, crops, generated assets',
         'qa.contactSheetTitle': 'Contact sheet',
@@ -870,6 +873,100 @@ source_metadata: ...</pre></article>
     function defaultComfyuiCommandTemplate() {
       return 'python3 tools/generate_effect_image.py --handoff {handoff_json} --output {output_path} --provider comfyui --comfyui-endpoint 127.0.0.1:8188 --checkpoint v1-5-pruned-emaonly.safetensors';
     }
+    let effectImageProviderStatusCache = null;
+    function renderEffectProviderBackendStatus(payload = effectImageProviderStatusCache) {
+      const node = document.getElementById('effectProviderBackendStatus');
+      if (!node) return;
+      const lang = document.documentElement.lang || 'zh-TW';
+      const provider = String(document.querySelector('select[name="effect_image_provider"]')?.value || 'mock').trim();
+      const waiting = DASHBOARD_I18N[lang]?.['evidence.effectProviderBackendStatusWaiting'] || DASHBOARD_I18N.en['evidence.effectProviderBackendStatusWaiting'];
+      const copy = {
+        mock: {
+          'zh-TW': 'mock：不需要 live ComfyUI 檢查；適合先驗流程。',
+          ja: 'mock：live ComfyUI チェック不要。まずはフロー確認向けです。',
+          en: 'mock: no live ComfyUI check needed; good for flow rehearsal.',
+        },
+        command: {
+          'zh-TW': 'command：後端只檢查本機 ComfyUI 預設；真正執行仍以你的 bridge 模板為準。',
+          ja: 'command：backend はローカル ComfyUI 既定値だけ確認します。実行時は自分の bridge template が優先です。',
+          en: 'command: the backend only checks local ComfyUI defaults here; your bridge template still controls the real run.',
+        },
+      };
+      if (provider !== 'comfyui') {
+        node.textContent = copy[provider]?.[lang] || copy[provider]?.en || waiting;
+        return;
+      }
+      if (!payload) {
+        node.textContent = waiting;
+        return;
+      }
+      const comfyui = payload.providers?.comfyui || {};
+      const probe = comfyui.probe || {};
+      if (payload.provider_status === 'invalid_config') {
+        node.textContent = lang === 'zh-TW'
+          ? `ComfyUI 設定有誤：${comfyui.config_error || 'unknown error'}`
+          : (lang === 'ja'
+            ? `ComfyUI 設定エラー：${comfyui.config_error || 'unknown error'}`
+            : `ComfyUI config error: ${comfyui.config_error || 'unknown error'}`);
+        return;
+      }
+      if (payload.provider_status === 'mock_mode') {
+        node.textContent = lang === 'zh-TW'
+          ? `ComfyUI bridge 目前是 mock mode；端點 ${comfyui.endpoint}、checkpoint ${comfyui.checkpoint}。`
+          : (lang === 'ja'
+            ? `ComfyUI bridge は現在 mock mode です。endpoint ${comfyui.endpoint}、checkpoint ${comfyui.checkpoint}。`
+            : `ComfyUI bridge is currently in mock mode; endpoint ${comfyui.endpoint}, checkpoint ${comfyui.checkpoint}.`);
+        return;
+      }
+      if (probe.reachable) {
+        node.textContent = lang === 'zh-TW'
+          ? `ComfyUI 已連通：${comfyui.endpoint} · ${comfyui.checkpoint} · ${probe.detail || 'ready'}`
+          : (lang === 'ja'
+            ? `ComfyUI 接続OK：${comfyui.endpoint} · ${comfyui.checkpoint} · ${probe.detail || 'ready'}`
+            : `ComfyUI reachable: ${comfyui.endpoint} · ${comfyui.checkpoint} · ${probe.detail || 'ready'}`);
+        return;
+      }
+      node.textContent = lang === 'zh-TW'
+        ? `ComfyUI 尚未連通：${comfyui.endpoint} · ${probe.detail || 'unreachable'}`
+        : (lang === 'ja'
+          ? `ComfyUI 未接続：${comfyui.endpoint} · ${probe.detail || 'unreachable'}`
+          : `ComfyUI not reachable: ${comfyui.endpoint} · ${probe.detail || 'unreachable'}`);
+    }
+    async function refreshEffectImageProviderStatus() {
+      try {
+        const response = await fetch('/api/providers/effect-image-status', { cache: 'no-store' });
+        const payload = await response.json();
+        effectImageProviderStatusCache = payload;
+        renderEffectProviderBackendStatus(payload);
+        return payload;
+      } catch (error) {
+        effectImageProviderStatusCache = { ok: false, error: String(error), provider_status: 'unavailable' };
+        renderEffectProviderBackendStatus(effectImageProviderStatusCache);
+        return effectImageProviderStatusCache;
+      }
+    }
+    async function preflightEffectImageProviderSelection() {
+      const provider = documentFieldValue('effect_image_provider', 'mock');
+      if (provider !== 'comfyui') {
+        return { ok: true, provider, skipped: true };
+      }
+      const payload = effectImageProviderStatusCache?.ok ? effectImageProviderStatusCache : await refreshEffectImageProviderStatus();
+      if (!payload?.ok) {
+        return { ok: false, error: 'provider_status_unavailable', provider, provider_status: payload || null };
+      }
+      const comfyui = payload.providers?.comfyui || {};
+      const probe = comfyui.probe || {};
+      if (!comfyui.configured) {
+        return { ok: false, error: 'comfyui_not_configured', provider, provider_status: payload };
+      }
+      if (comfyui.provider_mode !== 'comfyui') {
+        return { ok: false, error: 'comfyui_bridge_not_live', provider, provider_status: payload };
+      }
+      if (!probe.reachable) {
+        return { ok: false, error: 'comfyui_endpoint_unreachable', provider, provider_status: payload };
+      }
+      return { ok: true, provider, provider_status: payload };
+    }
     function syncEffectImageProviderGuidance() {
       const providerField = document.querySelector('select[name="effect_image_provider"]');
       const commandField = document.querySelector('input[name="effect_command_template"]');
@@ -920,6 +1017,7 @@ source_metadata: ...</pre></article>
           ? (DASHBOARD_I18N[lang]?.['evidence.effectCommandTemplateHelp'] || DASHBOARD_I18N['en']['evidence.effectCommandTemplateHelp'])
           : (hintByProvider[provider]?.help?.[lang] || hintByProvider[provider]?.help?.en || '');
       }
+      renderEffectProviderBackendStatus(effectImageProviderStatusCache);
     }
     function formPayload() {
       const form = document.getElementById('campaignForm');
@@ -1157,7 +1255,15 @@ source_metadata: ...</pre></article>
     document.getElementById('inspectEvidence')?.addEventListener('click', () => runPackAction('inspect-evidence').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
     document.getElementById('exportPrompts')?.addEventListener('click', () => runPackAction('export-image-prompts').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
     document.getElementById('attachGeneratedImage')?.addEventListener('click', () => runPackAction('attach-generated-image').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
-    document.getElementById('generateEffectImages')?.addEventListener('click', () => runPackAction('generate-effect-images').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
+    document.getElementById('generateEffectImages')?.addEventListener('click', async () => {
+      try {
+        const preflight = await preflightEffectImageProviderSelection();
+        if (!preflight.ok) return renderActionResult('evidenceResult', preflight);
+        return runPackAction('generate-effect-images').then((result) => renderActionResult('evidenceResult', result));
+      } catch (error) {
+        return resultText('evidenceResult', String(error));
+      }
+    });
     document.getElementById('attachMasterImage')?.addEventListener('click', () => runPackAction('attach-master-image').then((result) => renderActionResult('evidenceResult', result)).catch((error) => resultText('evidenceResult', String(error))));
     document.getElementById('renderReferenceCrops')?.addEventListener('click', () => runPackAction('render-reference-crops').then((result) => renderActionResult('qaViewer', result)).catch((error) => resultText('qaViewer', String(error))));
     document.getElementById('prepareRasterPreviews')?.addEventListener('click', () => runPackAction('prepare-raster-previews').then((result) => renderActionResult('qaViewer', result)).catch((error) => resultText('qaViewer', String(error))));
@@ -1168,12 +1274,14 @@ source_metadata: ...</pre></article>
     document.getElementById('uiLanguageSelect')?.addEventListener('change', (event) => applyDashboardLanguage(event.target.value));
     document.getElementById('promptLanguageSelect')?.addEventListener('change', (event) => renderPromptLanguagePreview(event.target.value));
     document.querySelector('select[name="effect_image_provider"]')?.addEventListener('change', syncEffectImageProviderGuidance);
+    document.querySelector('select[name="effect_image_provider"]')?.addEventListener('change', () => refreshEffectImageProviderStatus().catch(() => {}));
     document.querySelector('input[name="campaign_id"]')?.addEventListener('input', syncCampaignPathField);
     document.querySelector('input[name="output_root"]')?.addEventListener('input', syncCampaignPathField);
     applyDashboardLanguage(localStorage.getItem('social-pack-dashboard-language') || 'zh-TW');
     renderPromptLanguagePreview(document.getElementById('promptLanguageSelect')?.value || 'zh-TW');
     syncCampaignPathField();
     syncEffectImageProviderGuidance();
+    refreshEffectImageProviderStatus().catch(() => {});
     async function checkLocalShell() {
       const health = document.getElementById('healthStatus');
       const registry = document.getElementById('registryStatus');

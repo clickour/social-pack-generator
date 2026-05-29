@@ -152,6 +152,22 @@ The QA panel links the local contact sheet, manifest JSON, ZIP artifact, and lat
 
 The handoff panel runs `export-zip`, then `inspect`, then exposes a ZIP download link for manual Discord/Telegram delivery. ZIP download is local only; the dashboard never uploads, publishes, or stores platform credentials.
 
+### Phase 10F — effect-image provider preflight
+
+The Evidence panel now performs a localhost-only effect-image provider preflight before a live ComfyUI run:
+
+```text
+GET /api/providers/effect-image-status
+```
+
+The backend reports the verified local defaults (`127.0.0.1:8188`, `v1-5-pruned-emaonly.safetensors`), bridge mode, and a lightweight `/system_stats` reachability probe. The frontend uses that response to:
+
+- show beginner-friendly provider status inline;
+- auto-confirm when native ComfyUI is reachable;
+- block `Generate effect images` when the operator selected `comfyui` but the backend is still in mock mode, misconfigured, or unreachable.
+
+This preflight does **not** generate images. It stays inside localhost and preserves the same no-publishing / no-credential / no-production-change boundary.
+
 Safety boundary for every Phase 10 slice:
 
 - no provider calls

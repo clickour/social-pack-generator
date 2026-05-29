@@ -158,6 +158,22 @@ def test_dashboard_prototype_syncs_effect_provider_hint_and_command_template() -
         assert marker in html
 
 
+def test_dashboard_prototype_fetches_backend_effect_image_status_and_blocks_unready_comfyui_runs() -> None:
+    html = PROTOTYPE.read_text(encoding="utf-8")
+    required = [
+        'id="effectProviderBackendStatus"',
+        'data-endpoint="GET /api/providers/effect-image-status"',
+        "fetch('/api/providers/effect-image-status'",
+        'async function refreshEffectImageProviderStatus()',
+        'async function preflightEffectImageProviderSelection()',
+        'effectProviderBackendStatus',
+        'provider_status',
+        'if (!preflight.ok) return renderActionResult(\'evidenceResult\', preflight);',
+    ]
+    for marker in required:
+        assert marker in html
+
+
 def test_dashboard_prototype_derives_campaign_path_from_live_campaign_id() -> None:
     html = PROTOTYPE.read_text(encoding="utf-8")
     required = [

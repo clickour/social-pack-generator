@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 from pathlib import Path
 from typing import Any
+from urllib import error as urllib_error
+from urllib import request as urllib_request
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse
@@ -156,6 +159,94 @@ def dashboard_health() -> dict[str, Any]:
     }
 
 
+def _probe_comfyui_endpoint(endpoint: str, *, timeout: float = 2.0) -> dict[str, Any]:
+    url = f"http://{endpoint}/system_stats"
+    try:
+        with urllib_request.urlopen(url, timeout=timeout) as response:
+            status_code = getattr(response, "status", None) or response.getcode()
+        return {
+            "reachable": True,
+            "status": "ok",
+            "detail": f"HTTP {status_code}",
+            "url": url,
+        }
+    except urllib_error.HTTPError as exc:
+        return {
+            "reachable": True,
+            "status": "http_error",
+            "detail": f"HTTP {exc.code}",
+            "url": url,
+        }
+    except Exception as exc:
+        return {
+            "reachable": False,
+            "status": "unreachable",
+            "detail": str(exc),
+            "url": url,
+        }
+
+
+def effect_image_provider_status() -> dict[str, Any]:
+    from social_pack.cli import CliError as SocialPackCliError
+    from social_pack.cli import comfyui_provider_config
+
+    payload: dict[str, Any] = {
+        "ok": True,
+        "recommended_provider": "comfyui",
+        "provider_status": "ready",
+        "providers": {
+            "mock": {
+                "available": True,
+                "summary": "deterministic local demo",
+            },
+            "command": {
+                "available": True,
+                "summary": "custom bridge template",
+            },
+            "comfyui": {
+                "configured": False,
+                "provider_mode": None,
+                "endpoint": os.environ.get("SOCIAL_PACK_COMFYUI_ENDPOINT", "127.0.0.1:8188").strip() or "127.0.0.1:8188",
+                "checkpoint": os.environ.get("SOCIAL_PACK_COMFYUI_CHECKPOINT", "v1-5-pruned-emaonly.safetensors").strip() or "v1-5-pruned-emaonly.safetensors",
+                "bridge_script": os.environ.get("SOCIAL_PACK_COMFYUI_BRIDGE_SCRIPT", "tools/generate_effect_image.py").strip() or "tools/generate_effect_image.py",
+                "workflow_json": os.environ.get("SOCIAL_PACK_COMFYUI_WORKFLOW_JSON", "").strip() or None,
+                "probe": None,
+            },
+        },
+        "non_actions": ["no image generation invoked", *DASHBOARD_NON_ACTIONS],
+    }
+    try:
+        config = comfyui_provider_config()
+    except SocialPackCliError as exc:
+        payload["provider_status"] = "invalid_config"
+        payload["providers"]["comfyui"]["config_error"] = str(exc)
+        return payload
+
+    comfyui = payload["providers"]["comfyui"]
+    comfyui.update({
+        "configured": True,
+        "provider_mode": config["provider_mode"],
+        "endpoint": config["endpoint"],
+        "checkpoint": config["checkpoint"],
+        "bridge_script": config["bridge_script"],
+        "workflow_json": config["workflow_json"],
+    })
+    if config["provider_mode"] == "mock":
+        comfyui["probe"] = {
+            "reachable": True,
+            "status": "mock_mode",
+            "detail": "provider bridge is in mock mode; no live ComfyUI probe required",
+            "url": f"http://{config['endpoint']}/system_stats",
+        }
+        payload["provider_status"] = "mock_mode"
+        return payload
+
+    probe = _probe_comfyui_endpoint(str(config["endpoint"]), timeout=min(float(config["timeout"]), 2.0))
+    comfyui["probe"] = probe
+    payload["provider_status"] = "ready" if probe.get("reachable") else "offline"
+    return payload
+
+
 def _http_error(exc: CliBridgeError) -> HTTPException:
     return HTTPException(
         status_code=400,
@@ -227,6 +318,10 @@ def create_app() -> FastAPI:
         payload = read_registries()
         payload["non_actions"] = DASHBOARD_NON_ACTIONS
         return payload
+
+    @app.get("/api/providers/effect-image-status")
+    def provider_effect_image_status() -> dict[str, Any]:
+        return effect_image_provider_status()
 
     @app.get("/api/maintenance/outputs")
     def outputs_maintenance(

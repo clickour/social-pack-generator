@@ -365,6 +365,36 @@ def test_dashboard_generate_effect_images_endpoint_supports_native_comfyui_provi
     assert payload["provider_config"]["provider_mode"] == "mock"
 
 
+def test_dashboard_effect_image_status_endpoint_reports_live_local_comfyui_preflight() -> None:
+    from social_pack_dashboard.app import create_app
+    from unittest.mock import patch
+
+    client = TestClient(create_app())
+    env = dict(os.environ)
+    env.update({
+        "SOCIAL_PACK_COMFYUI_PROVIDER_MODE": "comfyui",
+        "SOCIAL_PACK_COMFYUI_ENDPOINT": "127.0.0.1:8188",
+        "SOCIAL_PACK_COMFYUI_CHECKPOINT": "v1-5-pruned-emaonly.safetensors",
+    })
+    with patch.dict("os.environ", env, clear=False), patch(
+        "social_pack_dashboard.app._probe_comfyui_endpoint",
+        return_value={"reachable": True, "status": "ok", "detail": "HTTP 200", "url": "http://127.0.0.1:8188/system_stats"},
+    ):
+        response = client.get("/api/providers/effect-image-status")
+
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["ok"] is True
+    assert payload["recommended_provider"] == "comfyui"
+    assert payload["providers"]["mock"]["available"] is True
+    assert payload["providers"]["comfyui"]["configured"] is True
+    assert payload["providers"]["comfyui"]["provider_mode"] == "comfyui"
+    assert payload["providers"]["comfyui"]["endpoint"] == "127.0.0.1:8188"
+    assert payload["providers"]["comfyui"]["checkpoint"] == "v1-5-pruned-emaonly.safetensors"
+    assert payload["providers"]["comfyui"]["probe"]["reachable"] is True
+    assert payload["non_actions"]
+
+
 def test_dashboard_console_script_and_docs_are_registered() -> None:
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert "dashboard = [\"fastapi" in pyproject
